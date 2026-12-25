@@ -1,0 +1,12 @@
+{
+  "name": "videomotif",
+  "private": true,
+  "packageManager": "pnpm@10.34.9",
+  "scripts": {
+    "dev": "pnpm --filter website dev",
+    "build": "pnpm --filter website build",
+    "start": "pnpm --filter website start",
+    "lint": "pnpm --filter website lint",
+    "typecheck": "pnpm --filter website typecheck"
+  }
+}

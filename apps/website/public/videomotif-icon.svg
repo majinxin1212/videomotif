@@ -1,0 +1,12 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="vm-badge-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF4824"/>
+      <stop offset="100%" stop-color="#FF9138"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#vm-badge-bg)"/>
+  <path d="M46 18.5A19.5 19.5 0 1 0 46 45.5" stroke="#FFFFFF" stroke-width="4.6" stroke-linecap="round"/>
+  <path d="M39.5 23.5A11.5 11.5 0 1 0 39.5 40.5" stroke="#FFFFFF" stroke-width="4.6" stroke-linecap="round" stroke-opacity="0.72"/>
+  <path d="M30 24.8C30 23.5 31.5 22.7 32.6 23.4L44.5 30.6C45.5 31.2 45.5 32.8 44.5 33.4L32.6 40.6C31.5 41.3 30 40.5 30 39.2V24.8Z" fill="#FFFFFF"/>
+</svg>

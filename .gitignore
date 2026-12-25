@@ -1,0 +1,34 @@
+# Dependencies & package manager
+node_modules/
+.pnpm-store/
+
+# Next.js & build outputs
+.next/
+out/
+dist/
+build/
+.turbo/
+next-env.d.ts
+*.tsbuildinfo
+
+# Environment & local data (never commit secrets)
+.env*
+!.env.example
+.data/
+apps/website/.data/
+
+# Deployment, logs & testing
+.vercel/
+coverage/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS, editors & local AI scratch dirs
+.DS_Store
+.idea/
+*.swp
+*.swo
+.workbuddy/
+.cursor/
+.claude/

@@ -1,0 +1,283 @@
+{
+  "checkedAt": "2026-12-24",
+  "method": "Official Apple iTunes Lookup API + public Google Play listing pages",
+  "stores": {
+    "app-store": "https://itunes.apple.com/",
+    "google-play": "https://play.google.com/store"
+  },
+  "bySlug": {
+    "capcut": [
+      {
+        "store": "app-store",
+        "appId": "1500855883",
+        "appName": "CapCut: Video & Photo Editor",
+        "publisher": "BYTEDANCE PTE. LTD.",
+        "rating": 4.6,
+        "ratingCount": 1130743,
+        "version": "20.7.0",
+        "updatedAt": "2026-12-22",
+        "price": "Free",
+        "url": "https://apps.apple.com/us/app/capcut-video-photo-editor/id1500855883"
+      },
+      {
+        "store": "google-play",
+        "appId": "com.lemon.lvoverseas",
+        "appName": "CapCut - Video Editor",
+        "publisher": null,
+        "rating": 3.5,
+        "ratingCount": 6905268,
+        "downloads": "1B+",
+        "updatedAt": "2026-12-23",
+        "version": null,
+        "price": null,
+        "url": "https://play.google.com/store/apps/details?id=com.lemon.lvoverseas&hl=en&gl=US"
+      }
+    ],
+    "adobe-premiere": [
+      {
+        "store": "app-store",
+        "appId": "6742757464",
+        "appName": "Adobe Premiere: Video Editor",
+        "publisher": "Adobe Inc.",
+        "rating": 4.82,
+        "ratingCount": 29865,
+        "version": "26.27.0",
+        "updatedAt": "2026-12-21",
+        "price": "Free",
+        "url": "https://apps.apple.com/us/app/adobe-premiere-video-editor/id6742757464"
+      }
+    ],
+    "imovie": [
+      {
+        "store": "app-store",
+        "appId": "377298193",
+        "appName": "iMovie",
+        "publisher": "Apple Inc.",
+        "rating": 4.43,
+        "ratingCount": 329847,
+        "version": "3.0.6",
+        "updatedAt": "2026-10-22",
+        "price": "Free",
+        "url": "https://apps.apple.com/us/app/imovie/id377298193"
+      }
+    ],
+    "canva": [
+      {
+        "store": "app-store",
+        "appId": "897446215",
+        "appName": "Canva: AI Video & Photo Editor",
+        "publisher": "Canva Pty Ltd",
+        "rating": 4.87,
+        "ratingCount": 3673010,
+        "version": "4.240.0",
+        "updatedAt": "2026-12-16",
+        "price": "Free",
+        "url": "https://apps.apple.com/us/app/canva-ai-video-photo-editor/id897446215"
+      },
+      {
+        "store": "google-play",
+        "appId": "com.canva.editor",
+        "appName": "Canva: AI Photo & Video Editor",
+        "publisher": null,
+        "rating": 4.8,
+        "ratingCount": 23859462,
+        "downloads": "500M+",
+        "updatedAt": "2026-12-15",
+        "version": null,
+        "price": null,
+        "url": "https://play.google.com/store/apps/details?id=com.canva.editor&hl=en&gl=US"
+      }
+    ],
+    "veed": [
+      {
+        "store": "app-store",
+        "appId": "1634439688",
+        "appName": "VEED Lite: Quick Video Edits",
+        "publisher": "VEED Ltd",
+        "rating": 4.84,
+        "ratingCount": 20195,
+        "version": "8.15.2",
+        "updatedAt": "2026-11-13",
+        "price": "Free",
+        "url": "https://apps.apple.com/us/app/veed-lite-quick-video-edits/id1634439688"
+      }
+    ],
+    "filmora": [
+      {
+        "store": "app-store",
+        "appId": "1019382747",
+        "appName": "Filmora: AI Video Editor&Maker",
+        "publisher": "Shenzhen Wondershare Software Co., Ltd",
+        "rating": 4.68,
+        "ratingCount": 90456,
+        "version": "15.7.95",
+        "updatedAt": "2026-12-21",
+        "price": "Free",
+        "url": "https://apps.apple.com/us/app/filmora-ai-video-editor-maker/id1019382747"
+      },
+      {
+        "store": "google-play",
+        "appId": "com.wondershare.filmorago",
+        "appName": "Filmora: AI Video Editor&Maker",
+        "publisher": null,
+        "rating": 4.0,
+        "ratingCount": 755688,
+        "downloads": "100M+",
+        "updatedAt": "2026-12-22",
+        "version": null,
+        "price": null,
+        "url": "https://play.google.com/store/apps/details?id=com.wondershare.filmorago&hl=en&gl=US"
+      }
+    ],
+    "inshot": [
+      {
+        "store": "app-store",
+        "appId": "997362197",
+        "appName": "InShot - Video Editor",
+        "publisher": "SHANTANU PTE. LTD.",
+        "rating": 4.84,
+        "ratingCount": 2538932,
+        "version": "2.1.0",
+        "updatedAt": "2026-11-03",
+        "price": "Free",
+        "url": "https://apps.apple.com/us/app/inshot-video-editor/id997362197"
+      },
+      {
+        "store": "google-play",
+        "appId": "com.camerasideas.instashot",
+        "appName": "Video Editor & Maker - InShot",
+        "publisher": null,
+        "rating": 4.8,
+        "ratingCount": 22119008,
+        "downloads": "500M+",
+        "updatedAt": "2026-12-04",
+        "version": null,
+        "price": null,
+        "url": "https://play.google.com/store/apps/details?id=com.camerasideas.instashot&hl=en&gl=US"
+      }
+    ],
+    "lumafusion": [
+      {
+        "store": "app-store",
+        "appId": "1062022008",
+        "appName": "LumaFusion",
+        "publisher": "Luma Touch LLC",
+        "rating": 4.75,
+        "ratingCount": 24896,
+        "version": "5.6.2",
+        "updatedAt": "2026-11-24",
+        "price": "$19.99",
+        "url": "https://apps.apple.com/us/app/lumafusion/id1062022008"
+      }
+    ],
+    "kinemaster": [
+      {
+        "store": "app-store",
+        "appId": "1609369954",
+        "appName": "KineMaster - AI Video Editor",
+        "publisher": "KineMaster Corporation",
+        "rating": 4.69,
+        "ratingCount": 44334,
+        "version": "8.3.2 (2474)",
+        "updatedAt": "2026-12-18",
+        "price": "Free",
+        "url": "https://apps.apple.com/us/app/kinemaster-ai-video-editor/id1609369954"
+      },
+      {
+        "store": "google-play",
+        "appId": "com.nexstreaming.app.kinemasterfree",
+        "appName": "KineMaster - AI Video Editor",
+        "publisher": null,
+        "rating": 4.5,
+        "ratingCount": 4533756,
+        "downloads": "500M+",
+        "updatedAt": "2026-12-18",
+        "version": null,
+        "price": null,
+        "url": "https://play.google.com/store/apps/details?id=com.nexstreaming.app.kinemasterfree&hl=en&gl=US"
+      }
+    ],
+    "powerdirector": [
+      {
+        "store": "app-store",
+        "appId": "1473574597",
+        "appName": "PowerDirector: AI Video Editor",
+        "publisher": "CyberLink Corp.",
+        "rating": 4.64,
+        "ratingCount": 30859,
+        "version": "16.7.5",
+        "updatedAt": "2026-09-17",
+        "price": "Free",
+        "url": "https://apps.apple.com/us/app/powerdirector-ai-video-editor/id1473574597"
+      },
+      {
+        "store": "google-play",
+        "appId": "com.cyberlink.powerdirector.DRA140225_01",
+        "appName": "PowerDirector - Video Editor",
+        "publisher": null,
+        "rating": 4.2,
+        "ratingCount": 1110275,
+        "downloads": "100M+",
+        "updatedAt": "2026-12-17",
+        "version": null,
+        "price": null,
+        "url": "https://play.google.com/store/apps/details?id=com.cyberlink.powerdirector.DRA140225_01&hl=en&gl=US"
+      }
+    ],
+    "vn-video-editor": [
+      {
+        "store": "app-store",
+        "appId": "1343581380",
+        "appName": "VN: Photo & Video Editor",
+        "publisher": "Ubiquiti Labs, LLC",
+        "rating": 4.76,
+        "ratingCount": 330480,
+        "version": "2.27.1",
+        "updatedAt": "2026-12-16",
+        "price": "Free",
+        "url": "https://apps.apple.com/us/app/vn-photo-video-editor/id1343581380"
+      },
+      {
+        "store": "google-play",
+        "appId": "com.frontrow.vlog",
+        "appName": "VN: Photo & Video Editor",
+        "publisher": null,
+        "rating": 4.7,
+        "ratingCount": 4695403,
+        "downloads": "100M+",
+        "updatedAt": "2026-12-09",
+        "version": null,
+        "price": null,
+        "url": "https://play.google.com/store/apps/details?id=com.frontrow.vlog&hl=en&gl=US"
+      }
+    ],
+    "splice": [
+      {
+        "store": "app-store",
+        "appId": "409838725",
+        "appName": "Splice - Video Editor & Maker",
+        "publisher": "BENDING SPOONS OPERATIONS SPA",
+        "rating": 4.6,
+        "ratingCount": 432198,
+        "version": "4.28.76",
+        "updatedAt": "2026-12-13",
+        "price": "Free",
+        "url": "https://apps.apple.com/us/app/splice-video-editor-maker/id409838725"
+      }
+    ],
+    "movavi": [
+      {
+        "store": "app-store",
+        "appId": "1226251139",
+        "appName": "Movavi - Video & Reels Editor",
+        "publisher": "Movavi Emea LLC",
+        "rating": 4.67,
+        "ratingCount": 14749,
+        "version": "5.28",
+        "updatedAt": "2026-12-21",
+        "price": "Free",
+        "url": "https://apps.apple.com/us/app/movavi-video-reels-editor/id1226251139"
+      }
+    ]
+  }
+}

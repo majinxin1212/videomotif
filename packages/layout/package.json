@@ -1,0 +1,5 @@
+{
+  "name": "@videomotif/layout",
+  "private": true,
+  "exports": { "./grid.css": "./grid.css" }
+}

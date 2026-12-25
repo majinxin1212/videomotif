@@ -1,0 +1,309 @@
+import Link from "next/link";
+import Image from "next/image";
+import { ArrowRight, ArrowUpRight, Star } from "lucide-react";
+import type { SoftwareEditor } from "@/data/software";
+import type { SoftwareCardData } from "@/data/software-summary";
+import { getOutboundRel, getOutboundUrl } from "@/data/affiliates";
+import { isEditorFeatured } from "@/data/featured";
+import { formatRatingCount, getBestStoreRating } from "@/data/market-ratings";
+import { localePath } from "@/lib/i18n";
+import { CardCompareButton } from "./card-compare-button";
+import { getCardHashtags } from "./directory-categories";
+
+export function FeaturedBadge({
+  variant = "ribbon",
+}: {
+  variant?: "ribbon" | "inline";
+}) {
+  if (variant === "inline") {
+    return (
+      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-linear-to-r/srgb from-brand-500 to-[#ff8a34] px-2 py-0.5 text-[10px] leading-none font-semibold text-white shadow-2xs">
+        <Star
+          size={9}
+          className="shrink-0 fill-amber-200 text-amber-200"
+          aria-hidden="true"
+        />
+        <span>Featured</span>
+      </span>
+    );
+  }
+
+  return (
+    <span className="pointer-events-none absolute left-0 top-0 z-10 size-20 overflow-hidden">
+      <span className="absolute left-[24px] top-[24px] flex h-[16px] w-[112px] -translate-x-1/2 -translate-y-1/2 -rotate-45 items-center justify-center gap-0.5 bg-linear-to-r/srgb from-brand-600 via-brand-500 to-[#ff8a34] text-[9px] leading-none font-bold tracking-[0.03em] text-white uppercase shadow-sm ring-1 ring-white/20">
+        <Star
+          size={8}
+          className="shrink-0 fill-amber-200 text-amber-200"
+          aria-hidden="true"
+        />
+        <span>Featured</span>
+      </span>
+    </span>
+  );
+}
+
+export function WatermarkBadge({
+  watermark,
+}: {
+  watermark: SoftwareEditor["watermark"];
+}) {
+  const styles =
+    watermark === "None"
+      ? "bg-success-container text-success-text"
+      : watermark === "Conditional"
+        ? "bg-warning-container text-warning-text"
+        : watermark === "Always on free"
+          ? "border border-danger/30 bg-subtle text-danger-text"
+          : "bg-danger-container text-danger-text";
+
+  const label =
+    watermark === "None"
+      ? "No watermark"
+      : watermark === "Conditional"
+        ? "Conditional watermark"
+        : watermark === "Always on free"
+          ? "Watermark on free"
+          : "Trial only";
+
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold whitespace-nowrap ${styles}`}
+    >
+      {label}
+    </span>
+  );
+}
+
+export function SoftwareMonogram({
+  slug,
+  name,
+  monogram,
+  accentColor,
+  size = "md",
+}: {
+  slug?: string;
+  name?: string;
+  monogram: string;
+  accentColor: string;
+  size?: "xs" | "sm" | "md" | "lg";
+}) {
+  const dims =
+    size === "lg"
+      ? "size-16 rounded-2xl p-3"
+      : size === "sm"
+        ? "size-9 rounded-lg p-1.5"
+        : size === "xs"
+          ? "size-7 rounded-lg p-1"
+          : "size-12 rounded-xl p-2";
+
+  const px = size === "lg" ? 40 : size === "sm" ? 22 : size === "xs" ? 18 : 30;
+
+  if (slug) {
+    return (
+      <div
+        className={`${dims} shrink-0 grid place-items-center border bg-white dark:border-white/15 shadow-2xs`}
+      >
+        <Image
+          src={`/logos/${slug}.svg`}
+          alt={name ? `${name} logo` : ""}
+          width={px}
+          height={px}
+          unoptimized
+          className="size-full object-contain"
+        />
+      </div>
+    );
+  }
+
+  const textDims =
+    size === "lg"
+      ? "size-16 text-lg rounded-2xl"
+      : size === "sm"
+        ? "size-9 text-xs rounded-lg"
+        : size === "xs"
+          ? "size-7 text-[10px] rounded-lg"
+          : "size-12 text-sm rounded-xl";
+
+  return (
+    <div
+      className={`${textDims} shrink-0 grid place-items-center font-bold text-white shadow-xs`}
+      style={{ backgroundColor: accentColor }}
+      aria-hidden="true"
+    >
+      {monogram}
+    </div>
+  );
+}
+
+export function SoftwareCard({
+  editor,
+  showWebLaunch = false,
+  isFeatured,
+}: {
+  editor: SoftwareCardData;
+  showWebLaunch?: boolean;
+  isFeatured?: boolean;
+}) {
+  const featured = isFeatured ?? isEditorFeatured(editor);
+  const rating = getBestStoreRating(editor.slug);
+  const { visible: hashtags, extraCount } = getCardHashtags(editor);
+
+  const watermarkPillClass =
+    editor.watermark === "None"
+      ? "bg-success-container text-success-text"
+      : editor.watermark === "Conditional"
+        ? "bg-warning-container text-warning-text"
+        : "bg-danger-container text-danger-text";
+
+  const watermarkLabel =
+    editor.watermark === "None"
+      ? "No watermark"
+      : editor.watermark === "Conditional"
+        ? "Conditional"
+        : editor.watermark === "Always on free"
+          ? "Free watermark"
+          : "Trial only";
+
+  const isOpenSource = editor.categories.includes("open-source");
+
+  const outboundHref =
+    showWebLaunch && editor.webAppUrl
+      ? editor.webAppUrl
+      : getOutboundUrl(editor.slug, editor.officialUrl);
+
+  return (
+    <article
+      className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border bg-elevated transition-colors hover:border-brand-500 ${
+        featured
+          ? "border-foreground/15 shadow-md dark:border-white/20"
+          : "border-border shadow-sm"
+      }`}
+    >
+      <div>
+        {/* Full-bleed 16:10 Preview Thumbnail */}
+        <div className="relative">
+          <Link
+            href={localePath(`/software/${editor.slug}`)}
+            className="block aspect-[16/10] w-full overflow-hidden bg-subtle"
+            aria-label={`Inspect ${editor.name}`}
+          >
+            <Image
+              src={`/previews/${editor.slug}.jpg`}
+              alt={`${editor.name} interface preview`}
+              width={800}
+              height={500}
+              sizes="(min-width: 1024px) 416px, (min-width: 768px) 50vw, 100vw"
+              className="size-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+            />
+          </Link>
+
+          {/* Top-left 45° diagonal Featured corner ribbon */}
+          {featured && <FeaturedBadge variant="ribbon" />}
+
+          {/* Top-right soft status pill */}
+          <span
+            className={`pointer-events-none absolute right-3 top-3 rounded-full px-2.5 py-1 text-xs font-semibold shadow-2xs backdrop-blur-sm ${watermarkPillClass}`}
+          >
+            {watermarkLabel}
+          </span>
+        </div>
+
+        {/* Card Body */}
+        <div className="flex flex-col gap-2 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <Link
+              href={localePath(`/software/${editor.slug}`)}
+              className="flex min-w-0 flex-1 items-center gap-2"
+            >
+              <SoftwareMonogram
+                slug={editor.slug}
+                name={editor.name}
+                monogram={editor.monogram}
+                accentColor={editor.accentColor}
+                size="xs"
+              />
+              <h3 className="truncate text-foreground transition-colors group-hover:text-link">
+                {editor.name}
+              </h3>
+            </Link>
+
+            {isOpenSource ? (
+              <span className="shrink-0 font-mono text-[11px] font-semibold uppercase text-success-text tabular-nums">
+                FREE · OPEN SOURCE
+              </span>
+            ) : rating ? (
+              <span
+                className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-semibold text-ink-2 tabular-nums"
+                title={`${rating.rating.toFixed(1)} (${formatRatingCount(rating.ratingCount)} ratings)`}
+              >
+                <span>{rating.rating.toFixed(1)}</span>
+                <Star size={11} className="fill-amber-400 text-amber-400" />
+                <span>·</span>
+                <span>
+                  {editor.hasFreePlan
+                    ? "FREE"
+                    : editor.pricingModel.toUpperCase()}
+                </span>
+              </span>
+            ) : (
+              <span className="shrink-0 font-mono text-[11px] font-semibold uppercase text-ink-2 tabular-nums">
+                {editor.hasFreePlan
+                  ? `FREE ${editor.freeExportMax}`
+                  : editor.pricingModel}
+              </span>
+            )}
+          </div>
+
+          <Link
+            href={localePath(`/software/${editor.slug}`)}
+            className="block line-clamp-2 text-[13px] leading-5 text-ink-2 text-pretty"
+          >
+            {editor.tagline}
+          </Link>
+
+          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+            {hashtags.map((tag) => (
+              <span
+                key={tag}
+                className="rounded-md bg-subtle px-2 py-0.5 font-mono text-[11px] font-semibold text-ink-2 tabular-nums"
+              >
+                {tag}
+              </span>
+            ))}
+            {extraCount > 0 && (
+              <span className="rounded-md bg-subtle px-1.5 py-0.5 font-mono text-[11px] font-semibold text-muted-foreground tabular-nums">
+                +{extraCount}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Card Footer */}
+      <footer className="flex items-center justify-between gap-2 bg-subtle px-4 py-2.5">
+        <CardCompareButton slug={editor.slug} />
+
+        <div className="flex items-center gap-3">
+          {showWebLaunch && editor.webAppUrl && (
+            <a
+              href={outboundHref}
+              target="_blank"
+              rel={getOutboundRel(editor.slug)}
+              className="inline-flex items-center gap-0.5 text-xs font-semibold text-ink-2 transition-colors hover:text-link"
+            >
+              <span>Open web</span>
+              <ArrowUpRight size={13} />
+            </a>
+          )}
+          <Link
+            href={localePath(`/software/${editor.slug}`)}
+            className="inline-flex items-center gap-1 text-xs font-semibold text-link hover:underline"
+          >
+            <span>View details</span>
+            <ArrowRight size={14} />
+          </Link>
+        </div>
+      </footer>
+    </article>
+  );
+}
