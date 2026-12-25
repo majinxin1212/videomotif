@@ -30,6 +30,10 @@ pnpm build
 ## 收录提交与数据库（Supabase）
 
 - `/submit` 与 `/advertise` 表单统一提交至 `POST /api/submissions`。
+- 支持表单提交与支付状态变更后的 Webhook 通知（见 `apps/website/src/lib/notifications/webhook.ts`）：
+  - `FEISHU_WEBHOOK_URL`：飞书群自定义机器人 Webhook 地址（必填以启用飞书卡片通知）。
+  - `FEISHU_WEBHOOK_SECRET`：飞书机器人「签名校验」密钥（可选，开启签名校验时配置）。
+  - `SUBMISSION_WEBHOOK_URL` / `SUBMISSION_WEBHOOK_SECRET`：通用 JSON Webhook 地址与可选 HMAC-SHA256 签名密钥（用于对接 n8n、Zapier、Make 或自建服务）。
 - 在 `apps/website/.env.local` 与生产环境中配置 `NEXT_PUBLIC_SUPABASE_URL` 与 `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`（或服务端 `SUPABASE_SERVICE_ROLE_KEY`），并在 Supabase SQL Editor 按顺序执行：
   1. `supabase/migrations/20261224000200_software_submissions.sql`
   2. `supabase/migrations/20261224000300_optional_submission_specs.sql`

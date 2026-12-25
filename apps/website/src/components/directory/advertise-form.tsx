@@ -80,6 +80,7 @@ export function AdvertiseFormClient() {
       const data = (await res.json()) as {
         ok?: boolean;
         id?: string;
+        checkoutUrl?: string | null;
         error?: string;
       };
 
@@ -87,6 +88,11 @@ export function AdvertiseFormClient() {
         setErrorMsg(
           data.error || "Unable to submit reservation. Please try again.",
         );
+        return;
+      }
+
+      if (data.checkoutUrl) {
+        window.location.assign(data.checkoutUrl);
         return;
       }
 

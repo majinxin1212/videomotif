@@ -19,6 +19,9 @@ importers:
       '@videomotif/layout':
         specifier: workspace:*
         version: link:../../packages/layout
+      '@waffo/pancake-ts':
+        specifier: ^0.30.0
+        version: 0.30.0
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -1713,6 +1716,10 @@ packages:
     resolution: {integrity: sha512-DpLMlAqlrk4zBVK3DiDjwKD0oq7pZNy+8BiIBRuByqb6dm5jsdoLMhIiyh/xR7+WejaW/1Ui+XgbgMNa4+zWJg==}
     cpu: [x64]
     os: [win32]
+
+  '@waffo/pancake-ts@0.30.0':
+    resolution: {integrity: sha512-pIGAHMIke3GEKdzSObhOHP/l1ukN0c0OjdUdJAfxU6XTHwW0xpK6EhgAz4K7k/hs+yYV2HYOfd8Bgwmr8ASV6Q==}
+    engines: {node: '>=20.0.0'}
 
   acorn-jsx@5.3.2:
     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
@@ -4673,6 +4680,8 @@ snapshots:
 
   '@unrs/resolver-binding-win32-x64-msvc@1.13.0':
     optional: true
+
+  '@waffo/pancake-ts@0.30.0': {}
 
   acorn-jsx@5.3.2(acorn@8.19.2):
     dependencies:

@@ -1,9 +1,19 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { appendFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
+import { site } from "@/config/site";
 import { SPONSOR_DURATION_MAP, SUBMIT_TIER_IDS } from "@/config/pricing";
+import {
+  PAYMENT_CATALOG,
+  resolveSponsorSku,
+  resolveSubmitSku,
+} from "@/lib/payments/catalog";
+import { resolvePaymentAdapter } from "@/lib/payments/registry";
+import type { PaymentSku } from "@/lib/payments/types";
+import { notifySubmissionWebhook } from "@/lib/notifications/webhook";
+import { formatBeijingTime } from "@/lib/time";
 
 const VALID_PRICING = new Set(["Free", "Freemium", "One-time", "Paid"]);
 const VALID_EXPORT_MAX = new Set(["4K", "1080p", "720p", "Trial only"]);
@@ -37,6 +47,176 @@ function cleanText(val: unknown, maxLen: number): string {
   return typeof val === "string" ? val.trim().slice(0, maxLen) : "";
 }
 
+function generateOrderNo(): string {
+  const datePart = formatBeijingTime().slice(0, 10).replace(/-/g, "");
+  const randPart = crypto.randomBytes(3).toString("hex").toUpperCase();
+  return `VM-${datePart}-${randPart}`;
+}
+
+function getClientIp(request: Request): string | null {
+  const cfIp = request.headers.get("cf-connecting-ip")?.trim();
+  if (cfIp) return cfIp.slice(0, 64);
+
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp.slice(0, 64);
+
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first.slice(0, 64);
+  }
+
+  return null;
+}
+
+function getSupabaseClient() {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const supabaseKey =
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+  if (!supabaseUrl || !supabaseKey) return null;
+  return createClient(supabaseUrl, supabaseKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+async function persistSubmissionOnly(
+  record: Record<string, unknown>,
+): Promise<"supabase" | "local"> {
+  const supabase = getSupabaseClient();
+  if (supabase) {
+    try {
+      const { error } = await supabase
+        .from("software_submissions")
+        .insert(record);
+      if (!error) return "supabase";
+      console.warn(
+        "[submissions] Supabase insert fallback triggered:",
+        error.code,
+        error.message,
+      );
+    } catch (err) {
+      console.warn("[submissions] Supabase request failed, using fallback:", err);
+    }
+  }
+
+  const dataDir = path.join(process.cwd(), ".data");
+  await mkdir(dataDir, { recursive: true });
+  await appendFile(
+    path.join(dataDir, "submissions.jsonl"),
+    `${JSON.stringify({ ...record, created_at: new Date().toISOString() })}\n`,
+    "utf8",
+  );
+  return "local";
+}
+
+async function createOrderAndCheckout({
+  submissionId,
+  sku,
+  buyerEmail,
+  productName,
+  preferredProvider,
+  cancelPath,
+  clientIp,
+}: {
+  submissionId: string;
+  sku: PaymentSku;
+  buyerEmail: string;
+  productName: string;
+  preferredProvider?: string;
+  cancelPath: string;
+  clientIp: string | null;
+}): Promise<{
+  orderId: string;
+  orderNo: string;
+  provider: string | null;
+  checkoutUrl: string | null;
+}> {
+  const spec = PAYMENT_CATALOG[sku];
+  const orderId = crypto.randomUUID();
+  const orderNo = generateOrderNo();
+  const createdAtBj = formatBeijingTime();
+  const supabase = getSupabaseClient();
+
+  // 1. Create commercial order row in `public.orders`
+  if (supabase) {
+    const { error: orderErr } = await supabase.from("orders").insert({
+      id: orderId,
+      order_no: orderNo,
+      submission_id: submissionId,
+      sku,
+      item_name: `${spec.label} — ${productName}`,
+      amount_cents: spec.amountCents,
+      currency: spec.currency,
+      buyer_email: buyerEmail,
+      client_ip: clientIp,
+      status: "pending",
+      created_at_bj: createdAtBj,
+    });
+    if (orderErr) {
+      console.warn(
+        "[orders] Supabase orders insert failed:",
+        orderErr.code,
+        orderErr.message,
+      );
+    }
+  }
+
+  // 2. Create hosted checkout session via active payment provider adapter
+  const adapter = resolvePaymentAdapter(preferredProvider);
+  if (!adapter) {
+    return { orderId, orderNo, provider: null, checkoutUrl: null };
+  }
+
+  const successParams = new URLSearchParams({
+    orderNo,
+    sku,
+    tool: productName,
+    provider: adapter.id,
+  });
+  const origin = site.url.origin;
+
+  const checkout = await adapter.createCheckout({
+    orderId,
+    orderNo,
+    submissionId,
+    sku,
+    buyerEmail,
+    productName,
+    successUrl: `${origin}/payment/success?${successParams.toString()}`,
+    cancelUrl: `${origin}${cancelPath}`,
+  });
+
+  // 3. Record payment attempt row in `public.payments`
+  if (supabase) {
+    const { error: payErr } = await supabase.from("payments").insert({
+      order_id: orderId,
+      provider: checkout.provider,
+      mode: checkout.mode,
+      checkout_session_id: checkout.sessionId,
+      checkout_url: checkout.checkoutUrl,
+      amount_cents: spec.amountCents,
+      currency: spec.currency,
+      status: "initiated",
+      created_at_bj: formatBeijingTime(),
+    });
+    if (payErr) {
+      console.warn(
+        "[payments] Supabase payments insert failed:",
+        payErr.code,
+        payErr.message,
+      );
+    }
+  }
+
+  return {
+    orderId,
+    orderNo,
+    provider: checkout.provider,
+    checkoutUrl: checkout.checkoutUrl,
+  };
+}
+
 export async function POST(request: Request) {
   let body: Record<string, unknown>;
   try {
@@ -56,6 +236,8 @@ export async function POST(request: Request) {
     });
   }
 
+  const clientIp = getClientIp(request);
+  const createdAtBj = formatBeijingTime();
   const submissionType = cleanText(body.submissionType, 30);
 
   if (submissionType === "sponsor_slot") {
@@ -139,73 +321,65 @@ export async function POST(request: Request) {
       promo_code: null,
       contact_email: contactEmail,
       backlink_url: null,
+      submitter_ip: clientIp,
+      created_at_bj: createdAtBj,
       status: "pending",
     };
 
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseKey =
-      process.env.SUPABASE_SERVICE_ROLE_KEY ||
-      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-
-    if (supabaseUrl && supabaseKey) {
-      try {
-        const supabase = createClient(supabaseUrl, supabaseKey, {
-          auth: { persistSession: false, autoRefreshToken: false },
-        });
-        const { error } = await supabase
-          .from("software_submissions")
-          .insert(sponsorRecord);
-
-        if (!error) {
-          return NextResponse.json(
-            {
-              ok: true,
-              id: sponsorRecord.id,
-              storage: "supabase",
-              message: "Sponsor slot reservation received.",
-            },
-            { status: 201 },
-          );
-        }
-        console.warn(
-          "[submissions] Supabase sponsor insert fallback triggered:",
-          error.code,
-          error.message,
-        );
-      } catch (err) {
-        console.warn(
-          "[submissions] Supabase sponsor request failed, using fallback:",
-          err,
-        );
-      }
-    }
+    const sponsorSku = resolveSponsorSku(durationKey)!;
+    const preferredProvider = cleanText(body.paymentProvider, 20) || undefined;
 
     try {
-      const dataDir = path.join(process.cwd(), ".data");
-      await mkdir(dataDir, { recursive: true });
-      await appendFile(
-        path.join(dataDir, "submissions.jsonl"),
-        `${JSON.stringify({ ...sponsorRecord, created_at: new Date().toISOString() })}\n`,
-        "utf8",
+      const storage = await persistSubmissionOnly(sponsorRecord);
+      const orderFlow = await createOrderAndCheckout({
+        submissionId: sponsorRecord.id,
+        sku: sponsorSku,
+        buyerEmail: contactEmail,
+        productName: name,
+        preferredProvider,
+        cancelPath: "/advertise",
+        clientIp,
+      });
+
+      after(() =>
+        notifySubmissionWebhook({
+          kind: "sponsor_slot",
+          submissionId: sponsorRecord.id,
+          name,
+          officialUrl,
+          tagline,
+          contactEmail,
+          tierOrPlan: `Sponsor Slot · ${selectedDuration.label}`,
+          priceLabel: selectedDuration.price,
+          category: "Sponsor Slot",
+          paymentProvider: orderFlow.provider,
+          paymentStatus: "pending",
+          storage,
+        }),
       );
+
       return NextResponse.json(
         {
           ok: true,
           id: sponsorRecord.id,
-          storage: "local",
+          orderId: orderFlow.orderId,
+          orderNo: orderFlow.orderNo,
+          storage,
+          checkoutUrl: orderFlow.checkoutUrl,
+          paymentProvider: orderFlow.provider,
           message: "Sponsor slot reservation received.",
         },
         { status: 201 },
       );
     } catch (err) {
-      console.error("[submissions] Failed to persist sponsor reservation:", err);
+      console.error("[submissions] Sponsor order/checkout failed:", err);
       return NextResponse.json(
         {
           ok: false,
           error:
-            "Unable to save your reservation right now. Please try again shortly.",
+            "Unable to initialize payment checkout right now. Please try again shortly.",
         },
-        { status: 500 },
+        { status: 502 },
       );
     }
   }
@@ -393,72 +567,106 @@ export async function POST(request: Request) {
     promo_code: promoCode,
     contact_email: contactEmail,
     backlink_url: backlinkUrl,
+    submitter_ip: clientIp,
+    created_at_bj: createdAtBj,
     status: "pending",
   };
 
-  // 1. Primary storage: Supabase software_submissions table
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const submitSku = resolveSubmitSku(tier);
+  const preferredProvider = cleanText(body.paymentProvider, 20) || undefined;
 
-  if (supabaseUrl && supabaseKey) {
-    try {
-      const supabase = createClient(supabaseUrl, supabaseKey, {
-        auth: { persistSession: false, autoRefreshToken: false },
-      });
-      const { error } = await supabase
-        .from("software_submissions")
-        .insert(record);
-
-      if (!error) {
-        return NextResponse.json(
-          {
-            ok: true,
-            id: record.id,
-            storage: "supabase",
-            message: "Submission received and queued for editorial review.",
-          },
-          { status: 201 },
-        );
-      }
-      console.warn(
-        "[submissions] Supabase insert fallback triggered:",
-        error.code,
-        error.message,
-      );
-    } catch (err) {
-      console.warn("[submissions] Supabase request failed, using fallback:", err);
-    }
-  }
-
-  // 2. Local NDJSON fallback (works immediately before Supabase migration is applied)
   try {
-    const dataDir = path.join(process.cwd(), ".data");
-    await mkdir(dataDir, { recursive: true });
-    await appendFile(
-      path.join(dataDir, "submissions.jsonl"),
-      `${JSON.stringify({ ...record, created_at: new Date().toISOString() })}\n`,
-      "utf8",
+    const storage = await persistSubmissionOnly(record);
+
+    if (!submitSku) {
+      after(() =>
+        notifySubmissionWebhook({
+          kind: "software_submission",
+          submissionId: record.id,
+          name,
+          officialUrl,
+          tagline,
+          contactEmail,
+          tierOrPlan: tier,
+          priceLabel: "Free",
+          category,
+          platforms,
+          pricingModel,
+          backlinkUrl,
+          promoCode,
+          paymentProvider: null,
+          paymentStatus: "unpaid",
+          storage,
+        }),
+      );
+
+      return NextResponse.json(
+        {
+          ok: true,
+          id: record.id,
+          storage,
+          checkoutUrl: null,
+          paymentProvider: null,
+          message: "Submission received and queued for editorial review.",
+        },
+        { status: 201 },
+      );
+    }
+
+    const orderFlow = await createOrderAndCheckout({
+      submissionId: record.id,
+      sku: submitSku,
+      buyerEmail: contactEmail,
+      productName: name,
+      preferredProvider,
+      cancelPath: "/submit",
+      clientIp,
+    });
+
+    const submitSpec = PAYMENT_CATALOG[submitSku];
+    after(() =>
+      notifySubmissionWebhook({
+        kind: "software_submission",
+        submissionId: record.id,
+        name,
+        officialUrl,
+        tagline,
+        contactEmail,
+        tierOrPlan: submitSpec.label,
+        priceLabel: `$${(submitSpec.amountCents / 100).toFixed(0)} ${submitSpec.currency}`,
+        category,
+        platforms,
+        pricingModel,
+        backlinkUrl,
+        promoCode,
+        paymentProvider: orderFlow.provider,
+        paymentStatus: "pending",
+        storage,
+      }),
     );
+
     return NextResponse.json(
       {
         ok: true,
         id: record.id,
-        storage: "local",
-        message: "Submission received and queued for editorial review.",
+        orderId: orderFlow.orderId,
+        orderNo: orderFlow.orderNo,
+        storage,
+        checkoutUrl: orderFlow.checkoutUrl,
+        paymentProvider: orderFlow.provider,
+        message: "Submission received and checkout initialized.",
       },
       { status: 201 },
     );
   } catch (err) {
-    console.error("[submissions] Failed to persist submission:", err);
+    console.error("[submissions] Submission or checkout failed:", err);
     return NextResponse.json(
       {
         ok: false,
         error:
-          "Unable to save your submission right now. Please try again shortly.",
+          "Unable to save your submission or start checkout right now. Please try again shortly.",
       },
-      { status: 500 },
+      { status: 502 },
     );
   }
 }

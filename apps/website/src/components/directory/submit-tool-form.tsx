@@ -158,6 +158,7 @@ export function SubmitToolClient() {
       const data = (await res.json()) as {
         ok?: boolean;
         id?: string;
+        checkoutUrl?: string | null;
         error?: string;
       };
 
@@ -165,6 +166,11 @@ export function SubmitToolClient() {
         setErrorMsg(
           data.error || "Could not submit your tool. Please check all fields.",
         );
+        return;
+      }
+
+      if (data.checkoutUrl) {
+        window.location.assign(data.checkoutUrl);
         return;
       }
 
