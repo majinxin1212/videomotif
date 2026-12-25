@@ -64,6 +64,13 @@ set
     else null
   end;
 
+-- 4. Ensure service_role has explicit table privileges on all 3 tables
+grant usage on schema public to anon, authenticated, service_role;
+grant all on table public.software_submissions to service_role;
+grant insert on table public.software_submissions to anon, authenticated;
+grant all on table public.orders to service_role;
+grant all on table public.payments to service_role;
+
 commit;
 
 -- Refresh PostgREST schema cache immediately so new columns are visible
