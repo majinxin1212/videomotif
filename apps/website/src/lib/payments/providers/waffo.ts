@@ -43,6 +43,9 @@ function getWaffoProductId(sku: PaymentSku): string {
 function detectWaffoMode(): "test" | "prod" {
   const explicit = process.env.WAFFO_ENV?.trim() || process.env.WAFFO_WEBHOOK_ENV?.trim();
   if (explicit === "test" || explicit === "prod") return explicit;
+  if (process.env.VERCEL_ENV === "preview" || process.env.VERCEL_ENV === "development") {
+    return "test";
+  }
   return process.env.NODE_ENV === "production" ? "prod" : "test";
 }
 
