@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import { GeistMono } from "geist/font/mono";
+import "geist/css/mono.css";
 import { ThemeProvider } from "next-themes";
 import { site } from "@/config/site";
 import { SOFTWARE_LIST } from "@/data/software";
@@ -21,6 +21,17 @@ const inter = localFont({
   variable: "--font-inter",
   weight: "100 900",
   display: "swap",
+});
+
+// subset-font 2.10.0 over geist 1.10.0's variable WOFF2, retaining all weights.
+// U+0020–007E, 00A0–00FF, 2000–206F, 2190–2199 and €™−ﬀﬁﬂ.
+// The original face in geist/css/mono.css covers the remaining glyphs on demand.
+const monoLatin = localFont({
+  src: "./fonts/geist-mono-latin.woff2",
+  variable: "--font-mono-latin",
+  weight: "100 900",
+  display: "swap",
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {
@@ -51,7 +62,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${GeistMono.variable}`}
+      className={`${inter.variable} ${monoLatin.variable}`}
     >
       <body>
         <ThemeProvider

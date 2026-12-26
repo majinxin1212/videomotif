@@ -8,6 +8,7 @@ const body = '<h1 class="headline sm:wide dark:contrast">VideoMotif</h1>';
 const html = "<html><head>" + link + "</head><body>" + body + "</body></html>";
 const css = [
   "@font-face{src:url(../media/abc.woff2)}",
+  "@font-face{font-family:Fallback;src:url(../media/full.woff2)}",
   ":root{--ink:#111}.dark{--ink:#eee}",
   "@layer utilities{",
   ".headline{color:var(--ink)}",
@@ -26,6 +27,7 @@ test("home styles retain fonts, themes, shared selectors and responsive utilitie
   const head = result.split("</head>")[0];
   assert.ok(head.includes("<style data-home-critical>"));
   assert.ok(head.includes("url(/_next/static/media/abc.woff2)"));
+  assert.ok(head.includes("url(/_next/static/media/full.woff2)"));
   assert.ok(head.includes(".dark{--ink:#eee}"));
   assert.ok(head.includes(".other,.headline{margin:0}"));
   assert.ok(head.includes(".sm\\:wide{width:100%}"));

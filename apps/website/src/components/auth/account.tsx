@@ -7,16 +7,9 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogIn, LogOut, Files, ReceiptText, UserRound } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { UserRound } from "lucide-react";
+import { HeaderMenu } from "@/components/layout/header-menu";
 
 const Account = createContext<string | null>(null);
 export function useAccountEmail() {
@@ -82,102 +75,26 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   return <Account.Provider value={email}>{children}</Account.Provider>;
 }
 
-function AccountItems({ email }: { email: string }) {
-  const [logout, setLogout] = useState<"idle" | "pending" | "failed">("idle");
-  async function signOut() {
-    setLogout("pending");
-    try {
-      const response = await fetch("/auth/signout", { method: "POST" });
-      if (response.ok) {
-        try {
-          for (const path of ["/submit", "/advertise"])
-            localStorage.removeItem("vm-draft:" + path);
-        } catch {
-          /* Browser storage disabled. */
-        }
-        window.location.replace("/");
-        return;
-      }
-    } catch {
-      // Keep the menu open so the user can retry.
-    }
-    setLogout("failed");
-  }
-
-  return (
-    <>
-      <div className="truncate px-3 py-2 text-xs text-ink-2" title={email}>
-        {email}
-      </div>
-      <DropdownMenuItem asChild className="rounded-lg px-3 py-3">
-        <Link href="/submissions" prefetch={false}>
-          <Files /> My submissions
-        </Link>
-      </DropdownMenuItem>
-      <DropdownMenuItem asChild className="rounded-lg px-3 py-3">
-        <Link href="/payment" prefetch={false}>
-          <ReceiptText /> My orders
-        </Link>
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        onSelect={(event) => {
-          event.preventDefault();
-          void signOut();
-        }}
-        disabled={logout === "pending"}
-        className="w-full cursor-pointer rounded-lg px-3 py-3"
-      >
-        <LogOut /> {logout === "pending" ? "Signing out…" : "Sign out"}
-      </DropdownMenuItem>
-      {logout === "failed" && (
-        <p role="alert" className="px-3 py-2 text-xs text-danger-text">
-          Couldn’t sign out. Please try again.
-        </p>
-      )}
-    </>
-  );
+export function useSignInHref() {
+  const pathname = usePathname();
+  return pathname === "/advertise" || pathname === "/submit"
+    ? "/login?next=" + pathname
+    : "/login";
 }
 
-export function AccountMenu({ mobile = false }: { mobile?: boolean }) {
+export function AccountMenu() {
   const email = useAccountEmail();
-  const pathname = usePathname();
-  const href =
-    pathname === "/advertise" || pathname === "/submit"
-      ? "/login?next=" + pathname
-      : "/login";
-  if (mobile)
-    return (
-      <>
-        {email ? (
-          <AccountItems email={email} />
-        ) : (
-          <DropdownMenuItem asChild className="rounded-lg px-3 py-3">
-            <a href={href}>
-              <LogIn /> Sign in
-            </a>
-          </DropdownMenuItem>
-        )}
-        <DropdownMenuSeparator className="my-1.5" />
-      </>
-    );
+  const href = useSignInHref();
   return (
     <div className="hidden lg:flex">
       {email ? (
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            aria-label="Account menu"
-            className="relative flex size-9 items-center justify-center rounded-full border border-brand-200 bg-brand-50 text-sm font-semibold text-brand-700 hover:border-brand-500"
-          >
-            {email[0].toUpperCase()}
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="end"
-            sideOffset={10}
-            className="w-60 rounded-xl bg-elevated p-1.5 shadow-card"
-          >
-            <AccountItems email={email} />
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <HeaderMenu
+          menu={{ kind: "account", email }}
+          aria-label="Account menu"
+          className="relative flex size-9 items-center justify-center rounded-full border border-brand-200 bg-brand-50 text-sm font-semibold text-brand-700 hover:border-brand-500"
+        >
+          {email[0].toUpperCase()}
+        </HeaderMenu>
       ) : (
         <a
           href={href}

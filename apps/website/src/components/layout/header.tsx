@@ -1,13 +1,13 @@
 "use client";
 import Link from "next/link";
 import { AccountMenu } from "@/components/auth/account";
-import { ArrowLeftRight, Plus } from "lucide-react";
+import { ArrowLeftRight, Menu, Plus } from "lucide-react";
 import { localePath } from "@/lib/i18n";
 import { Logo } from "./logo";
 import { ThemeSwitcher } from "./theme-switcher";
 import { useCompare } from "@/components/directory/compare-context";
 import { DesktopNav } from "./desktop-nav";
-import { MobileNav } from "./mobile-nav";
+import { HeaderMenu } from "./header-menu";
 import { HeaderSearch } from "./header-search";
 
 function TrayButton() {
@@ -56,7 +56,15 @@ export function Header({ toolCount }: { toolCount: number }) {
 
           <ThemeSwitcher />
 
-          <MobileNav toolCount={toolCount} />
+          <div className="lg:hidden">
+            <HeaderMenu
+              menu={{ kind: "mobile", toolCount }}
+              className="grid size-10 place-items-center rounded-xl text-muted-foreground hover:bg-subtle hover:text-foreground"
+              aria-label="Open menu"
+            >
+              <Menu size={20} />
+            </HeaderMenu>
+          </div>
         </div>
       </div>
     </header>
