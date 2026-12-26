@@ -4,7 +4,7 @@ import { getPaymentAdapter } from "./registry";
 import type { PaymentOrderIdentity } from "./types";
 
 const fields =
-  "id, order_no, submission_id, status, sku, mode, created_at, paid_at, amount_cents, charged_cents, refunded_cents, currency, payment_cases, payments(provider, mode)";
+  "id, order_no, submission_id, status, sku, mode, amount_cents, charged_cents, refunded_cents, currency, payment_cases, payments(provider, mode)";
 
 export interface OrderSnapshot extends PaymentOrderIdentity {
   status: string;
