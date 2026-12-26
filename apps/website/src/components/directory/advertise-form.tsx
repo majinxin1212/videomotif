@@ -173,7 +173,10 @@ export function AdvertiseFormClient() {
             onChange={(event) => setContact(event.target.value)}
             className={FIELD_CLASS}
           />
-          <span className="mt-2 block font-normal text-ink-2">
+          <span
+            key={buyer ? "member" : "guest"}
+            className="mt-2 block font-normal text-ink-2"
+          >
             {buyer
               ? "Check My submissions for review status and live dates."
               : "Sign in to submit. Your form will be saved during sign-in."}
@@ -227,15 +230,17 @@ export function AdvertiseFormClient() {
               className="btn-brand inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2 sm:px-7 text-sm font-semibold tracking-[-0.01em] disabled:opacity-60"
             >
               {full ? (
-                "Sold out"
+                <span key="sold-out">Sold out</span>
               ) : submitting ? (
                 <>
-                  <Loader2 size={16} className="animate-spin" /> Submitting
-                  Reservation…
+                  <Loader2 size={16} className="animate-spin" />
+                  <span key="pending">Submitting Reservation…</span>
                 </>
               ) : (
                 <>
-                  Reserve Sponsor Slot ({selectedDuration.price}){" "}
+                  <span key={selectedDuration.id}>
+                    Reserve Sponsor Slot ({selectedDuration.price})
+                  </span>
                   <ArrowRight size={18} />
                 </>
               )}

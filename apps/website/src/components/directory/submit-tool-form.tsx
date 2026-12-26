@@ -162,7 +162,10 @@ export function SubmitToolClient() {
               }
               className={FIELD_CLASS}
             />
-            <span className="mt-2 block font-normal text-ink-2">
+            <span
+              key={account ? "member" : "guest"}
+              className="mt-2 block font-normal text-ink-2"
+            >
               {account
                 ? "Track this listing in My submissions."
                 : "Sign in to submit. Your form will be saved during sign-in."}
@@ -190,7 +193,7 @@ export function SubmitToolClient() {
               className="btn-brand inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2 sm:px-7 text-sm font-semibold tracking-[-0.01em] disabled:opacity-60"
             >
               {submitting && <Loader2 size={15} className="animate-spin" />}
-              <span>
+              <span key={submitting ? "pending" : selectedTier.id}>
                 {submitting
                   ? "Submitting to VideoMotif..."
                   : `Submit Software (${selectedTier.name} · ${selectedTier.price})`}
