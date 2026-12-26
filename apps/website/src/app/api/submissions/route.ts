@@ -10,6 +10,7 @@ import {
   resolveSponsorSku,
   resolveSubmitSku,
 } from "@/lib/payments/catalog";
+import { paymentDatabase } from "@/lib/payments/database";
 import { resolvePaymentAdapter } from "@/lib/payments/registry";
 import type { PaymentSku } from "@/lib/payments/types";
 import { notifySubmissionWebhook } from "@/lib/notifications/webhook";
@@ -80,7 +81,7 @@ function getSupabaseClient() {
   });
 }
 
-async function persistSubmissionOnly(
+async function persistFreeSubmission(
   record: Record<string, unknown>,
 ): Promise<"supabase" | "local"> {
   const supabase = getSupabaseClient();
@@ -96,10 +97,15 @@ async function persistSubmissionOnly(
         error.message,
       );
     } catch (err) {
-      console.warn("[submissions] Supabase request failed, using fallback:", err);
+      console.warn(
+        "[submissions] Supabase request failed, using fallback:",
+        err,
+      );
     }
   }
 
+  if (process.env.NODE_ENV === "production" || process.env.VERCEL)
+    throw new Error("Submission storage unavailable");
   const dataDir = path.join(process.cwd(), ".data");
   await mkdir(dataDir, { recursive: true });
   await appendFile(
@@ -111,75 +117,41 @@ async function persistSubmissionOnly(
 }
 
 async function createOrderAndCheckout({
-  submissionId,
+  submission,
   sku,
   buyerEmail,
   productName,
   preferredProvider,
   cancelPath,
-  clientIp,
 }: {
-  submissionId: string;
+  submission: { id: string };
   sku: PaymentSku;
   buyerEmail: string;
   productName: string;
   preferredProvider?: string;
   cancelPath: string;
-  clientIp: string | null;
 }): Promise<{
   orderId: string;
   orderNo: string;
-  provider: string | null;
-  checkoutUrl: string | null;
+  provider: string;
+  checkoutUrl: string;
 }> {
   const spec = PAYMENT_CATALOG[sku];
   const orderId = crypto.randomUUID();
   const orderNo = generateOrderNo();
-  const createdAtBj = formatBeijingTime();
-  const supabase = getSupabaseClient();
-
-  // 1. Create commercial order row in `public.orders`
-  if (supabase) {
-    const { error: orderErr } = await supabase.from("orders").insert({
-      id: orderId,
-      order_no: orderNo,
-      submission_id: submissionId,
-      sku,
-      item_name: `${spec.label} — ${productName}`,
-      amount_cents: spec.amountCents,
-      currency: spec.currency,
-      buyer_email: buyerEmail,
-      client_ip: clientIp,
-      status: "pending",
-      created_at_bj: createdAtBj,
-    });
-    if (orderErr) {
-      console.warn(
-        "[orders] Supabase orders insert failed:",
-        orderErr.code,
-        orderErr.message,
-      );
-    }
-  }
-
-  // 2. Create hosted checkout session via active payment provider adapter
+  const attemptId = crypto.randomUUID();
+  const supabase = paymentDatabase();
   const adapter = resolvePaymentAdapter(preferredProvider);
-  if (!adapter) {
-    return { orderId, orderNo, provider: null, checkoutUrl: null };
-  }
+  if (!adapter) throw new Error("Checkout unavailable.");
 
-  const successParams = new URLSearchParams({
-    orderNo,
-    sku,
-    tool: productName,
-    provider: adapter.id,
-  });
+  const successParams = new URLSearchParams({ id: orderId, orderNo });
   const origin = site.url.origin;
 
   const checkout = await adapter.createCheckout({
     orderId,
     orderNo,
-    submissionId,
+    submissionId: submission.id,
+    metadata: { attemptId },
     sku,
     buyerEmail,
     productName,
@@ -187,26 +159,43 @@ async function createOrderAndCheckout({
     cancelUrl: `${origin}${cancelPath}`,
   });
 
-  // 3. Record payment attempt row in `public.payments`
-  if (supabase) {
-    const { error: payErr } = await supabase.from("payments").insert({
-      order_id: orderId,
-      provider: checkout.provider,
-      mode: checkout.mode,
-      checkout_session_id: checkout.sessionId,
-      checkout_url: checkout.checkoutUrl,
-      amount_cents: spec.amountCents,
-      currency: spec.currency,
-      status: "initiated",
-      created_at_bj: formatBeijingTime(),
-    });
-    if (payErr) {
-      console.warn(
-        "[payments] Supabase payments insert failed:",
-        payErr.code,
-        payErr.message,
-      );
+  try {
+    if (
+      !checkout.sessionId ||
+      !checkout.checkoutUrl ||
+      checkout.mode !== adapter.mode ||
+      checkout.provider !== adapter.id ||
+      new URL(checkout.checkoutUrl).protocol !== "https:"
+    ) {
+      throw new Error("Invalid checkout session.");
     }
+    const { error } = await supabase.rpc("save_checkout", {
+      submission,
+      purchase: {
+        id: orderId,
+        order_no: orderNo,
+        sku,
+        mode: adapter.mode,
+        item_name: `${spec.label} — ${productName}`,
+        amount_cents: spec.amountCents,
+        currency: spec.currency,
+      },
+      attempt: {
+        id: attemptId,
+        provider: adapter.id,
+        sessionId: checkout.sessionId,
+      },
+    });
+    if (error) throw new Error(`Checkout transaction failed: ${error.code}`);
+  } catch (err) {
+    if (checkout.sessionId) {
+      await adapter
+        .expireCheckout(checkout.sessionId)
+        .catch(() =>
+          console.error("[payments] Session cleanup failed", orderId),
+        );
+    }
+    throw err;
   }
 
   return {
@@ -249,7 +238,7 @@ export async function POST(request: Request) {
     const contactEmail = cleanText(body.contactEmail, 120);
 
     const selectedDuration = SPONSOR_DURATION_MAP[durationKey];
-    if (!selectedDuration) {
+    if (!selectedDuration || !resolveSponsorSku(durationKey)) {
       return NextResponse.json(
         { ok: false, error: "Invalid sponsorship duration selected." },
         { status: 400 },
@@ -330,15 +319,14 @@ export async function POST(request: Request) {
     const preferredProvider = cleanText(body.paymentProvider, 20) || undefined;
 
     try {
-      const storage = await persistSubmissionOnly(sponsorRecord);
+      const storage = "supabase";
       const orderFlow = await createOrderAndCheckout({
-        submissionId: sponsorRecord.id,
+        submission: sponsorRecord,
         sku: sponsorSku,
         buyerEmail: contactEmail,
         productName: name,
         preferredProvider,
         cancelPath: "/advertise",
-        clientIp,
       });
 
       after(() =>
@@ -404,7 +392,8 @@ export async function POST(request: Request) {
   const watermark = cleanText(body.watermark, 20) || null;
   const accountRequired = cleanText(body.accountRequired, 20) || null;
   const freeLimitsDetails = cleanText(body.freeLimitsDetails, 1000) || null;
-  const hardwareRequirements = cleanText(body.hardwareRequirements, 200) || null;
+  const hardwareRequirements =
+    cleanText(body.hardwareRequirements, 200) || null;
   const useCases = cleanText(body.useCases, 400) || null;
   const bestFor = cleanText(body.bestFor, 240) || null;
   const notFor = cleanText(body.notFor, 240) || null;
@@ -446,7 +435,8 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         ok: false,
-        error: "Please enter a valid Official Website URL starting with https://.",
+        error:
+          "Please enter a valid Official Website URL starting with https://.",
       },
       { status: 400 },
     );
@@ -552,9 +542,12 @@ export async function POST(request: Request) {
     watermark,
     account_required: accountRequired,
     ai_editing: typeof body.aiEditing === "boolean" ? body.aiEditing : null,
-    auto_captions: typeof body.autoCaptions === "boolean" ? body.autoCaptions : null,
-    beginner_friendly: typeof body.beginnerFriendly === "boolean" ? body.beginnerFriendly : null,
-    browser_supported: Boolean(body.browserSupported) || platforms.includes("Web"),
+    auto_captions:
+      typeof body.autoCaptions === "boolean" ? body.autoCaptions : null,
+    beginner_friendly:
+      typeof body.beginnerFriendly === "boolean" ? body.beginnerFriendly : null,
+    browser_supported:
+      Boolean(body.browserSupported) || platforms.includes("Web"),
     free_limits_details: freeLimitsDetails,
     hardware_requirements: hardwareRequirements,
     key_features: keyFeatures,
@@ -576,7 +569,9 @@ export async function POST(request: Request) {
   const preferredProvider = cleanText(body.paymentProvider, 20) || undefined;
 
   try {
-    const storage = await persistSubmissionOnly(record);
+    const storage = submitSku
+      ? "supabase"
+      : await persistFreeSubmission(record);
 
     if (!submitSku) {
       after(() =>
@@ -614,13 +609,12 @@ export async function POST(request: Request) {
     }
 
     const orderFlow = await createOrderAndCheckout({
-      submissionId: record.id,
+      submission: record,
       sku: submitSku,
       buyerEmail: contactEmail,
       productName: name,
       preferredProvider,
       cancelPath: "/submit",
-      clientIp,
     });
 
     const submitSpec = PAYMENT_CATALOG[submitSku];
