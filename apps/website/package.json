@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/home-critical-css.mjs",
     "start": "next start",
     "lint": "eslint src",
     "test:journey": "node --import ./tests/resolve-src.mjs tests/journey.mjs",
@@ -38,6 +38,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.3.2",
+    "postcss": "8.5.35",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
