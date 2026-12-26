@@ -55,7 +55,10 @@ test("partial listing read returns retryable 503 without an incomplete sitemap, 
   fail = false;
   const ok = await sitemap();
   assert.equal(ok.status, 200);
-  assert.match(await ok.text(), /software\/qa-recovered/);
+  const xml = await ok.text();
+  assert.match(xml, /software\/qa-recovered/);
+  assert.equal(xml.match(/\/pricing<\/loc>/g)?.length, 1);
+  assert.doesNotMatch(xml, /\/advertise<\/loc>/);
 });
 
 test("detail reads distinguish database failure from genuine removal", async (t) => {

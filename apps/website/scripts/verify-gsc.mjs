@@ -106,8 +106,13 @@ async function run() {
     pass(`/sitemap.xml contains ${locs.length} canonical URLs`);
   }
 
+  const pricing = locs.filter((u) => new URL(u).pathname === "/pricing");
+  if (pricing.length !== 1) {
+    fail(`Sitemap expected one /pricing URL, got ${pricing.length}`);
+  }
+
   const forbidden = locs.filter((u) =>
-    /\/(en|advertise|tags|pricing|privacy|terms|cookies)(\/|$)/.test(u),
+    /\/(en|advertise|tags|privacy|terms|cookies)(\/|$)/.test(u),
   );
   if (forbidden.length === 0) {
     pass(`Sitemap has zero redundant/legal URLs`);

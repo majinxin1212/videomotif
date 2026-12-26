@@ -7,6 +7,21 @@ const { SOFTWARE_LIST }: typeof import("./src/data/software") =
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  headers() {
+    // Only document loads need the form's LCP image. React preload hints also
+    // run when Next prefetches these routes from unrelated pages.
+    return ["/submit", "/advertise"].map((source) => ({
+      source,
+      missing: [{ type: "header" as const, key: "rsc" }],
+      headers: [
+        {
+          key: "Link",
+          value:
+            "</submit-background.webp>; rel=preload; as=image; fetchpriority=high",
+        },
+      ],
+    }));
+  },
   redirects() {
     return [
       {

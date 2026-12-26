@@ -20,6 +20,7 @@ import { toDirectoryEditor } from "@/data/software-summary";
 import { localePath } from "@/lib/i18n";
 import { canonicalUrl, pageMetadata } from "@/lib/metadata";
 import { SoftwareDirectoryClient } from "@/components/directory/software-directory-client";
+import { directoryListings } from "./directory-listings";
 
 const DIRECTORY_TITLE = "Browse Video Editing Software Directory | VideoMotif";
 const DIRECTORY_DESCRIPTION = `Search and filter video editing software profiles by platform, free plan, watermark rules, 4K export, browser support, AI editing, and auto captions.`;
@@ -43,11 +44,10 @@ export async function generateMetadata({ searchParams }: Props) {
 
 export const dynamic = "force-dynamic";
 export default async function SoftwareDirectoryPage({ searchParams }: Props) {
-  const [params, listings] = await Promise.all([
-    searchParams,
-    publishedListings(),
-  ]);
-  const { filters, page } = readDirectoryQuery(params);
+  const { filters, page } = readDirectoryQuery(await searchParams);
+  const listings = await (page === 1 && !serializeFiltersToQuery(filters)
+    ? directoryListings()
+    : publishedListings());
   const editors = [
     ...SOFTWARE_LIST.map(toDirectoryEditor),
     ...(listings ?? []).map(toListingCard),
