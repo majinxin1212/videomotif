@@ -14,8 +14,8 @@ type LoadPage = (
 
 export const PAGE_SIZE = 25;
 const MAX_CONCURRENT = 5;
-// Leave room for two sequential Waffo timeouts and the final DB writes.
-const START_BUDGET_MS = 36_000;
+// Leave room for two bounded Waffo reads with retries and the final DB writes.
+const START_BUDGET_MS = 30_000;
 
 async function openQueue(kind: QueueKind, load: LoadPage) {
   const first = await load(kind);

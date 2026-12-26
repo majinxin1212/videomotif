@@ -44,7 +44,7 @@ export async function loadReconciliationPage(
   let query = db
     .from("orders")
     .select(
-      "id, order_no, submission_id, sku, status, mode, created_at, checked_at, payments(provider, mode)",
+      "id, order_no, submission_id, sku, status, mode, created_at, checked_at, user_id, expires_at, confirming_at, listing:software_submissions(tier,status),payments(id,provider,mode,status,checkout_session_id)",
       { count: cursor ? undefined : "exact" },
     )
     .eq("mode", mode)

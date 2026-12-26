@@ -1,7 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight, Star } from "lucide-react";
-import type { SoftwareEditor } from "@/data/software";
 import type { SoftwareCardData } from "@/data/software-summary";
 import { getOutboundRel, getOutboundUrl } from "@/data/affiliates";
 import { isEditorFeatured } from "@/data/featured";
@@ -45,8 +44,9 @@ export function FeaturedBadge({
 export function WatermarkBadge({
   watermark,
 }: {
-  watermark: SoftwareEditor["watermark"];
+  watermark: SoftwareCardData["watermark"];
 }) {
+  if (watermark === "Not verified") return null;
   const styles =
     watermark === "None"
       ? "bg-success-container text-success-text"
@@ -187,25 +187,37 @@ export function SoftwareCard({
             className="block aspect-[16/10] w-full overflow-hidden bg-subtle"
             aria-label={`Inspect ${editor.name}`}
           >
-            <Image
-              src={`/previews/${editor.slug}.jpg`}
-              alt={`${editor.name} interface preview`}
-              width={800}
-              height={500}
-              sizes="(min-width: 1024px) 416px, (min-width: 768px) 50vw, 100vw"
-              className="size-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-            />
+            {editor.submitted ? (
+              <div className="flex size-full items-center justify-center bg-gradient-to-br from-brand-50 via-elevated to-secondary-active">
+                <SoftwareMonogram
+                  monogram={editor.monogram}
+                  accentColor={editor.accentColor}
+                  size="lg"
+                />
+              </div>
+            ) : (
+              <Image
+                src={`/previews/${editor.slug}.jpg`}
+                alt={`${editor.name} interface preview`}
+                width={800}
+                height={500}
+                sizes="(min-width: 1024px) 416px, (min-width: 768px) 50vw, 100vw"
+                className="size-full object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+              />
+            )}
           </Link>
 
           {/* Top-left 45° diagonal Featured corner ribbon */}
           {featured && <FeaturedBadge variant="ribbon" />}
 
           {/* Top-right soft status pill */}
-          <span
-            className={`pointer-events-none absolute right-3 top-3 rounded-full px-2.5 py-1 text-xs font-semibold shadow-2xs backdrop-blur-sm ${watermarkPillClass}`}
-          >
-            {watermarkLabel}
-          </span>
+          {editor.watermark !== "Not verified" && (
+            <span
+              className={`pointer-events-none absolute right-3 top-3 rounded-full px-2.5 py-1 text-xs font-semibold shadow-2xs backdrop-blur-sm ${watermarkPillClass}`}
+            >
+              {watermarkLabel}
+            </span>
+          )}
         </div>
 
         {/* Card Body */}
@@ -216,7 +228,7 @@ export function SoftwareCard({
               className="flex min-w-0 flex-1 items-center gap-2"
             >
               <SoftwareMonogram
-                slug={editor.slug}
+                slug={editor.submitted ? undefined : editor.slug}
                 name={editor.name}
                 monogram={editor.monogram}
                 accentColor={editor.accentColor}
@@ -248,8 +260,12 @@ export function SoftwareCard({
             ) : (
               <span className="shrink-0 font-mono text-[11px] font-semibold uppercase text-ink-2 tabular-nums">
                 {editor.hasFreePlan
-                  ? `FREE ${editor.freeExportMax}`
-                  : editor.pricingModel}
+                  ? editor.freeExportMax === "Not verified"
+                    ? "Free plan"
+                    : `FREE ${editor.freeExportMax}`
+                  : editor.pricingModel === "Not verified"
+                    ? ""
+                    : editor.pricingModel}
               </span>
             )}
           </div>
@@ -281,7 +297,11 @@ export function SoftwareCard({
 
       {/* Card Footer */}
       <footer className="flex items-center justify-between gap-2 bg-subtle px-4 py-2.5">
-        <CardCompareButton slug={editor.slug} />
+        {editor.submitted ? (
+          <span className="text-xs text-ink-2">Reviewed listing</span>
+        ) : (
+          <CardCompareButton slug={editor.slug} />
+        )}
 
         <div className="flex items-center gap-3">
           {showWebLaunch && editor.webAppUrl && (

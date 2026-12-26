@@ -1,3 +1,4 @@
+import {SponsorStrip} from "@/components/directory/sponsor-strip";
 import { site } from "@/config/site";
 import { getHomePageData } from "@/data/home";
 import { canonicalUrl, pageMetadata } from "@/lib/metadata";
@@ -79,6 +80,7 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
+      <SponsorStrip/>
       <HomeHero totalToolsCount={totalToolsCount} counts={shortcutCounts} />
 
       <div className="layout-frame mx-auto max-w-[1360px] space-y-16 pt-8">

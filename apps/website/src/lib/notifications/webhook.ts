@@ -80,7 +80,7 @@ function buildFeishuSubmissionCard(payload: SubmissionNotificationPayload) {
   const paymentSummary = payload.paymentProvider
     ? `${payload.paymentStatus} (${payload.paymentProvider})`
     : payload.paymentStatus;
-  lines.push(`**Payment:** ${paymentSummary}`);
+  if(payload.paymentProvider) lines.push(`**Payment:** ${paymentSummary}`);
   lines.push(
     `**ID:** \`${payload.submissionId}\` · **Storage:** \`${payload.storage}\``,
   );

@@ -1,3 +1,4 @@
+import { readWaffo } from "./waffo-retry";
 import { readPaymentIdentity } from "../database";
 import type { PaymentProviderAdapter, NormalizedWebhookEvent } from "../types";
 import { createWaffoClient, detectWaffoMode, STORE_ID } from "./waffo-config";
@@ -13,12 +14,14 @@ export const lookupPayment: PaymentProviderAdapter["lookupPayment"] = async (
   providerOrderId,
   snapshot,
 ) => {
-  const response = await createWaffoClient().graphql.query<{
-    payments: Payment[];
-  }>({
-    query: PAYMENT_QUERY,
-    variables: { ref: orderId },
-  });
+  const response = await readWaffo(() =>
+    createWaffoClient(true).graphql.query<{
+      payments: Payment[];
+    }>({
+      query: PAYMENT_QUERY,
+      variables: { ref: orderId },
+    }),
+  );
   if (response.errors?.length || !response.data?.payments)
     throw new Error("Waffo lookup failed");
   const matches = response.data.payments.filter(
@@ -65,16 +68,18 @@ export async function lookupCases(
     updatedAt: string;
     testMode: boolean;
   };
-  const result = await createWaffoClient().graphql.query<{
-    disputeTickets: (Case & { paymentId: string; storeId: string })[];
-    payments: { id: string; chargebacks: Case[] }[];
-  }>({
-    query: `query Cases($id: String!) {
+  const result = await readWaffo(() =>
+    createWaffoClient(true).graphql.query<{
+      disputeTickets: (Case & { paymentId: string; storeId: string })[];
+      payments: { id: string; chargebacks: Case[] }[];
+    }>({
+      query: `query Cases($id: String!) {
     disputeTickets(filter:{paymentId:{eq:$id}},limit:50){id paymentId storeId testMode status updatedAt}
     payments(filter:{id:{eq:$id}}){id chargebacks{id status testMode updatedAt}}
   }`,
-    variables: { id: payment.providerPaymentId },
-  });
+      variables: { id: payment.providerPaymentId },
+    }),
+  );
   if (result.errors?.length || !result.data)
     throw new Error("Case lookup failed");
   const normalize = (item: Case, type: string): NormalizedWebhookEvent => {

@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useAccountEmail } from "@/components/auth/account";
+import Link from "next/link";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   AlertCircle,
   CheckCircle2,
@@ -32,15 +34,59 @@ type ReservationResult = {
 };
 
 export function AdvertiseFormClient() {
+  const buyer = useAccountEmail();
+  const [inventory, setInventory] = useState<{
+    remaining: number;
+    nextEnd: string | null;
+  } | null>();
+  useEffect(() => {
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    async function refresh() {
+      try {
+        const res = await fetch("/api/sponsors/availability", {
+          cache: "no-store",
+          signal: AbortSignal.timeout(5000),
+        });
+        const data = res.ok ? await res.json() : null;
+        if (active) setInventory(data);
+      } catch {
+        if (active) setInventory(null);
+      }
+      if (active) timer = setTimeout(refresh, 30000);
+    }
+    void refresh();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, []);
+  const full = inventory?.remaining === 0;
+  const [contact, setContact] = useState("");
   const [details, setDetails] = useState(defaultSponsorDetails);
   const [selectedDuration, setDuration] = useState<SponsorDurationConfig>(
     SPONSOR_DURATIONS[0],
   );
-  const { submit, submitting, errorMsg, setErrorMsg } = useSubmission();
+  const { submit, submitting, errorMsg, setErrorMsg } = useSubmission(
+    (draft) => {
+      setContact(draft.contactEmail);
+      setDetails({
+        name: draft.name,
+        officialUrl: draft.officialUrl,
+        tagline: draft.tagline,
+        accent: draft.accent,
+      });
+      setDuration(
+        SPONSOR_DURATIONS.find((d) => d.id === draft.duration) ??
+          SPONSOR_DURATIONS[0],
+      );
+    },
+  );
   const [result, setResult] = useState<ReservationResult | null>(null);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (full) return;
     const fields = Object.fromEntries(new FormData(e.currentTarget));
     const id = await submit(
       {
@@ -86,18 +132,52 @@ export function AdvertiseFormClient() {
         <SponsorDetailsFields details={details} onChange={setDetails} />
         <SponsorDuration selected={selectedDuration} onSelect={setDuration} />
 
+        <div
+          role="status"
+          className="rounded-xl bg-subtle p-4 text-sm leading-6 text-ink-2"
+        >
+          <strong className="text-ink">
+            {inventory === undefined
+              ? "Checking sponsor availability…"
+              : inventory === null
+                ? "Availability will be checked before checkout."
+                : full
+                  ? "All sponsor slots are reserved."
+                  : inventory.remaining + " of 3 sponsor slots available."}
+          </strong>{" "}
+          {full && inventory?.nextEnd && (
+            <>Next ad ends: {new Date(inventory.nextEnd).toUTCString()}. </>
+          )}
+          Your ad goes live on approval. Your paid term starts then.
+          <p>
+            To change the duration, cancel the unpaid reservation in{" "}
+            <Link href="/payment" className="text-link underline">
+              My orders
+            </Link>{" "}
+            first.
+          </p>
+        </div>
         <label className={LABEL_CLASS}>
           Work Email *{" "}
           <span className="font-normal text-muted-foreground">
-            (for invoice &amp; go-live confirmation)
+            (for questions about your ad)
           </span>
           <input
             type="email"
             required
             placeholder="founder@yourvideotool.com"
             name="contactEmail"
+            autoComplete="email"
+            maxLength={120}
+            value={contact}
+            onChange={(event) => setContact(event.target.value)}
             className={FIELD_CLASS}
           />
+          <span className="mt-2 block font-normal text-ink-2">
+            {buyer
+              ? "Check My submissions for review status and live dates."
+              : "Sign in to submit. Your form will be saved during sign-in."}
+          </span>
         </label>
 
         {errorMsg && (
@@ -123,9 +203,8 @@ export function AdvertiseFormClient() {
               </p>
             )}
             <p className="text-xs leading-5 text-ink-2">
-              We&apos;ve logged your homepage sponsor request and will reply
-              from <span className="font-semibold">{site.contactEmail}</span>{" "}
-              within {result.slaLabel} with invoice &amp; logo upload details.
+              Check My orders for your payment status. For help, contact{" "}
+              <span className="font-semibold">{site.contactEmail}</span>.
             </p>
             <button
               type="button"
@@ -140,14 +219,16 @@ export function AdvertiseFormClient() {
           <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
             <p className="inline-flex items-center gap-1.5 text-[13px] leading-5 text-ink-2">
               <ShieldCheck size={16} className="shrink-0 text-success-text" />
-              We’ll email your invoice within {selectedDuration.slaLabel}.
+              We review paid reservations within {selectedDuration.slaLabel}.
             </p>
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || full || inventory === undefined}
               className="btn-brand inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2 sm:px-7 text-sm font-semibold tracking-[-0.01em] disabled:opacity-60"
             >
-              {submitting ? (
+              {full ? (
+                "Sold out"
+              ) : submitting ? (
                 <>
                   <Loader2 size={16} className="animate-spin" /> Submitting
                   Reservation…

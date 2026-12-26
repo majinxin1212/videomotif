@@ -5,6 +5,7 @@ import { GeistMono } from "geist/font/mono";
 import { ThemeProvider } from "next-themes";
 import { site } from "@/config/site";
 import { SOFTWARE_LIST } from "@/data/software";
+import { AccountProvider } from "@/components/auth/account";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { Analytics } from "@/components/layout/analytics";
@@ -60,8 +61,10 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <CompareProvider editorNames={EDITOR_NAMES}>
-            <Header toolCount={SOFTWARE_LIST.length} />
-            <main className="flex-1">{children}</main>
+            <AccountProvider>
+              <Header toolCount={SOFTWARE_LIST.length} />
+              <main className="flex-1">{children}</main>
+            </AccountProvider>
             <Footer />
             <CookieConsent />
           </CompareProvider>

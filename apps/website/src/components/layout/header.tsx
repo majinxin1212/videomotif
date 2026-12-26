@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { AccountMenu } from "@/components/auth/account";
 import { ArrowLeftRight, Plus } from "lucide-react";
 import { localePath } from "@/lib/i18n";
 import { Logo } from "./logo";
@@ -40,6 +41,7 @@ export function Header({ toolCount }: { toolCount: number }) {
         <div className="flex items-center gap-0.5 sm:gap-2">
           <HeaderSearch />
           <TrayButton />
+          <AccountMenu />
           <Link
             href={localePath("/submit")}
             className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-foreground px-2 sm:px-3.5 text-xs font-semibold text-background transition-opacity hover:opacity-90"

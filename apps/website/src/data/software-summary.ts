@@ -18,16 +18,18 @@ export type SoftwareCardData = Pick<
   | "tagline"
   | "platforms"
   | "categories"
-  | "pricingModel"
   | "hasFreePlan"
   | "freeExportMax"
   | "supports4k"
-  | "watermark"
-  | "accountRequired"
   | "browserSupported"
   | "autoCaptions"
   | "featuredUntil"
->;
+> & {
+  submitted?: boolean;
+  pricingModel: SoftwareEditor["pricingModel"] | "Not verified";
+  watermark: SoftwareEditor["watermark"] | "Not verified";
+  accountRequired: SoftwareEditor["accountRequired"] | "Not verified";
+};
 
 export function toSoftwareCardData(editor: SoftwareEditor): SoftwareCardData {
   return {

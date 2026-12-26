@@ -1,13 +1,46 @@
-import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAccountEmail } from "@/components/auth/account";
+import { loginDestination } from "@/lib/auth/identity";
+import { useEffectEvent, useEffect, useRef, useState } from "react";
 
 type SubmissionResponse = {
+  redirectTo?: string;
   ok?: boolean;
   id?: string;
   checkoutUrl?: string | null;
   error?: string;
 };
 
-export function useSubmission() {
+type Draft = Record<string, string> & { platforms?: string[] };
+
+export function useSubmission(restore: (draft: Draft) => void) {
+  const router = useRouter();
+  const email = useAccountEmail();
+  const owner = useRef(email);
+  useEffect(() => {
+    if (email) owner.current = email;
+  }, [email]);
+  const restoreDraft = useEffectEvent(restore);
+  useEffect(() => {
+    if (!email) return;
+    const nonce = new URLSearchParams(location.search).get("draft");
+    if (!nonce) return;
+    const key = "vm-draft:" + location.pathname;
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (draft.nonce !== nonce) return;
+      localStorage.removeItem(key);
+      if (draft.until > Date.now() && (!draft.owner || draft.owner === email))
+        restoreDraft(draft.payload);
+    } catch {
+      // Storage may be blocked by the browser.
+    } finally {
+      history.replaceState(history.state, "", location.pathname);
+    }
+  }, [email]);
+
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const inFlight = useRef(false);
@@ -40,6 +73,35 @@ export function useSubmission() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      if (res.status === 401) {
+        const nonce = crypto.randomUUID();
+        const path =
+          requiresCheckout && payload.submissionType === "sponsor_slot"
+            ? "/advertise"
+            : "/submit";
+        try {
+          // Email links can reopen the form in a different tab.
+          localStorage.setItem(
+            "vm-draft:" + path,
+            JSON.stringify({
+              nonce,
+              owner: owner.current,
+              payload,
+              until: Date.now() + 3600000,
+            }),
+          );
+        } catch {
+          setErrorMsg(
+            "Allow browser storage or sign in in another tab, then submit again.",
+          );
+          return null;
+        }
+        router.push(
+          "/login?next=" + encodeURIComponent(path + "?draft=" + nonce),
+        );
+        redirecting = true;
+        return null;
+      }
       const data: SubmissionResponse | null = await res.json();
       if (
         !res.ok ||
@@ -55,6 +117,11 @@ export function useSubmission() {
         return null;
       }
 
+      if (data.redirectTo) {
+        router.push(loginDestination(data.redirectTo));
+        redirecting = true;
+        return null;
+      }
       if (data.checkoutUrl) {
         if (
           !requiresCheckout ||
