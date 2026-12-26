@@ -31,13 +31,13 @@ pnpm dev
 | --- | --- |
 | 网站地址 | `NEXT_PUBLIC_SITE_URL` 默认 `https://videomotif.com`。它决定 canonical、登录回调和支付返回地址。本地支付联调时设为 `http://localhost:3000`，预览环境填实际预览域名。 |
 | 联系方式与法律文本 | `NEXT_PUBLIC_CONTACT_EMAIL` 默认 `support@videomotif.com`，`NEXT_PUBLIC_LEGAL_ENTITY` 默认 `VideoMotif`。见 [隐私政策与服务条款文案](apps/website/src/content/legal/)。 |
-| Supabase Auth | `NEXT_PUBLIC_SUPABASE_URL`、`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`。启用 Google 和邮件链接登录，邮件模板保留 `{{ .ConfirmationURL }}`。 |
+| Supabase Auth | `NEXT_PUBLIC_SUPABASE_URL`、`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`。启用 Google 和邮箱登录，注册确认、邮件登录模板均保留六位验证码 `{{ .Token }}`。 |
 | 服务端数据访问 | `SUPABASE_SERVICE_ROLE_KEY` 必须与上述 URL 属于同一项目。订单、提交、审核和动态收录依赖此密钥。提交失败时不会写入本地文件。 |
 | 搜索验证 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` 可填 Google Search Console 提供的 HTML 标签验证值。 |
 
-在 Supabase Auth 中允许各环境的 `/auth/callback`，例如 `http://localhost:3000/auth/callback` 和 `https://videomotif.com/auth/callback`。开发时，登录会优先使用当前 localhost 或 127.0.0.1 的 HTTP 来源。Google OAuth 客户端使用 Supabase 提供的回调地址 `https://<project-ref>.supabase.co/auth/v1/callback`。
+在 Supabase Auth 中允许各环境的 `/auth/callback`，例如 `http://localhost:3000/auth/callback`、`https://test.videomotif.com/auth/callback` 和 `https://videomotif.com/auth/callback`。开发时，登录会优先使用当前 localhost 或 127.0.0.1 的 HTTP 来源。Google OAuth 客户端使用 Supabase 提供的回调地址 `https://<project-ref>.supabase.co/auth/v1/callback`。
 
-`/login` 支持 Google 和邮箱链接。用发起登录的浏览器打开邮件链接。服务端只接受邮箱已验证的非匿名账号。访客提交表单收到 401 时，网页会在当前浏览器暂存一小时的草稿，登录返回后可恢复并再次提交。
+`/login` 支持 Google、邮箱验证码和密码登录。首次设置或重置密码时，需在同一次请求中验证邮件验证码并提交至少 8 位的新密码。服务端只接受邮箱已验证的非匿名账号。访客提交表单收到 401 时，网页会在当前浏览器暂存一小时的草稿，登录返回后可恢复并再次提交。
 
 ## 数据库与权限
 

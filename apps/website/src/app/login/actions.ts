@@ -1,10 +1,12 @@
 "use server";
 
+import type { CookieOptions } from "@supabase/ssr";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { site } from "@/config/site";
+import { authClient } from "@/lib/auth/client";
+import { emailSignIn } from "@/lib/auth/email-login";
 import { loginDestination, returnCookie } from "@/lib/auth/identity";
-import { serverAuth } from "@/lib/auth/server";
 
 export type LoginState = { sent?: string; error?: string };
 
@@ -21,57 +23,62 @@ async function callbackUrl() {
 }
 
 export async function signIn(
-  _: LoginState,
+  previous: LoginState,
   form: FormData,
 ): Promise<LoginState> {
-  const client = await serverAuth();
+  const jar = await cookies();
+  // Supabase writes the session during verifyOtp, before updateUser finishes.
+  // Commit cookies only when the entire operation succeeds.
+  const changes = new Map<string, { value: string; options: CookieOptions }>();
+  const client = authClient({
+    getAll: () => jar.getAll(),
+    setAll(updates) {
+      for (const update of updates) changes.set(update.name, update);
+    },
+  });
   if (!client)
     return { error: "Sign-in is not configured. Please contact support." };
-  const google = form.get("provider") === "google";
-  const email = String(form.get("email") ?? "").trim();
-  if (
-    !google &&
-    (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-  ) {
-    return { error: "Enter a valid email address." };
-  }
 
-  const redirectTo = await callbackUrl();
-  // Keep order references out of Google URLs and emails.
-  (await cookies()).set(returnCookie, loginDestination(form.get("next")), {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 3600,
-  });
-  let url: string;
-  try {
-    if (!google) {
-      const { error } = await client.auth.signInWithOtp({
-        email,
-        options: { emailRedirectTo: redirectTo },
+  const next = loginDestination(form.get("next"));
+  let destination = next;
+  if (form.get("provider") === "google") {
+    try {
+      const { data, error } = await client.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: await callbackUrl() },
       });
-      if (error)
-        return {
-          error:
-            error.status === 429
-              ? "Please wait a minute before requesting another link."
-              : "We couldn’t send a link. Try again or use Google.",
-        };
-      return { sent: email };
+      if (error || !data.url)
+        return { error: "Google sign-in is unavailable. Try using email." };
+      destination = data.url;
+    } catch {
+      return {
+        error: "We couldn’t reach the sign-in service. Please try again.",
+      };
     }
-    const { data, error } = await client.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo },
+    jar.set(returnCookie, next, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 3600,
     });
-    if (error || !data.url)
-      return { error: "Google sign-in is unavailable. Try using email." };
-    url = data.url;
-  } catch {
-    return {
-      error: "We couldn’t reach the sign-in service. Please try again.",
-    };
+  } else {
+    const result = await emailSignIn(client.auth, form);
+    if (!("signedIn" in result)) {
+      // A throttled resend must not hide the input for the previous code.
+      if (
+        form.get("intent") === "send" &&
+        "error" in result &&
+        previous.sent &&
+        previous.sent === form.get("email")
+      )
+        return { sent: previous.sent, error: result.error };
+      return result;
+    }
+    jar.delete(returnCookie);
+    jar.delete("vm-orders");
   }
-  redirect(url);
+  for (const [name, { value, options }] of changes)
+    jar.set(name, value, options);
+  redirect(destination);
 }

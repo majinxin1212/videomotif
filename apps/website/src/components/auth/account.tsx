@@ -20,6 +20,8 @@ export function useAccountEmail() {
 // the verified email; protected pages independently check the server session.
 export function AccountProvider({ children }: { children: ReactNode }) {
   const [email, setEmail] = useState<string | null>(null);
+  // Server Action redirects keep the root layout mounted. Refresh on leaving login.
+  const onLoginPage = usePathname() === "/login";
   useEffect(() => {
     let active = true;
     let previous: string | null | undefined;
@@ -71,7 +73,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       document.removeEventListener("visibilitychange", visible);
       window.removeEventListener("pageshow", restored);
     };
-  }, []);
+  }, [onLoginPage]);
   return <Account.Provider value={email}>{children}</Account.Provider>;
 }
 
