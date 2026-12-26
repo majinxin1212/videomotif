@@ -11,8 +11,11 @@ import {
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { ArrowLeftRight, X } from "lucide-react";
-
-const MAX_COMPARE = 3;
+import {
+  MAX_COMPARE,
+  toggleSelection,
+  uniqueSelection,
+} from "./compare-selection";
 
 const LazyCompareDialog = dynamic(
   () => import("./compare-dialog").then((mod) => mod.CompareDialog),
@@ -47,27 +50,11 @@ export function CompareProvider({
   const isCompareHub = /^\/compare\/?$/.test(pathname ?? "");
 
   const toggleSlug = useCallback((slug: string) => {
-    setDialogRequested(true);
-    setSelectedSlugs((prev) => {
-      if (prev.includes(slug)) {
-        return prev.filter((item) => item !== slug);
-      }
-      if (prev.length >= MAX_COMPARE) {
-        return [...prev.slice(1), slug];
-      }
-      return [...prev, slug];
-    });
+    setSelectedSlugs((prev) => toggleSelection(prev, slug));
   }, []);
 
   const setSlugs = useCallback((slugs: string[]) => {
-    const unique = Array.from(new Set(slugs.filter(Boolean))).slice(
-      0,
-      MAX_COMPARE,
-    );
-    if (unique.length > 0) {
-      setDialogRequested(true);
-    }
-    setSelectedSlugs(unique);
+    setSelectedSlugs(uniqueSelection(slugs));
   }, []);
 
   const removeSlug = useCallback((slug: string) => {

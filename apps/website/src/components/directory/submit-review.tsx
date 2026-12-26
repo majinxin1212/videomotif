@@ -1,3 +1,8 @@
+import {
+  FREE_REVIEW_RANGE,
+  PAID_REVIEW_RANGE,
+  SPONSOR_FROM_MONTHLY,
+} from "@/config/pricing";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -49,7 +54,7 @@ export function SubmitReview({ onFill }: { onFill: (field: string) => void }) {
             Editorial Review
           </span>
           <span className="text-[11px] text-muted-foreground">
-            1–4 wks / 24–48h
+            {FREE_REVIEW_RANGE} / {PAID_REVIEW_RANGE}
           </span>
         </div>
         <h2>
@@ -111,7 +116,7 @@ export function SubmitReview({ onFill }: { onFill: (field: string) => void }) {
           className="absolute inset-0 -z-10 bg-linear-to-b/srgb from-white/80 via-brand-50/75 to-brand-100/80"
         />
         <span className="inline-block w-fit rounded-full border border-brand-200 bg-brand-100 px-2.5 py-0.5 font-mono text-xs font-semibold tracking-wider uppercase">
-          Sponsor Slots · From $75/mo
+          Sponsor Slots · From {SPONSOR_FROM_MONTHLY}
         </span>
         <h2>
           Want ongoing top placement?

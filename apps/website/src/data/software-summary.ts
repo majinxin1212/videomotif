@@ -51,3 +51,42 @@ export function toSoftwareCardData(editor: SoftwareEditor): SoftwareCardData {
     featuredUntil: getFeaturedUntil(editor),
   };
 }
+
+export function toDirectoryEditor(editor: SoftwareEditor) {
+  return {
+    ...toSoftwareCardData(editor),
+    aliases: editor.aliases,
+    bestFor: editor.bestFor,
+    aiEditing: editor.aiEditing,
+    beginnerFriendly: editor.beginnerFriendly,
+  };
+}
+
+export type DirectoryEditor = ReturnType<typeof toDirectoryEditor>;
+
+// The builder and the lazy dialog use the same public comparison fields.
+export function toComparisonEditor(editor: SoftwareEditor) {
+  return {
+    slug: editor.slug,
+    name: editor.name,
+    monogram: editor.monogram,
+    accentColor: editor.accentColor,
+    officialUrl: editor.officialUrl,
+    bestFor: editor.bestFor,
+    notFor: editor.notFor,
+    platforms: editor.platforms,
+    pricingModel: editor.pricingModel,
+    hasFreePlan: editor.hasFreePlan,
+    freeExportMax: editor.freeExportMax,
+    watermark: editor.watermark,
+    watermarkConditions: editor.watermarkConditions,
+    accountRequired: editor.accountRequired,
+    browserSupported: editor.browserSupported,
+    aiEditing: editor.aiEditing,
+    autoCaptions: editor.autoCaptions,
+    aiQuota: editor.aiQuota,
+    beginnerFriendly: editor.beginnerFriendly,
+  };
+}
+
+export type ComparisonEditor = ReturnType<typeof toComparisonEditor>;

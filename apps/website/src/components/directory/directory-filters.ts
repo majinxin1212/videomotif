@@ -1,0 +1,144 @@
+import type { DirectoryEditor } from "@/data/software-summary";
+import type { Platform } from "@/data/software";
+import { compareDefaultDirectoryOrder } from "@/data/featured";
+import { getBestStoreRating } from "@/data/market-ratings";
+import { DIRECTORY_CATEGORIES } from "./directory-categories";
+import type { DirectoryFilterState, SortOption } from "./directory-query";
+
+export function buildSearchIndex(editors: DirectoryEditor[]) {
+  return new Map<string, string>(
+    editors.map((ed) => [
+      ed.slug,
+      [ed.name, ...ed.aliases, ed.tagline, ed.bestFor, ...ed.platforms]
+        .join(" ")
+        .toLowerCase(),
+    ]),
+  );
+}
+
+export function sortDirectory(
+  editors: DirectoryEditor[],
+  sortBy: SortOption,
+  nowMs: number,
+) {
+  const list = [...editors];
+  if (sortBy === "free-first") {
+    return list.sort((a, b) => compareDefaultDirectoryOrder(a, b, nowMs));
+  }
+  if (sortBy === "rated") {
+    return list.sort((a, b) => {
+      const ar = getBestStoreRating(a.slug)?.rating ?? 0;
+      const br = getBestStoreRating(b.slug)?.rating ?? 0;
+      return br - ar || a.name.localeCompare(b.name);
+    });
+  }
+  if (sortBy === "4k-first") {
+    return list.sort((a, b) => {
+      const aScore =
+        (a.freeExportMax === "4K" ? 2 : 0) + (a.supports4k ? 1 : 0);
+      const bScore =
+        (b.freeExportMax === "4K" ? 2 : 0) + (b.supports4k ? 1 : 0);
+      return bScore - aScore || a.name.localeCompare(b.name);
+    });
+  }
+  return list.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export function filterDirectory(
+  sortedList: DirectoryEditor[],
+  filters: DirectoryFilterState,
+  searchIndex: Map<string, string>,
+) {
+  const {
+    query,
+    platform,
+    freeOnly,
+    noWatermark,
+    export4k,
+    noAccount,
+    browserOnly,
+    aiOnly,
+    captionsOnly,
+    beginnerOnly,
+  } = filters;
+  const q = query.trim().toLowerCase();
+
+  return sortedList.filter((ed) => {
+    if (q) {
+      const haystack = searchIndex.get(ed.slug) ?? "";
+      if (!haystack.includes(q)) return false;
+    }
+    if (platform && !ed.platforms.includes(platform as Platform)) return false;
+    if (freeOnly && !ed.hasFreePlan) return false;
+    if (noWatermark && ed.watermark !== "None") return false;
+    if (export4k && ed.freeExportMax !== "4K" && !ed.supports4k) return false;
+    if (export4k && freeOnly && ed.freeExportMax !== "4K") return false;
+    if (noAccount && ed.accountRequired !== "No") return false;
+    if (browserOnly && !ed.browserSupported) return false;
+    if (aiOnly && !ed.aiEditing) return false;
+    if (captionsOnly && !ed.autoCaptions) return false;
+    if (beginnerOnly && !ed.beginnerFriendly) return false;
+    return true;
+  });
+}
+
+export function filterCategory(
+  editors: DirectoryEditor[],
+  { activeCategory, export4k }: DirectoryFilterState,
+) {
+  const categoryObj =
+    DIRECTORY_CATEGORIES.find((c) => c.id === activeCategory) ??
+    DIRECTORY_CATEGORIES[0];
+
+  return editors.filter((ed) => {
+    if (!categoryObj.match(ed)) return false;
+    if (
+      export4k &&
+      activeCategory === "free-clean" &&
+      ed.freeExportMax !== "4K"
+    ) {
+      return false;
+    }
+    return true;
+  });
+}
+
+type ToggleKey = {
+  [K in keyof DirectoryFilterState]: DirectoryFilterState[K] extends boolean
+    ? K
+    : never;
+}[keyof DirectoryFilterState];
+
+export const FILTER_PILLS: {
+  field: ToggleKey;
+  label: string;
+  category?: DirectoryFilterState["activeCategory"];
+}[] = [
+  { field: "freeOnly", label: "Free plan", category: "free-clean" },
+  { field: "noWatermark", label: "No watermark", category: "free-clean" },
+  { field: "export4k", label: "4K export" },
+  { field: "noAccount", label: "No signup" },
+  { field: "browserOnly", label: "Browser / Online", category: "online" },
+  { field: "aiOnly", label: "AI editing", category: "ai" },
+  { field: "captionsOnly", label: "Auto captions" },
+  { field: "beginnerOnly", label: "Beginner friendly", category: "beginners" },
+];
+
+export function toggleFilter(
+  prev: DirectoryFilterState,
+  pill: (typeof FILTER_PILLS)[number],
+): DirectoryFilterState {
+  const { field, category } = pill;
+  if (prev.activeCategory !== category)
+    return { ...prev, [field]: !prev[field] };
+  // The free-clean category implies both filters. Removing one keeps the other.
+  if (category === "free-clean") {
+    return {
+      ...prev,
+      activeCategory: "all",
+      freeOnly: field !== "freeOnly",
+      noWatermark: field !== "noWatermark",
+    };
+  }
+  return { ...prev, activeCategory: "all", [field]: false };
+}

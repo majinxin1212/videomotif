@@ -99,6 +99,15 @@ export interface PublicProviderInfo {
   description: string;
 }
 
+/** Local identity read by a trusted server-side lookup, never from URL metadata. */
+export interface PaymentOrderIdentity {
+  id: string;
+  order_no: string;
+  mode: string;
+  submission_id: string | null;
+  sku: string;
+}
+
 export interface PaymentProviderAdapter {
   readonly id: PaymentProviderId;
   readonly mode: "test" | "prod";
@@ -115,6 +124,7 @@ export interface PaymentProviderAdapter {
   lookupPayment(
     orderId: string,
     providerOrderId?: string,
+    order?: PaymentOrderIdentity,
   ): Promise<NormalizedWebhookEvent | null>;
 
   lookupCases?(

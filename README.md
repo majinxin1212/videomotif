@@ -13,6 +13,7 @@ pnpm dev
 
 ```sh
 pnpm lint
+pnpm test
 pnpm typecheck
 pnpm build
 ```

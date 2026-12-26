@@ -136,12 +136,12 @@ export default function CategoriesIndexPage() {
       </section>
 
       <div className="layout-frame mx-auto max-w-[1360px] pt-8">
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {categoriesWithTools.map(({ category, editors }) => (
             <Link
               key={category.slug}
               href={localePath(`/categories/${category.slug}`)}
-              className="group flex flex-col justify-between rounded-2xl border bg-elevated p-5 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary"
+              className="group flex min-w-0 flex-col justify-between rounded-2xl border bg-elevated p-5 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
@@ -171,7 +171,7 @@ export default function CategoriesIndexPage() {
               </div>
 
               <div className="mt-4 flex items-center justify-between border-t pt-3 text-xs">
-                <span className="truncate pr-2 text-muted-foreground">
+                <span className="min-w-0 truncate pr-2 text-muted-foreground">
                   {editors
                     .slice(0, 3)
                     .map((e) => e.name)

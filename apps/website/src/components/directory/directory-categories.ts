@@ -1,5 +1,5 @@
 import type { SoftwareEditor } from "@/data/software";
-import type { SoftwareCardData } from "@/data/software-summary";
+import type { DirectoryEditor, SoftwareCardData } from "@/data/software-summary";
 
 export type DirectoryCategoryId =
   | "all"
@@ -17,7 +17,7 @@ export type DirectoryCategoryId =
 export interface DirectoryCategoryItem {
   id: DirectoryCategoryId;
   label: string;
-  match: (editor: SoftwareEditor) => boolean;
+  match: (editor: DirectoryEditor) => boolean;
 }
 
 export const DIRECTORY_CATEGORIES: DirectoryCategoryItem[] = [

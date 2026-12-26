@@ -8,3 +8,17 @@ export function paymentDatabase() {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
+
+export type PaymentDatabase = ReturnType<typeof paymentDatabase>;
+
+// Callers without an order snapshot must resolve identity in the provider's mode.
+export async function readPaymentIdentity(id: string, mode: "test" | "prod") {
+  const { data, error } = await paymentDatabase()
+    .from("orders")
+    .select("id, order_no, mode, submission_id, sku")
+    .eq("id", id)
+    .eq("mode", mode)
+    .single();
+  if (error || !data) throw new Error("Payment order lookup failed");
+  return data;
+}
