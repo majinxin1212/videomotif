@@ -54,6 +54,12 @@ export function DirectoryFormPage({
             <p className="max-w-2xl text-sm leading-[22px] text-pretty text-ink-2">
               {description}
             </p>
+            <p className="text-sm text-ink-2">
+              One-time payments in USD. No automatic renewal.{" "}
+              <Link href="/pricing" className="text-link hover:underline">Compare plans</Link>
+              {" · "}
+              <Link href="/terms#refunds" className="text-link hover:underline">Cancellations and refunds</Link>
+            </p>
           </div>
           <div className="hidden shrink-0 gap-2 font-mono text-[11px] text-ink-2 sm:flex [&>span]:inline-flex [&>span]:items-center [&>span]:gap-1.5 [&>span]:rounded-full [&>span]:border [&>span]:bg-elevated/85 [&>span]:px-2.5 [&>span]:py-1 [&>span]:shadow-2xs">
             {badges}

@@ -39,7 +39,7 @@ export const SUBMIT_TIERS: readonly SubmitTierConfig[] = [
     slaLabel: "1–4 weeks",
     requiresBadge: true,
     perkSummary:
-      "Standard editorial queue. Requires a VideoMotif badge on your site before publication.",
+      "Editorial review in 1–4 weeks. Add a VideoMotif badge to your site before publication.",
   },
   {
     id: "fastpass",
@@ -52,7 +52,7 @@ export const SUBMIT_TIERS: readonly SubmitTierConfig[] = [
     slaLabel: "48 hours",
     requiresBadge: false,
     perkSummary:
-      "48-hour expedited editorial review — no backlink badge required. Full refund if not approved.",
+      "Editorial review within 48 hours. No badge required. Full refund on final rejection.",
   },
   {
     id: "featured",
@@ -65,7 +65,7 @@ export const SUBMIT_TIERS: readonly SubmitTierConfig[] = [
     slaLabel: "24 hours",
     requiresBadge: false,
     perkSummary:
-      "24-hour priority review + 30-day Featured highlight in directory & category views — no backlink badge required.",
+      "Review within 24 hours and a 30-day highlight in directory and category views if approved. No badge required.",
   },
 ] as const;
 

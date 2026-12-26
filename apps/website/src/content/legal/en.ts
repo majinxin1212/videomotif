@@ -1,4 +1,8 @@
+import { SPONSOR_DURATIONS, SUBMIT_TIERS } from "@/config/pricing";
 import type { LegalTranslations } from "./types";
+
+const listingPrices = SUBMIT_TIERS.map((tier) => `${tier.name} (${tier.price})`).join(", ");
+const sponsorPrices = SPONSOR_DURATIONS.map((term) => `${term.price} for ${term.label.toLowerCase()}`).join(", ");
 
 export const en: LegalTranslations = {
   ui: {
@@ -25,7 +29,7 @@ export const en: LegalTranslations = {
     slug: "privacy",
     title: "Privacy Policy",
     shortTitle: "Privacy",
-    updated: "December 25, 2026",
+    updated: "December 27, 2026",
     intro:
       "This Privacy Policy explains how {{legalEntity}} (\"VideoMotif\", \"we\", \"us\") collects, uses, and protects information when you browse our video software directory, compare tools, or submit a software listing or sponsorship inquiry. It is designed to meet the requirements of the GDPR, the UK GDPR, the California Consumer Privacy Act (CCPA/CPRA), and applicable international privacy laws.",
     relatedBody:
@@ -52,6 +56,11 @@ export const en: LegalTranslations = {
               "When you submit a tool on /submit or reserve a placement on /advertise, we collect the product details, URLs, pricing notes, and work contact email you voluntarily provide so our editors can verify and respond to your submission.",
           },
           {
+            title: "Orders and payments",
+            description:
+              "If you buy a review or sponsorship, we use your buyer email, product name, selected plan, order and transaction references, amounts, currency and payment status. Our submission forms do not collect card numbers or security codes.",
+          },
+          {
             title: "Local browser preferences",
             description:
               "Your light/dark theme preference and cookie notice acknowledgment are stored locally in your browser's localStorage. This preference data stays on your device.",
@@ -76,6 +85,7 @@ export const en: LegalTranslations = {
         ],
         bullets: [
           "To review, verify, and publish tool submissions and communicate with submitters or sponsors.",
+          "To fulfill orders, verify payments, handle refunds and disputes, and keep accounting records.",
           "To keep software specifications, pricing notes, and watermark policies accurate.",
           "To protect forms against spam and abuse and maintain website uptime and security.",
           "To understand aggregate page performance and which comparison guides are most helpful.",
@@ -94,10 +104,12 @@ export const en: LegalTranslations = {
         id: "processors",
         heading: "5. Service providers",
         paragraphs: [
-          "We rely on a small number of infrastructure providers to host the website and store submission records:",
+          "We use the following providers to run the directory, respond to requests and process orders.",
         ],
         bullets: [
           "**Supabase:** secure database storage for voluntary /submit and /advertise form records.",
+          "**Resend** handles email delivery and our support inbox. It processes email addresses, message content and delivery information.",
+          "**Waffo Pancake** acts as merchant of record for purchases made through its checkout. We may share the buyer email, product name, plan, currency and order or submission references. Waffo collects payment details and reports transaction references, amounts and payment, refund or dispute status to us.",
           "**Cloud hosting & CDN (Vercel / Cloudflare):** serving web pages, protecting against abuse, and privacy-first aggregate web analytics.",
         ],
         paragraphsAfterBullets: [
@@ -108,7 +120,7 @@ export const en: LegalTranslations = {
         id: "retention",
         heading: "6. Retention and deletion",
         paragraphs: [
-          "Submission and sponsor inquiry records are retained only as long as needed to review listings, manage active placements, and comply with accounting or legal obligations. Server logs are rotated automatically. You may request deletion of your contact email or submission record at any time by emailing {{contactEmail}}.",
+          "We keep submissions, support messages and order records for as long as needed to review listings, deliver placements, resolve disputes and meet accounting or legal obligations. Server logs are rotated automatically. You can request deletion at {{contactEmail}}. We may need to keep records required by law.",
         ],
       },
       {
@@ -160,7 +172,7 @@ export const en: LegalTranslations = {
     slug: "terms",
     title: "Terms of Service",
     shortTitle: "Terms",
-    updated: "December 25, 2026",
+    updated: "December 27, 2026",
     intro:
       "These Terms of Service (\"Terms\") govern your access to and use of the VideoMotif software directory website operated by {{legalEntity}} (\"we\", \"us\"). By accessing or using VideoMotif, you agree to these Terms.",
     relatedBody:
@@ -170,7 +182,8 @@ export const en: LegalTranslations = {
         id: "service",
         heading: "1. About the directory",
         paragraphs: [
-          "VideoMotif is an independent informational directory comparing video editing software, AI video tools, and screen recorders by pricing, platforms, export limits, and watermark policies. We do not develop, sell, or provide technical support for third-party software listed in the directory.",
+          "VideoMotif is an independent directory. Anyone can browse and compare third-party video software for free. We sell editorial reviews, featured listings and sponsored placements on VideoMotif to software publishers.",
+          "The software makers operate the tools described in the directory. VideoMotif does not generate or edit images or video, offer AI models or sell access to third-party software.",
         ],
       },
       {
@@ -185,50 +198,73 @@ export const en: LegalTranslations = {
         id: "submissions",
         heading: "3. Tool submissions and sponsorships",
         paragraphs: [
-          "If you submit a product via /submit or request a sponsored placement via /advertise, you represent that the information you provide is accurate and that you are authorized to submit it. We reserve the right to edit descriptions for clarity, verify claims independently, or decline submissions that do not meet our directory criteria.",
+          "When you [submit a tool](/submit) or [request a sponsorship](/advertise), you confirm that your information is accurate and you have permission to submit it. Our editors check claims, may edit descriptions for clarity and may reject submissions. Payment does not guarantee approval or a favorable review.",
+          "We publish approved listings on VideoMotif. Featured includes a 30-day highlight. Approved sponsorships run for the purchased term and are labeled as ads.",
+        ],
+      },
+      {
+        id: "billing",
+        heading: "4. Prices and billing",
+        paragraphs: [
+          "All prices are in US dollars. Each paid plan is a one-time purchase with no subscription or automatic renewal. See [pricing and plan details](/pricing) before ordering.",
+          `**Directory listings** — ${listingPrices}.`,
+          `**Sponsored placements** — ${sponsorPrices}.`,
+          "Submitting a form does not charge you. For paid requests we email a payment link or invoice. Review the total, including any applicable tax, before confirming payment. Waffo Pancake is the merchant of record for purchases made through its checkout.",
+        ],
+      },
+      {
+        id: "refunds",
+        heading: "5. Cancellations and refunds",
+        paragraphs: [
+          "To cancel a request or ask for a refund, email {{contactEmail}} with your product URL and submission or order reference. An unpaid request can be withdrawn at no charge.",
+          "If we issue a final rejection of a paid listing or sponsorship, we will refund the full amount paid. A request for corrections gives you a chance to resubmit before a final decision.",
+          "If you withdraw a paid request or ask for a refund after publication, our team reviews your request individually, taking into account the review work completed and any placement already delivered. Withdrawal alone does not trigger an automatic refund. Your mandatory consumer rights remain unaffected.",
         ],
       },
       {
         id: "acceptable-use",
-        heading: "4. Acceptable use",
+        heading: "6. Acceptable use and enforcement",
         paragraphs: ["You agree not to use VideoMotif to:"],
         bullets: [
           "Submit false, misleading, malicious, or infringing product listings or URLs.",
           "Spam our submission forms, bypass rate limits, or disrupt site infrastructure.",
           "Republish or mirror our compiled specification tables or editorial guides in bulk without permission.",
         ],
+        paragraphsAfterBullets: [
+          "Report abuse or infringement to {{contactEmail}} with the relevant URL and a description. Our editors review reports and the submitted material. We may request corrections, reject or remove a listing or ad, or restrict submissions or suspend an account for serious or repeated violations. You can request a review of a decision by emailing us.",
+        ],
       },
       {
         id: "ip",
-        heading: "5. Intellectual property and trademarks",
+        heading: "7. Intellectual property and trademarks",
         paragraphs: [
           "All original VideoMotif editorial copy, comparison layouts, and site branding are owned by {{legalEntity}}. Third-party software names, logos, and interface previews belong to their respective trademark holders and are displayed solely for identification and comparative reference.",
         ],
       },
       {
         id: "disclaimer",
-        heading: "6. Disclaimers",
+        heading: "8. Disclaimers",
         paragraphs: [
           "VideoMotif is provided on an \"as is\" and \"as available\" basis without warranties of any kind. We are not responsible for the availability, performance, licensing changes, or privacy practices of any third-party software linked from this site.",
         ],
       },
       {
         id: "liability",
-        heading: "7. Limitation of liability",
+        heading: "9. Limitation of liability",
         paragraphs: [
           "To the maximum extent permitted by law, {{legalEntity}} will not be liable for any indirect, incidental, special, consequential, or punitive damages, or for any loss arising from your use of third-party software discovered through VideoMotif. Our aggregate liability for any claim is limited to the amount you paid us, if any, in the twelve months preceding the claim.",
         ],
       },
       {
         id: "changes",
-        heading: "8. Changes to these Terms",
+        heading: "10. Changes to these Terms",
         paragraphs: [
           "We may revise these Terms from time to time by updating the \"Last updated\" date on this page. Continued use of the website after changes take effect constitutes acceptance of the revised Terms.",
         ],
       },
       {
         id: "law",
-        heading: "9. Governing law and contact",
+        heading: "11. Governing law and contact",
         paragraphs: [
           "These Terms are governed by applicable law, without depriving consumers of mandatory statutory protections in their country of residence. For questions, corrections, or takedown requests, contact {{contactEmail}}.",
         ],

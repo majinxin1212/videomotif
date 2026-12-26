@@ -11,8 +11,10 @@ export function FounderCtaBar() {
           For Video Software Founders
         </div>
         <p className="text-sm font-semibold text-foreground">
-          Building a video editor, AI studio, or screen recorder? Get listed or
-          sponsor a featured slot.
+          List your software in our directory or sponsor a placement.{" "}
+          <Link href={localePath("/pricing")} className="text-link hover:underline">
+            Compare prices
+          </Link>
         </p>
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-2.5">
