@@ -7,6 +7,7 @@
     "build": "pnpm --filter website build",
     "start": "pnpm --filter website start",
     "lint": "pnpm --filter website lint",
+    "test": "pnpm --filter website test",
     "typecheck": "pnpm --filter website typecheck"
   }
 }

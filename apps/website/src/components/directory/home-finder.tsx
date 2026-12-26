@@ -19,7 +19,7 @@ export function HomeFinder() {
           name="q"
           placeholder="Search editors, screen recorders, or specs (e.g. free 4K, CapCut, OBS)..."
           aria-label="Search video editing software"
-          className="flex-1 border-0 bg-transparent py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+          className="min-w-0 flex-1 border-0 bg-transparent py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
         />
         <button
           type="submit"

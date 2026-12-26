@@ -189,6 +189,7 @@ export function HomeHero({
             return (
               <Link
                 key={item.href}
+                prefetch={false}
                 href={localePath(item.href)}
                 className={
                   isAi
@@ -220,6 +221,7 @@ export function HomeHero({
           {HERO_POPULAR_TOOLS.map((tool) => (
             <Link
               key={tool.href}
+              prefetch={false}
               href={localePath(tool.href)}
               className="text-xs font-semibold text-foreground underline decoration-input underline-offset-4 transition-colors hover:text-link"
             >

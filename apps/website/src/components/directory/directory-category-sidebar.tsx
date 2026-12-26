@@ -2,14 +2,14 @@
 
 import { useMemo } from "react";
 import { ChevronRight } from "lucide-react";
-import type { SoftwareEditor } from "@/data/software";
+import type { DirectoryEditor } from "@/data/software-summary";
 import {
   DIRECTORY_CATEGORIES,
   type DirectoryCategoryId,
 } from "./directory-categories";
 
 interface DirectoryCategorySidebarProps {
-  editors: SoftwareEditor[];
+  editors: DirectoryEditor[];
   activeCategory: DirectoryCategoryId;
   onSelectCategory: (id: DirectoryCategoryId) => void;
 }

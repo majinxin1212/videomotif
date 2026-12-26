@@ -6,6 +6,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint src",
+    "test": "node --import ./tests/resolve-src.mjs --test tests/*.test.mjs",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {

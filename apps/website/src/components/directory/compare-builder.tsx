@@ -10,13 +10,10 @@ import {
   X,
 } from "lucide-react";
 import { getOutboundRel, getOutboundUrl } from "@/data/affiliates";
-import { COMPARISON_PAIRS } from "@/data/seo-hubs";
-import {
-  SOFTWARE_LIST,
-  getSoftwareListBySlugs,
-} from "@/data/software";
+import type { ComparisonEditor } from "@/data/software-summary";
 import { localePath } from "@/lib/i18n";
-import { COMPARE_ROWS, MAX_COMPARE } from "./compare-dialog";
+import { MAX_COMPARE, selectSlot } from "./compare-selection";
+import { COMPARE_ROWS, selectedEditors } from "./compare-rows";
 import { useCompare } from "./compare-context";
 import { SoftwareMonogram } from "./software-card";
 
@@ -41,11 +38,12 @@ const QUICK_PRESETS = [
   },
 ];
 
-const SORTED_SOFTWARE = [...SOFTWARE_LIST].sort((a, b) =>
-  a.name.localeCompare(b.name),
-);
+interface CompareBuilderProps {
+  options: ComparisonEditor[];
+  pairs: { slug: string; leftSlug: string; rightSlug: string }[];
+}
 
-export function CompareBuilder() {
+export function CompareBuilder({ options, pairs }: CompareBuilderProps) {
   const { selectedSlugs, setSlugs, clearAll } = useCompare();
   const [localFallbackSlugs, setLocalFallbackSlugs] = useState<string[]>(
     DEFAULT_PREVIEW_SLUGS,
@@ -54,37 +52,24 @@ export function CompareBuilder() {
   const usingTray = selectedSlugs.length > 0;
   const activeSlugs = usingTray ? selectedSlugs : localFallbackSlugs;
   const editors = useMemo(
-    () => getSoftwareListBySlugs(activeSlugs),
-    [activeSlugs],
+    () => selectedEditors(options, activeSlugs),
+    [activeSlugs, options],
   );
 
   const matchingEditorialPair = useMemo(() => {
     if (activeSlugs.length !== 2) return null;
     const [a, b] = activeSlugs;
     return (
-      COMPARISON_PAIRS.find(
+      pairs.find(
         (p) =>
           (p.leftSlug === a && p.rightSlug === b) ||
           (p.leftSlug === b && p.rightSlug === a),
       ) ?? null
     );
-  }, [activeSlugs]);
+  }, [activeSlugs, pairs]);
 
   function handleSlotChange(slotIndex: number, nextSlug: string) {
-    const next = [...activeSlugs];
-    if (!nextSlug) {
-      next.splice(slotIndex, 1);
-    } else {
-      const existingIdx = next.indexOf(nextSlug);
-      if (existingIdx !== -1 && existingIdx !== slotIndex) {
-        next[existingIdx] = next[slotIndex] ?? "";
-      }
-      next[slotIndex] = nextSlug;
-    }
-    const cleaned = Array.from(new Set(next.filter(Boolean))).slice(
-      0,
-      MAX_COMPARE,
-    );
+    const cleaned = selectSlot(activeSlugs, slotIndex, nextSlug);
     setLocalFallbackSlugs(cleaned);
     setSlugs(cleaned);
   }
@@ -158,16 +143,17 @@ export function CompareBuilder() {
 
       {/* 3 Slot Selectors */}
       <div className="grid gap-3 sm:grid-cols-3">
-        {[0, 1, 2].map((slotIdx) => {
+        {Array.from({ length: MAX_COMPARE }, (_, slotIdx) => {
           const value = activeSlugs[slotIdx] ?? "";
-          const isOptional = slotIdx === 2;
+          const isOptional = slotIdx >= 2;
           return (
             <div key={slotIdx} className="space-y-1">
               <label
                 htmlFor={`compare-slot-${slotIdx}`}
                 className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
               >
-                {isOptional ? "Tool 3 (Optional)" : `Tool ${slotIdx + 1}`}
+                Tool {slotIdx + 1}
+                {isOptional && " (Optional)"}
               </label>
               <select
                 id={`compare-slot-${slotIdx}`}
@@ -176,9 +162,11 @@ export function CompareBuilder() {
                 className="h-10 w-full rounded-xl border border-border bg-subtle px-3 text-xs sm:text-sm font-medium text-foreground transition-colors focus:border-primary focus:bg-elevated focus:outline-none"
               >
                 <option value="">
-                  {isOptional ? "+ Add a 3rd tool to compare..." : "Select a video tool..."}
+                  {isOptional
+                    ? "+ Add a 3rd tool to compare..."
+                    : "Select a video tool..."}
                 </option>
-                {SORTED_SOFTWARE.map((ed) => (
+                {options.map((ed) => (
                   <option
                     key={ed.slug}
                     value={ed.slug}

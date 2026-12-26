@@ -1,3 +1,4 @@
+import { SPONSOR_FROM_MONTHLY } from "@/config/pricing";
 import { DirectoryFormPage } from "@/components/directory/directory-form-page";
 import { Sparkles } from "lucide-react";
 import { canonicalUrl, pageMetadata } from "@/lib/metadata";
@@ -9,7 +10,7 @@ import { AdvertiseFormClient } from "@/components/directory/advertise-form";
 export const metadata = pageMetadata(
   "/advertise",
   "Advertise Your Video Software — Sponsor Slots | VideoMotif",
-  "Promote your video editor, AI video generator, or screen recorder across VideoMotif's homepage, directory, and alternatives pages. Plans from $75/mo.",
+  `Promote your video editor, AI video generator, or screen recorder across VideoMotif's homepage, directory, and alternatives pages. Plans from ${SPONSOR_FROM_MONTHLY}.`,
   { noIndex: true },
 );
 

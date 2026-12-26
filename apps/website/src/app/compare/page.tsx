@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowLeftRight, ArrowRight, ArrowRightLeft } from "lucide-react";
 import { COMPARISON_PAIRS } from "@/data/seo-hubs";
-import { getSoftware } from "@/data/software";
+import { getSoftware, SOFTWARE_LIST } from "@/data/software";
+import { toComparisonEditor } from "@/data/software-summary";
 import { localePath } from "@/lib/i18n";
 import { canonicalUrl, pageMetadata } from "@/lib/metadata";
 import { CompareBuilder } from "@/components/directory/compare-builder";
@@ -132,7 +133,18 @@ export default function CompareHubPage() {
       </section>
 
       <div className="layout-frame mx-auto max-w-[1360px] space-y-12 pt-7">
-        <CompareBuilder />
+        <CompareBuilder
+          options={SOFTWARE_LIST.map(toComparisonEditor).sort((a, b) =>
+            a.name.localeCompare(b.name),
+          )}
+          pairs={resolvedPairs.map(
+            ({ pair: { slug, leftSlug, rightSlug } }) => ({
+              slug,
+              leftSlug,
+              rightSlug,
+            }),
+          )}
+        />
 
         <section className="space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -153,11 +165,7 @@ export default function CompareHubPage() {
           </div>
 
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {COMPARISON_PAIRS.map((pair) => {
-              const left = getSoftware(pair.leftSlug);
-              const right = getSoftware(pair.rightSlug);
-              if (!left || !right) return null;
-
+            {resolvedPairs.map(({ pair, left, right }) => {
               return (
                 <Link
                   key={pair.slug}

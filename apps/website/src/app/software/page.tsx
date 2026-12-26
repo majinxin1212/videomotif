@@ -1,8 +1,10 @@
+import { SPONSOR_FROM_MONTHLY } from "@/config/pricing";
 import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowUpRight, BadgeCheck, Sparkles } from "lucide-react";
 import { site } from "@/config/site";
 import { SOFTWARE_LIST } from "@/data/software";
+import { toDirectoryEditor } from "@/data/software-summary";
 import { compareDefaultDirectoryOrder } from "@/data/featured";
 import { localePath } from "@/lib/i18n";
 import { canonicalUrl, pageMetadata } from "@/lib/metadata";
@@ -90,15 +92,14 @@ export default function SoftwareDirectoryPage() {
               <span aria-hidden="true">/</span>
               <span className="text-foreground">Browse Editors</span>
             </nav>
-            <h1 className="text-foreground">
-              Browse Video Editing Software
-            </h1>
+            <h1 className="text-foreground">Browse Video Editing Software</h1>
             <p className="max-w-xl text-sm leading-6 text-ink-2 text-pretty sm:text-[15px]">
               Filter all {SOFTWARE_LIST.length} documented editors by platform,
               free export resolution, watermark conditions, and AI tools.
             </p>
             <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 pt-1 font-mono text-xs text-muted-foreground">
               <Link
+                prefetch={false}
                 href={localePath("/how-we-pick")}
                 className="inline-flex items-center gap-1.5 font-semibold text-foreground transition-colors hover:text-link"
               >
@@ -156,7 +157,7 @@ export default function SoftwareDirectoryPage() {
                   className="size-1.5 rounded-full bg-success"
                   aria-hidden="true"
                 />
-                Slot available · From $75/mo
+                Slot available · From {SPONSOR_FROM_MONTHLY}
               </span>
               <Link
                 href={localePath("/advertise")}
@@ -190,7 +191,9 @@ export default function SoftwareDirectoryPage() {
             </div>
           }
         >
-          <SoftwareDirectoryClient />
+          <SoftwareDirectoryClient
+            editors={SOFTWARE_LIST.map(toDirectoryEditor)}
+          />
         </Suspense>
       </section>
     </div>

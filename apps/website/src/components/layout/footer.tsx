@@ -15,6 +15,7 @@ const PRODUCT_LINKS = [
   { href: "/online-video-editors", label: "Online & Browser Editors" },
   { href: "/submit", label: "Submit Tool" },
   { href: "/advertise", label: "Feature Your Tool" },
+  { href: "/payment", label: "My Orders" },
 ];
 
 // Radix dropdowns in the header mount only when opened, so their links never
@@ -114,7 +115,7 @@ export function Footer() {
             <ul className="mt-3 space-y-2 text-[13px] leading-5 text-muted-foreground">
               {PRODUCT_LINKS.map((item) => (
                 <li key={item.href}>
-                  <Link href={footerHref(item.href)} className="hover:text-foreground">
+                  <Link prefetch={false} href={footerHref(item.href)} className="hover:text-foreground">
                     {item.label}
                   </Link>
                 </li>
@@ -127,7 +128,7 @@ export function Footer() {
             <ul className="mt-3 space-y-2 text-[13px] leading-5 text-muted-foreground">
               {CATEGORY_LINKS.map((item) => (
                 <li key={item.href}>
-                  <Link href={footerHref(item.href)} className="hover:text-foreground">
+                  <Link prefetch={false} href={footerHref(item.href)} className="hover:text-foreground">
                     {item.label}
                   </Link>
                 </li>
@@ -140,7 +141,7 @@ export function Footer() {
             <ul className="mt-3 space-y-2 text-[13px] leading-5 text-muted-foreground">
               {RESOURCE_LINKS.map((item) => (
                 <li key={item.href}>
-                  <Link href={footerHref(item.href)} className="hover:text-foreground">
+                  <Link prefetch={false} href={footerHref(item.href)} className="hover:text-foreground">
                     {item.label}
                   </Link>
                 </li>
@@ -154,6 +155,7 @@ export function Footer() {
               {AI_AGENT_LINKS.map((item) => (
                 <li key={item.href}>
                   <Link
+                    prefetch={false}
                     href={footerHref(item.href)}
                     className="font-mono text-xs hover:text-foreground"
                   >
@@ -171,13 +173,13 @@ export function Footer() {
             earn a commission and featured placements may be sponsored.
           </p>
           <nav aria-label="Legal" className="flex items-center gap-4 text-[11px]">
-            <Link href={localePath("/privacy")} className="hover:text-foreground">
+            <Link prefetch={false} href={localePath("/privacy")} className="hover:text-foreground">
               Privacy Policy
             </Link>
             <span aria-hidden="true" className="text-border-strong">
               ·
             </span>
-            <Link href={localePath("/terms")} className="hover:text-foreground">
+            <Link prefetch={false} href={localePath("/terms")} className="hover:text-foreground">
               Terms of Service
             </Link>
           </nav>

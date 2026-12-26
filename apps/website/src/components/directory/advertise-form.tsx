@@ -3,111 +3,62 @@
 import { useState, type FormEvent } from "react";
 import {
   AlertCircle,
-  ArrowUpRight,
   CheckCircle2,
   Loader2,
   RotateCcw,
   ArrowRight,
   ShieldCheck,
-  Check,
 } from "lucide-react";
 import { site } from "@/config/site";
-import { SPONSOR_DURATIONS } from "@/config/pricing";
-
-import { FIELD_CLASS, LABEL_CLASS, PlanCard } from "./directory-form-controls";
-
-const ACCENT_PRESETS = [
-  "#ff5a36",
-  "#7c3aed",
-  "#2563eb",
-  "#10b981",
-  "#f59e0b",
-  "#111827",
-];
+import {
+  SPONSOR_DURATIONS,
+  type SponsorDurationConfig,
+} from "@/config/pricing";
+import { FIELD_CLASS, LABEL_CLASS } from "./directory-form-controls";
+import {
+  SponsorDetailsFields,
+  defaultSponsorDetails,
+} from "./submissions/sponsor-details";
+import { SponsorDuration } from "./submissions/sponsor-duration";
+import { SponsorPreview } from "./submissions/sponsor-preview";
+import { useSubmission } from "./submissions/use-submission";
 
 type ReservationResult = {
   id: string;
   toolName: string;
   durationLabel: string;
   durationPrice: string;
+  slaLabel: string;
 };
 
 export function AdvertiseFormClient() {
-  const [toolName, setToolName] = useState("Your Video Tool");
-  const [toolUrl, setToolUrl] = useState("https://example.com");
-  const [tagline, setTagline] = useState(
-    "Edit 4K videos, auto-generate captions, and export without watermarks in minutes.",
+  const [details, setDetails] = useState(defaultSponsorDetails);
+  const [selectedDuration, setDuration] = useState<SponsorDurationConfig>(
+    SPONSOR_DURATIONS[0],
   );
-  const [email, setEmail] = useState("");
-  const [duration, setDuration] = useState("1m");
-  const [accent, setAccent] = useState("#ff5a36");
-  const [websiteHp, setWebsiteHp] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const { submit, submitting, errorMsg, setErrorMsg } = useSubmission();
   const [result, setResult] = useState<ReservationResult | null>(null);
 
-  const selectedDuration =
-    SPONSOR_DURATIONS.find((d) => d.id === duration) ?? SPONSOR_DURATIONS[0];
-  const monogram =
-    toolName
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((w) => w[0]?.toUpperCase() ?? "")
-      .join("") || "VT";
-
-  async function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setErrorMsg(null);
-    setSubmitting(true);
-
-    try {
-      const res = await fetch("/api/submissions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          submissionType: "sponsor_slot",
-          name: toolName,
-          officialUrl: toolUrl,
-          tagline,
-          duration,
-          accent,
-          contactEmail: email,
-          websiteHp,
-        }),
-      });
-
-      const data = (await res.json()) as {
-        ok?: boolean;
-        id?: string;
-        checkoutUrl?: string | null;
-        error?: string;
-      };
-
-      if (!res.ok || !data.ok) {
-        setErrorMsg(
-          data.error || "Unable to submit reservation. Please try again.",
-        );
-        return;
-      }
-
-      if (data.checkoutUrl) {
-        window.location.assign(data.checkoutUrl);
-        return;
-      }
-
+    const fields = Object.fromEntries(new FormData(e.currentTarget));
+    const id = await submit(
+      {
+        ...fields,
+        ...details,
+        submissionType: "sponsor_slot",
+        duration: selectedDuration.id,
+      },
+      true,
+    );
+    if (id) {
       setResult({
-        id: data.id ?? "",
-        toolName: toolName.trim(),
+        id,
+        toolName: details.name.trim(),
         durationLabel: selectedDuration.label,
         durationPrice: selectedDuration.price,
+        slaLabel: selectedDuration.slaLabel,
       });
-    } catch {
-      setErrorMsg(
-        "Network error while submitting your reservation. Please try again.",
-      );
-    } finally {
-      setSubmitting(false);
     }
   }
 
@@ -126,112 +77,14 @@ export function AdvertiseFormClient() {
         <input
           type="text"
           name="websiteHp"
-          value={websiteHp}
-          onChange={(e) => setWebsiteHp(e.target.value)}
           tabIndex={-1}
           autoComplete="off"
           aria-hidden="true"
           className="hidden"
         />
 
-        <fieldset className="min-w-0 space-y-3">
-          <legend className="mb-3 inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-wider uppercase">
-            <span className="grid size-5 place-items-center rounded-full bg-foreground text-background">
-              1
-            </span>
-            Ad Details
-          </legend>
-          <div className="grid gap-3.5 sm:grid-cols-2">
-            <label className={LABEL_CLASS}>
-              Product Name *
-              <input
-                type="text"
-                required
-                minLength={2}
-                maxLength={40}
-                value={toolName}
-                onChange={(e) => setToolName(e.target.value)}
-                className={FIELD_CLASS}
-              />
-            </label>
-            <label className={LABEL_CLASS}>
-              Destination URL *
-              <input
-                type="url"
-                required
-                value={toolUrl}
-                onChange={(e) => setToolUrl(e.target.value)}
-                className={FIELD_CLASS}
-              />
-            </label>
-          </div>
-
-          <label className={LABEL_CLASS}>
-            <span className="float-right font-mono text-ink-2">
-              {tagline.length}/110
-            </span>
-            Short Tagline *{" "}
-            <span className="font-normal text-muted-foreground">
-              (10–110 characters)
-            </span>
-            <textarea
-              rows={2}
-              required
-              minLength={10}
-              maxLength={110}
-              value={tagline}
-              onChange={(e) => setTagline(e.target.value)}
-              className={`${FIELD_CLASS} h-auto py-2.5`}
-            />
-          </label>
-
-          <div className="space-y-2">
-            <span className={LABEL_CLASS}>
-              Brand Accent Color
-            </span>
-            <div className="flex flex-wrap items-center gap-2">
-              {ACCENT_PRESETS.map((hex) => (
-                <button
-                  key={hex}
-                  type="button"
-                  onClick={() => setAccent(hex)}
-                  aria-label={`Select accent color ${hex}`}
-                  aria-pressed={accent === hex}
-                  className={`grid size-8 place-items-center rounded-full border border-black/10 text-white transition-shadow hover:ring-2 hover:ring-input ${accent === hex ? "ring-2 ring-foreground ring-offset-2 ring-offset-elevated" : ""}`}
-                  style={{ backgroundColor: hex }}
-                >
-                  {accent === hex && <Check size={16} strokeWidth={3} />}
-                </button>
-              ))}
-            </div>
-          </div>
-        </fieldset>
-
-        <fieldset className="min-w-0">
-          <legend className="mb-3 flex w-full items-center justify-between gap-2 pt-5 font-mono text-xs font-semibold">
-            <span className="inline-flex items-center gap-2 tracking-wider uppercase">
-              <span className="grid size-5 shrink-0 place-items-center rounded-full border bg-subtle">
-                2
-              </span>
-              Sponsorship Duration
-            </span>
-            <span className="text-right text-ink-2">One-time payment</span>
-          </legend>
-          <div className="grid gap-2.5 sm:grid-cols-3">
-            {SPONSOR_DURATIONS.map((d) => (
-              <PlanCard
-                key={d.id}
-                tone={d.tone}
-                tag={d.badge}
-                name={d.label}
-                price={d.price}
-                note={d.monthlySub}
-                active={duration === d.id}
-                onSelect={() => setDuration(d.id)}
-              />
-            ))}
-          </div>
-        </fieldset>
+        <SponsorDetailsFields details={details} onChange={setDetails} />
+        <SponsorDuration selected={selectedDuration} onSelect={setDuration} />
 
         <label className={LABEL_CLASS}>
           Work Email *{" "}
@@ -242,8 +95,7 @@ export function AdvertiseFormClient() {
             type="email"
             required
             placeholder="founder@yourvideotool.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            name="contactEmail"
             className={FIELD_CLASS}
           />
         </label>
@@ -273,7 +125,7 @@ export function AdvertiseFormClient() {
             <p className="text-xs leading-5 text-ink-2">
               We&apos;ve logged your homepage sponsor request and will reply
               from <span className="font-semibold">{site.contactEmail}</span>{" "}
-              within 24 hours with invoice &amp; logo upload details.
+              within {result.slaLabel} with invoice &amp; logo upload details.
             </p>
             <button
               type="button"
@@ -288,7 +140,7 @@ export function AdvertiseFormClient() {
           <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
             <p className="inline-flex items-center gap-1.5 text-[13px] leading-5 text-ink-2">
               <ShieldCheck size={16} className="shrink-0 text-success-text" />
-              We’ll email your invoice within 24 hours.
+              We’ll email your invoice within {selectedDuration.slaLabel}.
             </p>
             <button
               type="submit"
@@ -311,80 +163,7 @@ export function AdvertiseFormClient() {
         )}
       </form>
 
-      <aside className="min-w-0 space-y-5 lg:sticky lg:top-24 lg:col-span-4">
-        <section className="space-y-3.5 rounded-2xl border bg-elevated/95 p-5 shadow-sm backdrop-blur-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
-            <span className="rounded-full border bg-subtle px-2.5 py-0.5 text-xs font-semibold tracking-wider uppercase">
-              Live Preview
-            </span>
-            <span className="text-[11px] text-muted-foreground">
-              Updates as you type
-            </span>
-          </div>
-          <h2>Sponsor Card Preview</h2>
-          <div className="rounded-xl border border-brand-200 bg-elevated p-4 shadow-sm dark:border-brand-500/35">
-            <div className="flex items-start justify-between gap-2.5">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div
-                  className="grid size-9 shrink-0 place-items-center rounded-lg text-xs font-bold text-white shadow-2xs"
-                  style={{ backgroundColor: accent }}
-                >
-                  {monogram}
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <p className="truncate text-sm font-semibold text-foreground">
-                      {toolName || "Your Video Tool"}
-                    </p>
-                    <span className="shrink-0 rounded bg-brand-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-brand-700 dark:bg-brand-500/20 dark:text-brand-300">
-                      AD
-                    </span>
-                  </div>
-                  <p className="truncate text-[11px] text-muted-foreground">
-                    {toolUrl.replace(/^https?:\/\//, "") || "example.com"}
-                  </p>
-                </div>
-              </div>
-              <ArrowUpRight
-                size={14}
-                className="shrink-0 text-muted-foreground"
-              />
-            </div>
-            <p className="mt-2.5 break-words text-xs leading-5 text-ink-2">
-              {tagline ||
-                "Your concise 2-line pitch appears right above the fold on the VideoMotif homepage."}
-            </p>
-          </div>
-        </section>
-        <section className="relative isolate grid gap-2 overflow-hidden rounded-2xl border border-brand-200 bg-linear-to-br/srgb from-brand-50 via-white to-brand-100/80 p-5 text-[#101217] shadow-sm dark:brightness-90">
-          <div
-            aria-hidden
-            className="absolute inset-0 -z-10 bg-[url('/submit-silk.jpg')] bg-cover bg-bottom opacity-35" 
-          />
-          <div
-            aria-hidden
-            className="absolute inset-0 -z-10 bg-linear-to-b/srgb from-white/80 via-brand-50/75 to-brand-100/80"
-          />
-          <span className="inline-block w-fit rounded-full border border-brand-200 bg-brand-100 px-2.5 py-0.5 font-mono text-xs font-semibold tracking-wider uppercase">
-            Sponsorship
-          </span>
-          <h2>What’s Included</h2>
-          <ul className="space-y-3 pt-1 text-[13px] leading-5 text-[#3f4451]">
-            <li className="flex items-center gap-2">
-              <CheckCircle2 size={14} className="shrink-0 text-primary" />
-              Homepage, directory &amp; alternatives top placement
-            </li>
-            <li className="flex items-center gap-2">
-              <CheckCircle2 size={14} className="shrink-0 text-primary" />
-              24h fast-tracked permanent profile included (saves $49)
-            </li>
-            <li className="flex items-center gap-2">
-              <CheckCircle2 size={14} className="shrink-0 text-primary" />
-              Limited to 3 active partners for high-intent CTR
-            </li>
-          </ul>
-        </section>
-      </aside>
+      <SponsorPreview details={details} />
     </div>
   );
 }
