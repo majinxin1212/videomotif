@@ -10,11 +10,19 @@ import type {
 } from "../types";
 
 /**
- * Default Waffo Pancake Product IDs created in the dedicated VideoMotif store
- * (`STO_6VIpmTK1kmcjRWlHcyRcOk`). Every ID can be overridden via environment
- * variables when switching from Test Mode to Production Mode.
+ * Waffo Pancake Product IDs created in the dedicated VideoMotif store
+ * (`STO_6VIpmTK1kmcjRWlHcyRcOk`) for both Live (Production) and Test Mode.
+ * Automatically selected by `detectWaffoMode()`, and overridable via env vars.
  */
-const DEFAULT_WAFFO_PRODUCT_IDS: Record<PaymentSku, string> = {
+const LIVE_WAFFO_PRODUCT_IDS: Record<PaymentSku, string> = {
+  "submit:fastpass": "PROD_6ShiRxSy8R5ug9ygPHqwIQ",
+  "submit:featured": "PROD_4zzLZyBsSwi9LbTYIJ1vjW",
+  "sponsor:1m": "PROD_4IgaJoxrE2ZIENG2VNb8AS",
+  "sponsor:3m": "PROD_0TwSkwkFIB7fmYudGFcorg",
+  "sponsor:6m": "PROD_2HdM7Vcf4Pdxnp0XpnJFpI",
+};
+
+const TEST_WAFFO_PRODUCT_IDS: Record<PaymentSku, string> = {
   "submit:fastpass": "PROD_6vjnvB6NcLtqEPYuDotp9f",
   "submit:featured": "PROD_5S9VOIBXzaHidO0kFI98Gh",
   "sponsor:1m": "PROD_4R0vaK5v0nBWnSgWdv9KUf",
@@ -37,7 +45,10 @@ function normalizePem(raw: string): string {
 function getWaffoProductId(sku: PaymentSku): string {
   const envKey = WAFFO_PRODUCT_ENV_KEYS[sku];
   const fromEnv = process.env[envKey]?.trim();
-  return fromEnv || DEFAULT_WAFFO_PRODUCT_IDS[sku];
+  if (fromEnv) return fromEnv;
+  return detectWaffoMode() === "prod"
+    ? LIVE_WAFFO_PRODUCT_IDS[sku]
+    : TEST_WAFFO_PRODUCT_IDS[sku];
 }
 
 function detectWaffoMode(): "test" | "prod" {
