@@ -13,6 +13,7 @@ const PRODUCT_LINKS = [
   { href: "/best-video-editing-software-for-youtube", label: "Best for YouTube" },
   { href: "/ai-video-editors", label: "Best AI Video Editors" },
   { href: "/online-video-editors", label: "Online & Browser Editors" },
+  { href: "/pricing", label: "Listing & Sponsor Pricing" },
   { href: "/submit", label: "Submit Tool" },
   { href: "/advertise", label: "Feature Your Tool" },
   { href: "/payment", label: "My Orders" },
@@ -89,10 +90,10 @@ export function Footer() {
           <div className="col-span-2 space-y-3 lg:col-span-1">
             <Logo />
             <p className="max-w-lg text-[13px] leading-5 text-muted-foreground">
-              {site.name} is an independent video software directory comparing{" "}
-              {SOFTWARE_LIST.length}+ editors, AI video studios, and screen
-              recorders by real export resolution, watermark policies, and total
-              cost.
+              {site.name} is an independent directory. Compare{" "}
+              {SOFTWARE_LIST.length}+ third-party video tools by export quality,
+              watermarks, and cost. We offer listing reviews and sponsor placements
+              for software publishers.
             </p>
             <div className="flex items-center gap-2">
               {SOCIAL_LINKS.map((item) => (

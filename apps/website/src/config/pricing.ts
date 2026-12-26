@@ -35,8 +35,7 @@ export const SUBMIT_TIERS = [
     note: `${FREE_REVIEW_RANGE.replace("weeks", "wk")} editorial queue`,
     slaLabel: FREE_REVIEW_RANGE,
     requiresBadge: true,
-    perkSummary:
-      "Standard editorial queue. Requires a VideoMotif badge on your site before publication.",
+    perkSummary: `Editorial review in ${FREE_REVIEW_RANGE}. Add a VideoMotif badge to your site before publication.`,
   },
   {
     ...fastpass,
@@ -44,7 +43,7 @@ export const SUBMIT_TIERS = [
     tone: "gold",
     name: "Fastpass",
     note: `${fastpass.reviewHours}h review · No badge`,
-    perkSummary: `${fastpass.reviewHours}-hour expedited editorial review — no badge required. Full refund if not approved.`,
+    perkSummary: `Editorial review within ${fastpass.slaLabel}. No badge required. Full refund on final rejection.`,
   },
   {
     ...featured,
@@ -52,7 +51,7 @@ export const SUBMIT_TIERS = [
     tone: "orange",
     name: "Featured",
     note: `${featured.reviewHours}h + 30d Featured badge`,
-    perkSummary: `${featured.reviewHours}-hour priority review + 30-day Featured highlight in directory & category views — no badge required.`,
+    perkSummary: `Review within ${featured.slaLabel} and a 30-day highlight in directory and category views if approved. No badge required.`,
   },
 ] as const;
 
