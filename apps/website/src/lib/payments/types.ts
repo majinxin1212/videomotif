@@ -20,6 +20,7 @@ export type OrderStatus =
   | "paid"
   | "expired"
   | "canceled"
+  | "partially_refunded"
   | "refunded";
 
 export type PaymentAttemptStatus =
@@ -27,6 +28,7 @@ export type PaymentAttemptStatus =
   | "succeeded"
   | "expired"
   | "failed"
+  | "partially_refunded"
   | "refunded";
 
 export interface PaymentSkuSpec {
@@ -62,6 +64,7 @@ export type NormalizedPaymentEventKind =
   | "payment.succeeded"
   | "checkout.expired"
   | "payment.refunded"
+  | "payment.case"
   | "ignored";
 
 export interface NormalizedWebhookEvent {
@@ -77,6 +80,16 @@ export interface NormalizedWebhookEvent {
   amountCents?: number;
   currency?: string;
   mode?: "test" | "prod";
+  attemptId?: string;
+  providerPaymentId?: string;
+  sku?: PaymentSku;
+  subtotalCents?: number;
+  listCents?: number;
+  discountCents?: number;
+  refundedCents?: number;
+  caseId?: string;
+  caseStatus?: string;
+  caseTime?: string;
   rawPayload?: Record<string, unknown>;
 }
 
@@ -88,6 +101,7 @@ export interface PublicProviderInfo {
 
 export interface PaymentProviderAdapter {
   readonly id: PaymentProviderId;
+  readonly mode: "test" | "prod";
   readonly label: string;
   readonly description: string;
 
@@ -96,6 +110,16 @@ export interface PaymentProviderAdapter {
 
   /** Create a hosted checkout session for a known order & SKU. */
   createCheckout(input: CreateCheckoutInput): Promise<CreateCheckoutResult>;
+
+  expireCheckout(sessionId: string): Promise<void>;
+  lookupPayment(
+    orderId: string,
+    providerOrderId?: string,
+  ): Promise<NormalizedWebhookEvent | null>;
+
+  lookupCases?(
+    payment: NormalizedWebhookEvent,
+  ): Promise<NormalizedWebhookEvent[]>;
 
   /** Verify raw webhook authenticity and normalize into a provider-agnostic event. */
   verifyAndParseWebhook(
