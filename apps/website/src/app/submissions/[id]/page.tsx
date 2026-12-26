@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Files } from "lucide-react";
 import { AccountFrame, control, panel } from "@/components/account/frame";
 import { SubmissionDetailsLayout } from "../submission-details";
-import { dateText } from "@/components/account/product";
+import { SubmissionFacts } from "../submission-facts";
 import {
   isSubmissionId,
   listFilters,
@@ -18,7 +18,6 @@ import { orderDestination } from "@/lib/payments/order-links";
 import { mySubmission, type SubmissionRow } from "@/lib/submissions/list";
 import { submissionPresentation } from "@/lib/submissions/presentation";
 import { ownerOptions } from "@/lib/submissions/review";
-import { Badge } from "../../payment/order";
 import { EditControls } from "../edit-controls";
 import { SwitchToFree } from "../switch-to-free";
 import { ReviewBadge } from "../review-badge";
@@ -98,34 +97,7 @@ function ReviewSummary({
       )}
       {hint && <p className="mt-3 leading-6 text-ink-2">{hint}</p>}
       {row.status === "approved" && <DeliveryStatus row={row} />}
-      <dl className="mt-5 space-y-3 text-ink-2 [&>div]:flex [&>div]:flex-wrap [&>div]:items-center [&>div]:justify-between [&>div]:gap-2 [&_dd]:font-medium [&_dd]:text-foreground">
-        <div>
-          <dt>Submitted on</dt>
-          <dd>
-            <time dateTime={row.created_at}>{dateText(row.created_at)}</time>
-          </dd>
-        </div>
-        {row.resubmitted_at && (
-          <div>
-            <dt>Resubmitted on</dt>
-            <dd>{dateText(row.resubmitted_at)}</dd>
-          </div>
-        )}
-        {order && (
-          <>
-            <div>
-              <dt>Payment</dt>
-              <dd>
-                <Badge status={status} />
-              </dd>
-            </div>
-            <div>
-              <dt>Order number</dt>
-              <dd className="font-mono text-[13px]">{order.order_no}</dd>
-            </div>
-          </>
-        )}
-      </dl>
+      <SubmissionFacts row={row} state={state} />
       <div className="mt-5 grid gap-2 border-t border-dashed pt-5 empty:hidden">
         {pay && orderLink}
         <EditControls row={row} key={row.revision}>

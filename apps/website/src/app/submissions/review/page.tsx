@@ -13,8 +13,7 @@ import { pageMetadata } from "@/lib/metadata";
 import { detectWaffoMode } from "@/lib/payments/providers/waffo-config";
 import { submissionRows } from "@/lib/submissions/list";
 import { SubmissionListRow } from "../submission-row";
-import { ReviewBadge } from "../review-badge";
-import { queueHelp, TestNotice } from "./queue";
+import { TestNotice } from "./queue";
 
 export const metadata = pageMetadata(
   "/submissions/review",
@@ -38,11 +37,7 @@ export default async function Review({
   );
   if (result === null) notFound();
   return (
-    <AccountFrame
-      section="review"
-      title="Review submissions"
-      mobileTitle="Review queue"
-    >
+    <AccountFrame section="review" title="Review queue">
       <AccountHistory
         section="review"
         filters={filters}
@@ -56,15 +51,11 @@ export default async function Review({
                 key={row.id}
                 href={submissionDestination(row.id, filters, page)}
                 row={row}
-                badge={<ReviewBadge status={row.status} />}
                 onHold={queue === "eligibility"}
               />
             ))
           : null}
       </AccountHistory>
-      {queueHelp[queue] && (
-        <p className="mt-4 leading-6 text-ink-2">{queueHelp[queue]}</p>
-      )}
       {detectWaffoMode() === "test" && <TestNotice />}
     </AccountFrame>
   );

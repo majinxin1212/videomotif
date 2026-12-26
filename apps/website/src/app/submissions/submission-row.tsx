@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { AccountRow } from "@/components/account/history";
 import { PlanProduct } from "@/components/account/product";
 import type { SubmissionSummary } from "@/lib/submissions/list";
@@ -11,12 +10,10 @@ import { ReviewBadge } from "./review-badge";
 export function SubmissionListRow({
   row,
   href,
-  badge,
   onHold,
 }: {
   row: SubmissionSummary;
   href: string;
-  badge?: ReactNode;
   onHold?: boolean;
 }) {
   const { sku, label, order, paymentLabel } = submissionPresentation(row);
@@ -34,7 +31,7 @@ export function SubmissionListRow({
         </span>
       }
       createdAt={row.created_at}
-      badge={badge ?? <ReviewBadge status={row.status} />}
+      badge={<ReviewBadge status={row.status} />}
       trailing={
         order || onHold ? (
           <span className="text-right text-[13px] font-medium leading-5 max-[375px]:text-xs md:max-lg:max-w-20 lg:text-sm">

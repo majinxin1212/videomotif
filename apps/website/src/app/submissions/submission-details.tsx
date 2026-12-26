@@ -8,9 +8,11 @@ import {
 import { PlanProduct } from "@/components/account/product";
 import { CopyReference } from "@/components/account/copy-reference";
 import type { SubmissionRow } from "@/lib/submissions/list";
+import type { PaymentSku } from "@/lib/payments/types";
 import {
-  submissionPresentation,
-  toolWebsite,
+  sponsorBookingPrice,
+  submissionLinks,
+  type submissionPresentation,
 } from "@/lib/submissions/presentation";
 import { ReviewHistory } from "./review-history";
 
@@ -25,7 +27,7 @@ export function SubmissionDetailsLayout({
   summary: ReactNode;
   reviewer?: boolean;
 }) {
-  const website = toolWebsite(row.official_url);
+  const { website, websiteRoles, links } = submissionLinks(row, reviewer);
   return (
     <AccountDetails
       product={
@@ -47,9 +49,10 @@ export function SubmissionDetailsLayout({
             rel="noreferrer"
           >
             <span className="min-w-0 [overflow-wrap:anywhere]">
-              {!reviewer && website.href === `https://${website.host}/`
+              {website.href === `https://${website.host}/`
                 ? website.host
                 : website.href}
+              {websiteRoles.length > 0 && " · " + websiteRoles.join(", ")}
             </span>
             <ArrowUpRight size={16} className="shrink-0" />
           </a>
@@ -61,33 +64,42 @@ export function SubmissionDetailsLayout({
       }
       summary={summary}
     >
-      <SubmissionInformation row={row} reviewer={reviewer} />
+      <SubmissionInformation
+        row={row}
+        sku={state.sku}
+        reviewer={reviewer}
+        links={links}
+      />
     </AccountDetails>
   );
 }
 
 function SubmissionInformation({
   row,
+  sku,
   reviewer,
+  links,
 }: {
   row: SubmissionRow;
+  sku?: PaymentSku;
   reviewer: boolean;
+  links: ReturnType<typeof submissionLinks>["links"];
 }) {
   const sponsor = row.tier === "sponsored";
   const accent =
     sponsor && row.description?.match(/Brand Accent: (#[a-f0-9]{6})/i)?.[1];
+  const price =
+    reviewer && sponsor && sponsorBookingPrice(row.description, sku);
   const description =
-    row.description?.trim() === row.tagline?.trim() ? null : row.description;
-  const resources = [
-    ["Pricing", row.pricing_url],
-    ["Logo", row.logo_url],
-    ["Screenshot", row.screenshot_url],
-    ["Demo video", row.demo_video_url],
-    ["Backlink", row.backlink_url],
-  ].filter(([, value]) => value && (reviewer || toolWebsite(value)));
-  const hasExtra =
-    (reviewer || !sponsor) &&
-    (resources.length || row.promo_code || description);
+    price || row.description?.trim() === row.tagline?.trim()
+      ? null
+      : row.description;
+  const hasExtra = (reviewer || !sponsor) && (links.size > 0 || description);
+  const resourceTitle = !description
+    ? "Links"
+    : links.size
+      ? "Description and links"
+      : "Description";
   return (
     <>
       <h2 className="text-lg font-semibold">Submission information</h2>
@@ -102,6 +114,12 @@ function SubmissionInformation({
           <dt>Contact email</dt>
           <dd>{row.contact_email}</dd>
         </div>
+        {price && (
+          <div>
+            <dt>Booking price</dt>
+            <dd>{price}</dd>
+          </div>
+        )}
         {sponsor ? (
           accent && (
             <div>
@@ -144,6 +162,12 @@ function SubmissionInformation({
             )}
           </>
         )}
+        {row.promo_code && (reviewer || !sponsor) && (
+          <div>
+            <dt>Promo code</dt>
+            <dd>{row.promo_code}</dd>
+          </div>
+        )}
         <div className="sm:col-span-2">
           <dt>Submission ID</dt>
           <dd>
@@ -156,7 +180,7 @@ function SubmissionInformation({
           {!!hasExtra && (
             <details open={reviewer} className="group">
               <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between font-medium hover:text-link [&::-webkit-details-marker]:hidden">
-                Description and links
+                {resourceTitle}
                 <ChevronDown
                   size={16}
                   className="transition-transform group-open:rotate-180"
@@ -166,27 +190,26 @@ function SubmissionInformation({
                 {description && (
                   <p className="whitespace-pre-wrap">{description}</p>
                 )}
-                {row.promo_code && <p>Promo code · {row.promo_code}</p>}
-                {resources.map(([name, url]) => {
-                  const resource = toolWebsite(url);
-                  return resource ? (
+                {Array.from(links, ([url, { labels, href }]) => {
+                  const name = labels.join(", ");
+                  return href ? (
                     <a
-                      key={name}
-                      href={resource.href}
+                      key={url}
+                      href={href}
                       rel="noreferrer"
                       target="_blank"
                       className="flex items-center gap-1.5 text-link hover:underline"
                     >
                       <span>
-                        {name} · {resource.href}
+                        {name} · {url}
                       </span>
                       <ArrowUpRight className="shrink-0" size={14} />
                     </a>
-                  ) : reviewer ? (
-                    <p key={name}>
+                  ) : (
+                    <p key={url}>
                       {name} · {url}
                     </p>
-                  ) : null;
+                  );
                 })}
               </div>
             </details>

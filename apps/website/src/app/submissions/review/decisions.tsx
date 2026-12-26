@@ -20,14 +20,9 @@ const primary =
 export function Decisions({ row, back }: { row: SubmissionRow; back: string }) {
   const props = { id: row.id, revision: row.revision };
   const pending = row.status === "pending";
+  const production = detectWaffoMode() === "prod";
   return (
     <div className="mt-5 grid gap-2 border-t border-dashed pt-5">
-      {row.user_id && detectWaffoMode() === "prod" && (
-        <p className="text-xs leading-5 text-ink-2">
-          Decisions and feedback are shared with the submitter and queued for
-          email to their verified account address.
-        </p>
-      )}
       {pending && (
         <ActionForm {...props}>
           <button
@@ -40,7 +35,7 @@ export function Decisions({ row, back }: { row: SubmissionRow; back: string }) {
           </button>
         </ActionForm>
       )}
-      {row.user_id && (row.tier !== "free" || detectWaffoMode() === "prod") && (
+      {row.user_id && (row.tier !== "free" || production) && (
         <Dialog>
           <DialogTrigger className={pending ? control + " min-h-11" : primary}>
             <Check size={16} aria-hidden />
@@ -50,11 +45,11 @@ export function Decisions({ row, back }: { row: SubmissionRow; back: string }) {
             <DialogHeader className="pr-6 text-left">
               <DialogTitle>Approve submission?</DialogTitle>
               <DialogDescription className="leading-6 [overflow-wrap:anywhere]">
-                {detectWaffoMode() !== "prod"
+                {!production
                   ? "Test approval only. Nothing will be published."
                   : row.tier === "sponsored"
-                    ? "The ad will go live immediately for the purchased term. An existing profile will be kept."
-                    : "The profile will go live immediately. Verify the website and any required backlink before approving."}
+                    ? "The ad goes live immediately for the purchased term. Existing profiles stay online."
+                    : "Verify the website and any required backlink. Approval publishes the profile immediately."}
               </DialogDescription>
             </DialogHeader>
             <ActionForm {...props} successHref={back}>
@@ -153,6 +148,12 @@ export function Decisions({ row, back }: { row: SubmissionRow; back: string }) {
           );
         })}
       </div>
+      {row.user_id && production && (
+        <p className="mt-1 text-[13px] leading-5 text-ink-2">
+          We’ll email your decision and feedback to the submitter’s verified
+          address.
+        </p>
+      )}
     </div>
   );
 }

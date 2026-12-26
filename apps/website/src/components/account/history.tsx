@@ -29,10 +29,10 @@ type Props = {
 const groups = ["all", "listing", "sponsor"] as const;
 
 const queueLabels = {
-  review: ["Editorial", "Review"],
-  live: ["Live", "Live"],
-  refund: ["Refund review", "Refunds"],
-  eligibility: ["Payment holds", "Holds"],
+  review: "Editorial",
+  live: "Live",
+  refund: "Refunds",
+  eligibility: "Payment holds",
 };
 
 function Toolbar({ section, filters, page }: Props) {
@@ -48,12 +48,7 @@ function Toolbar({ section, filters, page }: Props) {
     ? queues.map((queue) => ({
         key: queue,
         href: listUrl(section, { ...filters, queue }),
-        label: (
-          <>
-            <span className="lg:hidden">{queueLabels[queue][1]}</span>
-            <span className="hidden lg:inline">{queueLabels[queue][0]}</span>
-          </>
-        ),
+        label: queueLabels[queue],
       }))
     : groups.map((group) => ({
         key: group,
@@ -68,7 +63,7 @@ function Toolbar({ section, filters, page }: Props) {
         aria-label={
           review ? "Review queues" : orders ? "Order type" : "Submission type"
         }
-        className={`flex items-stretch sm:justify-start ${review ? "justify-between gap-2 max-[360px]:gap-1 sm:gap-3 lg:gap-6" : "gap-6"}`}
+        className={`flex items-stretch gap-6 ${review ? "max-[375px]:gap-3" : ""}`}
       >
         {tabs.map(({ key, href, label }) => (
           <Link

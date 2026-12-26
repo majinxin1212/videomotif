@@ -8,6 +8,12 @@ import {
   submissionDestination,
 } from "@/lib/account/list-links";
 import { reviewSubmission, submissionRows } from "@/lib/submissions/list";
+import {
+  reviewPaymentLabel,
+  sponsorBookingPrice,
+  submissionLinks,
+} from "@/lib/submissions/presentation";
+import { parseSponsor } from "@/lib/submissions/sponsor";
 
 const actor = "11111111-1111-4111-8111-111111111111";
 function database(t, responses, env = "production") {
@@ -27,6 +33,75 @@ function database(t, responses, env = "production") {
 }
 
 const id = "22222222-2222-4222-8222-222222222222";
+
+test("review only repeats a plan when it distinguishes receipts or differs from the listing", () => {
+  assert.equal(
+    reviewPaymentLabel("submit:featured", "submit:featured", 1),
+    "Payment",
+  );
+  assert.equal(
+    reviewPaymentLabel("submit:featured", undefined, 1),
+    "Featured Listing · 30 Days",
+  );
+  assert.equal(
+    reviewPaymentLabel("submit:fastpass", "submit:featured", 1),
+    "Fastpass Listing",
+  );
+  assert.equal(
+    reviewPaymentLabel("sponsor:3m", "sponsor:3m", 2),
+    "Sponsor Slot · 3 Months",
+  );
+  assert.equal(reviewPaymentLabel("legacy", undefined, 1), "legacy");
+});
+
+test("only matching generated sponsorship text is replaced by the saved booking price", () => {
+  for (const duration of ["1m", "3m", "6m"]) {
+    const { fields, plan } = parseSponsor({
+      duration,
+      name: "Studio",
+      officialUrl: "https://studio.example.com",
+      tagline: "Edit video in your browser.",
+      contactEmail: "owner@example.com",
+      accent: "#EB6232",
+    });
+    const text = fields.description;
+    assert.equal(
+      sponsorBookingPrice(text, plan.sku),
+      duration === "1m" ? plan.price : plan.price + " · " + plan.monthlySub,
+    );
+    assert.equal(sponsorBookingPrice(text, undefined), null);
+    assert.equal(
+      sponsorBookingPrice(
+        text,
+        duration === "1m" ? "sponsor:6m" : "sponsor:1m",
+      ),
+      null,
+    );
+    assert.equal(sponsorBookingPrice(text + " More notes", plan.sku), null);
+    assert.equal(sponsorBookingPrice(null, plan.sku), null);
+  }
+});
+
+test("review groups repeated URLs without dropping their purposes or activating invalid links", () => {
+  const row = {
+    official_url: "https://studio.example",
+    pricing_url: "https://studio.example/",
+    demo_video_url: "https://studio.example/media",
+    screenshot_url: "https://studio.example/media",
+    logo_url: "invalid address",
+    backlink_url: "https://studio.example/media?partner=1",
+  };
+  const { links, websiteRoles } = submissionLinks(row, true);
+  assert.deepEqual(websiteRoles, ["Pricing"]);
+  assert.equal(links.size, 3);
+  assert.deepEqual(links.get(row.demo_video_url).labels, [
+    "Screenshot",
+    "Demo video",
+  ]);
+  assert.deepEqual(links.get(row.backlink_url).labels, ["Backlink"]);
+  assert.equal(links.get(row.logo_url).href, null);
+  assert.equal(submissionLinks(row, false).links.has(row.logo_url), false);
+});
 
 test("review links round-trip the queue, search and page through sign-in", () => {
   for (const queue of queues) {
