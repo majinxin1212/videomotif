@@ -163,6 +163,8 @@ test("resume checks provider and owner, cancellation requires provider closure",
   const db = createClient("https://db.invalid", "test", {
     global: {
       fetch: async (input, init) => {
+        if (new URL(input).pathname.endsWith("/payment_actions"))
+          return Response.json([]);
         if (init.method === "GET") return Response.json([order]);
         writes.push([new URL(input).pathname, JSON.parse(init.body)]);
         return Response.json(true);
@@ -192,6 +194,8 @@ test("overdue reconciliation only expires an unpaid session after provider ackno
   const db = createClient("https://db.invalid", "test", {
     global: {
       fetch: async (input, init) => {
+        if (new URL(input).pathname.endsWith("/payment_actions"))
+          return Response.json([]);
         if (init.method === "PATCH") return Response.json([{ id: order.id }]);
         calls.push(JSON.parse(init.body).reason);
         return Response.json(true);
@@ -223,7 +227,9 @@ test("Fastpass cannot resume after approval, while Featured remains eligible", a
   };
   const db = createClient("https://db.invalid", "test", {
     global: {
-      fetch: async (_, init) => {
+      fetch: async (input, init) => {
+        if (new URL(input).pathname.endsWith("/payment_actions"))
+          return Response.json([]);
         if (init.method === "GET") return Response.json([row]);
         calls.push(JSON.parse(init.body).reason);
         return Response.json(true);

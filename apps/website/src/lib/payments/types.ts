@@ -120,7 +120,10 @@ export interface PaymentProviderAdapter {
   /** Create a hosted checkout session for a known order & SKU. */
   createCheckout(input: CreateCheckoutInput): Promise<CreateCheckoutResult>;
 
-  expireCheckout(sessionId: string): Promise<void>;
+  expireCheckout(
+    sessionId: string,
+    context?: { orderId: string; mode: string; expiresAt?: string | null },
+  ): Promise<void | "deferred">;
   lookupPayment(
     orderId: string,
     providerOrderId?: string,

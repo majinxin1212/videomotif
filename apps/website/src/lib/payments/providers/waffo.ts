@@ -10,6 +10,7 @@ import {
 } from "./waffo-config";
 import { asString } from "./waffo-payment";
 import { lookupPayment, lookupCases } from "./waffo-lookup";
+import { expireWaffoCheckout } from "./waffo-closure";
 import type {
   CreateCheckoutInput,
   CreateCheckoutResult,
@@ -71,13 +72,7 @@ export const waffoProviderAdapter: PaymentProviderAdapter = {
     };
   },
 
-  async expireCheckout(sessionId) {
-    const result = await createWaffoClient().checkout.expireSession({
-      checkoutSessionId: sessionId,
-    });
-    if (result.status !== "expired" || result.checkoutSessionId !== sessionId)
-      throw new Error("Unconfirmed session closure");
-  },
+  expireCheckout: expireWaffoCheckout,
 
   lookupPayment,
   lookupCases,

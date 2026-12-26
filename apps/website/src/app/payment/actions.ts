@@ -26,5 +26,5 @@ export async function changeCheckout(_: string, form: FormData) {
   } catch {
     return "We couldn’t confirm the checkout status. Refresh before trying again or contact support.";
   }
-  redirect(url ?? target);
+  redirect(typeof url === "string" ? url : target);
 }

@@ -10,6 +10,8 @@ import { isSubmissionId } from "@/lib/account/list-links";
 import { pageMetadata } from "@/lib/metadata";
 import { PAYMENT_CATALOG } from "@/lib/payments/catalog";
 import { activeAttempt } from "@/lib/payments/checkout-control";
+import { closeRequest, pendingMessage } from "@/lib/payments/closure-request";
+import { paymentDatabase } from "@/lib/payments/database";
 import {
   historyUrl,
   orderDestination,
@@ -192,7 +194,15 @@ export default async function PaymentSuccessPage({
         </div>
       </OrderFrame>
     );
-  const status = paymentStatus(order, returned);
+  const resolved = paymentStatus(order, returned);
+  const active = activeAttempt(order);
+  const request =
+    order.status === "pending" && resolved !== "review" && active
+      ? await closeRequest(paymentDatabase(), order, active.id).catch(
+          () => undefined,
+        )
+      : null;
+  const status = request !== null ? "confirming" : resolved;
   const submission = isSubmissionId(order.submission_id)
     ? "/submissions/" + order.submission_id
     : null;
@@ -209,7 +219,9 @@ export default async function PaymentSuccessPage({
       >
         <AccountDetails
           product={<Product sku={order.sku} item={order.item_name} large />}
-          description={orderGuidance(order, status)}
+          description={
+            request ? pendingMessage(request) : orderGuidance(order, status)
+          }
           link={
             <Link
               href={submission ?? "/submissions"}

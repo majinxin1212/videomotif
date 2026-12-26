@@ -7,6 +7,9 @@ import { parseSponsor } from "@/lib/submissions/sponsor";
 import { generateKeyPairSync, sign } from "node:crypto";
 import { processPaymentHook } from "@/lib/payments/inbox";
 import { paymentDatabase } from "@/lib/payments/database";
+import { actOnCheckout } from "@/lib/payments/checkout-control";
+import { readAccountOrder } from "@/lib/payments/history";
+import { checkOrder } from "@/lib/payments/reconcile";
 import { STORE_ID } from "@/lib/payments/providers/waffo-config";
 import { applyPaymentWebhookEvent } from "@/lib/payments/fulfill";
 import { waffoProviderAdapter as adapter } from "@/lib/payments/providers/waffo";
@@ -73,8 +76,49 @@ global.fetch = async (input, init) => {
     p = url.searchParams;
   assert.equal(url.host, "local.invalid");
   const resource = url.pathname.split("/").pop();
+  const eq = (key) => {
+    const value = p.get(key);
+    assert.ok(
+      value?.startsWith("eq."),
+      "Expected an equality filter on " + key,
+    );
+    return value.slice(3);
+  };
   try {
+    if (init.method === "GET" && resource === "orders")
+      return Response.json(
+        await rows(
+          `select o.*,json_build_object('tier',s.tier,'status',s.status) listing,
+            (select json_agg(a) from payments a where a.order_id=o.id) payments
+           from orders o join software_submissions s on s.id=o.submission_id
+           where o.id=$1 and o.order_no=$2 and o.mode=$3 and o.user_id=$4`,
+          eq("id"),
+          eq("order_no"),
+          eq("mode"),
+          eq("user_id"),
+        ),
+      );
+    if (init.method === "GET" && resource === "payment_actions")
+      return Response.json(
+        await rows(
+          `select outcome,attempt from payment_actions where mode=$1 and actor=$2
+           and target=$3 and reference=$4 and operation=$5 order by id limit 1`,
+          eq("mode"),
+          eq("actor"),
+          eq("target"),
+          eq("reference"),
+          eq("operation"),
+        ),
+      );
     if (init.method === "GET" && resource === "software_submissions") {
+      if (p.has("id"))
+        return Response.json(
+          await one(
+            "select id,official_url,status,tier,revision from software_submissions where id=$1 and user_id=$2",
+            eq("id"),
+            eq("user_id"),
+          ),
+        );
       const list = (key) =>
         p
           .get(key)
@@ -91,6 +135,71 @@ global.fetch = async (input, init) => {
       );
     }
     const b = JSON.parse(init.body);
+    if (init.method === "PATCH" && resource === "orders") {
+      const cutoff = p
+        .get("or")
+        .match(/^\(checked_at\.is\.null,checked_at\.lt\.(.+)\)$/);
+      assert.ok(cutoff);
+      return Response.json(
+        await rows(
+          `update orders set checked_at=$1 where id=$2 and mode=$3 and status=$4
+           and (checked_at is null or checked_at<$5) returning id`,
+          b.checked_at,
+          eq("id"),
+          eq("mode"),
+          eq("status"),
+          cutoff[1],
+        ),
+      );
+    }
+    if (resource === "payment_actions") {
+      await rows(
+        `insert into payment_actions(mode,actor,target,reference,operation,reason,outcome,attempt)
+         values($1,$2,$3,$4,$5,$6,$7,$8)`,
+        b.mode,
+        b.actor,
+        b.target,
+        b.reference,
+        b.operation,
+        b.reason,
+        b.outcome,
+        b.attempt,
+      );
+      return new Response(null, { status: 201 });
+    }
+    if (resource === "close_checkout")
+      return Response.json(
+        await val(
+          "select close_checkout($1,$2,$3,$4,$5)",
+          b.oid,
+          b.aid,
+          b.owner_id,
+          b.environment,
+          b.reason,
+        ),
+      );
+    if (resource === "submit_closed_listing_free")
+      return Response.json(
+        await val(
+          "select submit_closed_listing_free($1,$2,$3,$4)",
+          b.oid,
+          b.owner_id,
+          b.environment,
+          b.free_key,
+        ),
+      );
+    if (resource === "change_submission")
+      return Response.json(
+        await val(
+          "select change_submission($1,$2,$3,$4,$5,$6)",
+          b.sid,
+          b.actor,
+          b.expected_revision,
+          b.environment,
+          b.operation,
+          b.patch,
+        ),
+      );
     if (resource === "sponsor_inventory")
       return Response.json(
         await val(
@@ -103,10 +212,11 @@ global.fetch = async (input, init) => {
     if (resource === "listing_conflict") {
       return Response.json(
         await val(
-          "select listing_conflict($1,$2,$3)",
+          "select listing_conflict($1,$2,$3,$4)",
           b.buyer,
           b.address,
           b.environment,
+          b.exclude_id ?? null,
         ),
       );
     }
@@ -440,13 +550,13 @@ async function checkout(name, tier, account = owner, address) {
   assert.ok(input.fields, input.error);
   return (await saveSubmission(input, account, null)).response;
 }
-async function payAndApprove(record) {
+async function featuredReceipt(record) {
   const order = await one("select * from orders where id=$1", record.orderId);
   const payment = await one(
     "select * from payments where order_id=$1",
     record.orderId,
   );
-  const event = {
+  return {
     ...receipts.get("featured"),
     eventId: uuid(),
     providerPaymentId: uuid(),
@@ -457,6 +567,9 @@ async function payAndApprove(record) {
     checkoutSessionId: payment.checkout_session_id,
     submissionId: record.id,
   };
+}
+async function payAndApprove(record) {
+  const event = await featuredReceipt(record);
   assert.equal((await applyPaymentWebhookEvent(event)).updated, true);
   assert.equal(
     await val(
@@ -685,5 +798,116 @@ assert.equal(
 );
 console.log(
   "PASS sponsor holds, duration switch, mode isolation, last slot contention",
+);
+
+// Exercise the same service-role queries and locked RPCs used by the buyer
+// and reconciliation worker. Only the legacy provider's response is simulated.
+await db.exec("set role service_role");
+const client = paymentDatabase();
+const snapshot = ({ orderId, orderNo }) =>
+  readAccountOrder(client, owner.id, orderId, orderNo);
+const act = ({ orderId, orderNo }, action, request) =>
+  actOnCheckout(client, owner.id, orderId, orderNo, action, request);
+const expire = async ({ orderId }) => {
+  await rows(
+    `with overdue as (
+       update orders set expires_at=now()-interval '1 minute',checked_at=null
+       where id=$1 returning expires_at
+     )
+     update payments set expires_at=overdue.expires_at from overdue where order_id=$1`,
+    orderId,
+  );
+};
+adapter.expireCheckout = async (_, context) => {
+  assert.ok(context.expiresAt);
+  if (Date.parse(context.expiresAt) > Date.now()) return "deferred";
+};
+adapter.lookupPayment = async () => null;
+adapter.lookupCases = async () => [];
+
+const reserved = contenders.find((r) => r.status === "fulfilled").value;
+assert.equal((await act(reserved, "cancel")).action, "cancel");
+assert.equal((await availability()).remaining, 0);
+await expire(reserved);
+assert.equal(await checkOrder(client, await snapshot(reserved)), "checked");
+assert.equal((await snapshot(reserved)).status, "canceled");
+assert.equal((await availability()).remaining, 1);
+console.log(
+  "PASS legacy ad cancellation holds the slot until confirmed expiry",
+);
+
+for (const outcome of ["expiry", "webhook", "withdraw", "paid"]) {
+  const paid = outcome === "paid";
+  const name = "deferred-" + outcome;
+  const record = await checkout(name, "featured");
+  const request = {
+    action: outcome === "withdraw" ? "withdraw" : "free",
+    revision: await val(
+      "select revision from software_submissions where id=$1",
+      record.id,
+    ),
+  };
+  assert.deepEqual(await act(record, "cancel", request), request);
+  assert.deepEqual(await act(record, "cancel"), request);
+  assert.equal(await act(record, "resume"), null);
+  assert.equal(
+    await val(
+      "select count(*)::int from payment_actions where reference=$1",
+      record.orderId,
+    ),
+    1,
+  );
+  const pending = await snapshot(record);
+  assert.equal(pending.status, "pending");
+  assert.deepEqual(pending.listing, { status: "draft", tier: "featured" });
+  if (paid) {
+    const receipt = await featuredReceipt(record);
+    adapter.lookupPayment = async (id) =>
+      id === record.orderId ? receipt : null;
+  } else {
+    await expire(record);
+    // The expiry callback may settle the attempt before the worker runs.
+    if (outcome === "webhook")
+      assert.equal(
+        await receive("checkout.expired", {
+          sessionId: pending.payments[0].checkout_session_id,
+        }),
+        true,
+      );
+  }
+  const due = await snapshot(record);
+  assert.equal(due.status, outcome === "webhook" ? "expired" : "pending");
+  assert.equal(await checkOrder(client, due), "checked");
+  assert.equal(await checkOrder(client, due), "skipped");
+  assert.equal(await act(record, "cancel", request), null);
+  const final = await snapshot(record);
+  assert.equal(final.status, paid ? "paid" : "canceled");
+  assert.equal(final.payments[0].status, paid ? "succeeded" : "expired");
+  if (outcome === "withdraw") {
+    assert.deepEqual(final.listing, { status: "withdrawn", tier: "featured" });
+    continue;
+  }
+  assert.deepEqual(final.listing, {
+    status: "pending",
+    tier: paid ? "featured" : "free",
+  });
+  assert.equal(
+    await val(
+      "select effective_tier from submission_review_queue where id=$1",
+      record.id,
+    ),
+    final.listing.tier,
+  );
+  assert.equal((await checkout(name, "free")).id, record.id);
+  assert.equal(
+    await val(
+      "select count(*)::int from orders where submission_id=$1",
+      record.id,
+    ),
+    1,
+  );
+}
+console.log(
+  "PASS deferred free switch and withdrawal after expiry or webhook, early payment wins",
 );
 await db.close();

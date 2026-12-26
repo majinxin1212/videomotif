@@ -5,6 +5,12 @@ import type { OrderSnapshot } from "./reconcile";
 import { paymentStatus } from "./status";
 import { readAccountOrder } from "./history";
 import { applyPaymentWebhookEvent } from "./fulfill";
+import {
+  closeRequest,
+  finishRequest,
+  requestClosure,
+  type CloseRequest,
+} from "./closure-request";
 
 export function activeAttempt(order: OrderSnapshot) {
   const attempts = order.payments.filter((p) => p.status === "initiated");
@@ -23,6 +29,7 @@ export async function closeCheckout(
   db: PaymentDatabase,
   order: OrderSnapshot,
   reason: "expired" | "canceled",
+  request?: CloseRequest,
 ) {
   const attempt = activeAttempt(order);
   if (
@@ -35,10 +42,50 @@ export async function closeCheckout(
   if (!adapter?.isConfigured() || adapter.mode !== order.mode)
     throw new Error("Checkout unavailable");
   // A failed inquiry or an in-flight payment must never cause a local close.
-  await adapter.expireCheckout(attempt.checkout_session_id);
+  const result = await adapter.expireCheckout(attempt.checkout_session_id, {
+    orderId: order.id,
+    mode: order.mode,
+    expiresAt: attempt.expires_at,
+  });
+  if (result === "deferred") {
+    if (request) return requestClosure(db, order, attempt.id, request);
+    return;
+  }
+  const deferred = await closeRequest(db, order, attempt.id);
+  if (deferred && deferred.action !== "cancel") {
+    // Commit expiration first. Expired orders remain eligible for retry if
+    // the subsequent submission RPC fails or the worker stops.
+    await markClosed(db, order, attempt.id, "expired");
+    await finishRequest(db, order, deferred);
+  }
+  await markClosed(db, order, attempt.id, deferred ? "canceled" : reason);
+}
+
+export async function retryClosedRequest(
+  db: PaymentDatabase,
+  order: OrderSnapshot,
+) {
+  if (order.status !== "expired" || order.confirming_at || !order.user_id)
+    return;
+  const expired = order.payments.filter(
+    (p) => p.mode === order.mode && p.status === "expired",
+  );
+  if (expired.length !== 1) return;
+  const request = await closeRequest(db, order, expired[0].id);
+  if (!request) return;
+  await finishRequest(db, order, request);
+  await markClosed(db, order, expired[0].id, "canceled");
+}
+
+async function markClosed(
+  db: PaymentDatabase,
+  order: OrderSnapshot,
+  attemptId: string,
+  reason: "canceled" | "expired",
+) {
   const { data, error } = await db.rpc("close_checkout", {
     oid: order.id,
-    aid: attempt.id,
+    aid: attemptId,
     owner_id: order.user_id,
     environment: order.mode,
     reason,
@@ -52,6 +99,7 @@ export async function actOnCheckout(
   id: string,
   orderNo: string,
   action: "resume" | "cancel",
+  request: CloseRequest = { action: "cancel" },
 ) {
   const read = () => readAccountOrder(db, userId, id, orderNo);
   const order = await read();
@@ -69,9 +117,17 @@ export async function actOnCheckout(
   if (!current || paymentStatus(current) !== "pending") return null;
   const latest = activeAttempt(current);
   if (!latest || latest.id !== attempt.id) return null;
+  const closing = await closeRequest(db, current, attempt.id);
+  if (closing) return action === "resume" ? null : closing;
   if (action === "cancel" || staleUpgrade(current)) {
-    await closeCheckout(db, current, "canceled");
-    return null;
+    return (
+      (await closeCheckout(
+        db,
+        current,
+        "canceled",
+        action === "cancel" ? request : undefined,
+      )) ?? null
+    );
   }
   if (
     !latest.checkout_url ||

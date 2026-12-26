@@ -2,7 +2,7 @@ import { staleUpgrade, type RelatedListing } from "@/lib/submissions/plans";
 import { paymentDatabase, type PaymentDatabase } from "./database";
 import { applyPaymentWebhookEvent } from "./fulfill";
 import { getPaymentAdapter } from "./registry";
-import { closeCheckout } from "./checkout-control";
+import { closeCheckout, retryClosedRequest } from "./checkout-control";
 import { readAccountOrder } from "./history";
 import type { PaymentOrderIdentity } from "./types";
 
@@ -63,6 +63,8 @@ export async function checkOrder(
       const cases = await adapter.lookupCases(event);
       for (const item of cases) await applyPaymentWebhookEvent(item, db);
     }
+  } else if (order.status === "expired") {
+    await retryClosedRequest(db, order);
   } else if (
     order.status === "pending" &&
     !order.confirming_at &&

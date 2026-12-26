@@ -12,6 +12,7 @@ import {
 import { paymentDatabase } from "@/lib/payments/database";
 import { detectWaffoMode } from "@/lib/payments/providers/waffo-config";
 import { actOnCheckout } from "@/lib/payments/checkout-control";
+import { pendingMessage } from "@/lib/payments/closure-request";
 import { paymentStatus } from "@/lib/payments/status";
 import {
   ownerOperations,
@@ -91,13 +92,16 @@ export async function updateReview(form: FormData): Promise<string | null> {
         for (const order of orders) {
           if (order.status !== "pending") continue;
           if (paymentStatus(order) !== "pending") return errors.checkout;
-          await actOnCheckout(
+          const pending = await actOnCheckout(
             db,
             account.id,
             order.id,
             order.order_no,
             "cancel",
+            { action: "withdraw", revision },
           );
+          if (pending && typeof pending !== "string")
+            return pendingMessage(pending);
           const check = await db
             .from("orders")
             .select("status")

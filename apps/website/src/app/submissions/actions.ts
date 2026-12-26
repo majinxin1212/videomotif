@@ -11,6 +11,7 @@ import { paymentDatabase } from "@/lib/payments/database";
 import { detectWaffoMode } from "@/lib/payments/providers/waffo-config";
 import { actOnCheckout } from "@/lib/payments/checkout-control";
 import { paymentStatus } from "@/lib/payments/status";
+import { pendingMessage } from "@/lib/payments/closure-request";
 
 import { submissionIntent } from "@/lib/submissions/intent";
 export async function switchToFree(_: string, form: FormData) {
@@ -24,7 +25,7 @@ export async function switchToFree(_: string, form: FormData) {
     const { data: row, error } = await db
       .from("software_submissions")
       .select(
-        "id,user_id,official_url,tier,status,orders(id,order_no,status,mode,user_id,sku,confirming_at,expires_at,payment_cases)",
+        "id,user_id,official_url,tier,status,revision,orders(id,order_no,status,mode,user_id,sku,confirming_at,expires_at,payment_cases)",
       )
       .eq("id", id)
       .eq("user_id", account.id)
@@ -56,7 +57,16 @@ export async function switchToFree(_: string, form: FormData) {
       return "This tool already has a listing or checkout. Your order was left unchanged.";
     const status = paymentStatus(order);
     if (status === "pending") {
-      await actOnCheckout(db, account.id, order.id, order.order_no, "cancel");
+      const pending = await actOnCheckout(
+        db,
+        account.id,
+        order.id,
+        order.order_no,
+        "cancel",
+        { action: "free", revision: row.revision },
+      );
+      if (pending && typeof pending !== "string")
+        return pendingMessage(pending);
     } else if (status !== "expired" && status !== "canceled") {
       return "Check the payment status before changing this plan.";
     }
