@@ -60,9 +60,25 @@ function detectWaffoMode(): "test" | "prod" {
   return process.env.NODE_ENV === "production" ? "prod" : "test";
 }
 
+function resolveWaffoPrivateKey(): string | undefined {
+  const mode = detectWaffoMode();
+  if (mode === "prod") {
+    return (
+      process.env.WAFFO_LIVE_PRIVATE_KEY?.trim() ||
+      process.env.WAFFO_PRIVATE_KEY?.trim() ||
+      undefined
+    );
+  }
+  return (
+    process.env.WAFFO_TEST_PRIVATE_KEY?.trim() ||
+    process.env.WAFFO_PRIVATE_KEY?.trim() ||
+    undefined
+  );
+}
+
 function createWaffoClient(): WaffoPancake {
   const merchantId = process.env.WAFFO_MERCHANT_ID?.trim();
-  const privateKeyRaw = process.env.WAFFO_PRIVATE_KEY?.trim();
+  const privateKeyRaw = resolveWaffoPrivateKey();
   if (!merchantId || !privateKeyRaw) {
     throw new Error("Waffo Pancake credentials are not configured.");
   }
@@ -98,8 +114,7 @@ export const waffoProviderAdapter: PaymentProviderAdapter = {
 
   isConfigured(): boolean {
     return Boolean(
-      process.env.WAFFO_MERCHANT_ID?.trim() &&
-        process.env.WAFFO_PRIVATE_KEY?.trim(),
+      process.env.WAFFO_MERCHANT_ID?.trim() && resolveWaffoPrivateKey(),
     );
   },
 
