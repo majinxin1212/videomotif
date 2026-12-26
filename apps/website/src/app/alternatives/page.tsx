@@ -1,4 +1,5 @@
-import {SponsorStrip} from "@/components/directory/sponsor-strip";
+import { serializeJsonLd } from "@/lib/json-ld";
+import { SponsorStrip } from "@/components/directory/sponsor-strip";
 import Link from "next/link";
 import { ArrowRight, ArrowRightLeft } from "lucide-react";
 import {
@@ -68,9 +69,8 @@ export default function AlternativesHubPage() {
     <div className="pb-16">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
-      <SponsorStrip/>
       <section className="hero-ambient-glow py-7">
         <div className="layout-frame mx-auto flex max-w-[1360px] flex-col justify-between gap-5 lg:flex-row lg:items-center">
           <div className="flex max-w-2xl flex-col gap-1.5">
@@ -125,7 +125,7 @@ export default function AlternativesHubPage() {
         </div>
       </section>
 
-      <div className="layout-frame mx-auto max-w-[1360px] pt-8">
+      <div className="layout-frame mx-auto max-w-[1360px] space-y-8 pt-8">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {editors.map((ed) => {
             const alts = getAlternativesForEditor(ed.slug);
@@ -170,6 +170,7 @@ export default function AlternativesHubPage() {
             );
           })}
         </div>
+        <SponsorStrip />
       </div>
     </div>
   );

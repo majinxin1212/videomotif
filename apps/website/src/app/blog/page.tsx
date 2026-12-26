@@ -1,3 +1,4 @@
+import { serializeJsonLd } from "@/lib/json-ld";
 import Link from "next/link";
 import { ArrowRight, Clock } from "lucide-react";
 import { EDITORIAL_GUIDES } from "@/data/seo-hubs";
@@ -60,7 +61,7 @@ export default function BlogIndexPage() {
     <div className="pb-16">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <section className="hero-ambient-glow py-7">
         <div className="layout-frame mx-auto max-w-[1360px] space-y-2">

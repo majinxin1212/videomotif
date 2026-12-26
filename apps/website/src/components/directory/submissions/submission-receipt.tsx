@@ -34,7 +34,7 @@ export function SubmissionReceipt({
           </span>
           {result.isPaid
             ? ` and email your ${result.tierPrice} payment link from ${site.contactEmail}.`
-            : " once your backlink badge is live."}
+            : " once your VideoMotif badge is visible."}
         </p>
       </div>
 

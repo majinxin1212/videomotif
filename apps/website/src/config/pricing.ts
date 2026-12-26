@@ -44,7 +44,7 @@ export const SUBMIT_TIERS = [
     tone: "gold",
     name: "Fastpass",
     note: `${fastpass.reviewHours}h review · No badge`,
-    perkSummary: `${fastpass.reviewHours}-hour expedited editorial review — no backlink badge required. Full refund if not approved.`,
+    perkSummary: `${fastpass.reviewHours}-hour expedited editorial review — no badge required. Full refund if not approved.`,
   },
   {
     ...featured,
@@ -52,7 +52,7 @@ export const SUBMIT_TIERS = [
     tone: "orange",
     name: "Featured",
     note: `${featured.reviewHours}h + 30d Featured badge`,
-    perkSummary: `${featured.reviewHours}-hour priority review + 30-day Featured highlight in directory & category views — no backlink badge required.`,
+    perkSummary: `${featured.reviewHours}-hour priority review + 30-day Featured highlight in directory & category views — no badge required.`,
   },
 ] as const;
 

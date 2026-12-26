@@ -1,71 +1,48 @@
-import { useEffect, useRef, useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
-import {
-  parseFiltersFromSearchParams,
-  serializeFiltersToQuery,
-  type DirectoryFilterState,
-} from "./directory-query";
-
-const QUERY_URL_DEBOUNCE_MS = 200;
+import { useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { directoryHref, type DirectoryFilterState } from "./directory-query";
 
 export type UpdateFilters = (
-  updater:
-    | Partial<DirectoryFilterState>
-    | ((prev: DirectoryFilterState) => DirectoryFilterState),
+  changes: Partial<DirectoryFilterState>,
+  debounce?: boolean,
 ) => void;
 
-export function useDirectoryFilters() {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const searchParamsString = searchParams.toString();
-  const lastSyncedQueryRef = useRef(searchParamsString);
+export function useDirectoryFilters(applied: DirectoryFilterState) {
+  const router = useRouter();
+  const [draft, setDraft] = useState<DirectoryFilterState | null>(null);
+  const [pending, startTransition] = useTransition();
+  const timer = useRef<number | undefined>(undefined);
+  const filters = draft ?? applied;
 
-  const [filters, setFilters] = useState<DirectoryFilterState>(() =>
-    parseFiltersFromSearchParams(searchParams),
-  );
-  const [page, setPage] = useState(1);
-  const prevQueryRef = useRef(filters.query);
-
-  // Sync inbound when URL searchParams change externally (e.g. header/footer links, browser back/forward)
   useEffect(() => {
-    if (searchParamsString === lastSyncedQueryRef.current) return;
-    lastSyncedQueryRef.current = searchParamsString;
-    const parsed = parseFiltersFromSearchParams(
-      new URLSearchParams(searchParamsString),
-    );
-    prevQueryRef.current = parsed.query;
-    setFilters(parsed);
-    setPage(1);
-  }, [searchParamsString]);
-
-  // Sync outbound when local filter state changes (debounce search query typing)
-  useEffect(() => {
-    const qs = serializeFiltersToQuery(filters);
-    const queryChanged = filters.query !== prevQueryRef.current;
-    prevQueryRef.current = filters.query;
-
-    if (qs === lastSyncedQueryRef.current) return;
-
-    const syncUrl = () => {
-      lastSyncedQueryRef.current = qs;
-      const nextUrl = qs ? `${pathname}?${qs}` : pathname;
-      window.history.replaceState(null, "", nextUrl);
-    };
-
-    if (queryChanged) {
-      const timer = window.setTimeout(syncUrl, QUERY_URL_DEBOUNCE_MS);
-      return () => window.clearTimeout(timer);
+    function restore() {
+      window.clearTimeout(timer.current);
+      setDraft(null);
     }
+    window.addEventListener("popstate", restore);
+    return () => {
+      window.clearTimeout(timer.current);
+      window.removeEventListener("popstate", restore);
+    };
+  }, []);
 
-    syncUrl();
-  }, [filters, pathname]);
+  const updateFilters: UpdateFilters = (changes, debounce = false) => {
+    const next = { ...filters, ...changes };
+    window.clearTimeout(timer.current);
+    setDraft(next);
 
-  const updateFilters: UpdateFilters = (updater) => {
-    setFilters((prev) =>
-      typeof updater === "function" ? updater(prev) : { ...prev, ...updater },
-    );
-    setPage(1);
+    // Keep typing synchronous. Commit the URL and the new page of results together.
+    function apply() {
+      startTransition(() => {
+        router.replace(directoryHref(next), { scroll: false });
+        setDraft(null);
+      });
+    }
+    if (debounce) {
+      timer.current = window.setTimeout(apply, 250);
+    } else {
+      apply();
+    }
   };
-
-  return { filters, updateFilters, page, setPage };
+  return { filters, updateFilters, pending: pending || draft !== null };
 }

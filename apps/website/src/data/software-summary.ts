@@ -31,7 +31,7 @@ export type SoftwareCardData = Pick<
   accountRequired: SoftwareEditor["accountRequired"] | "Not verified";
 };
 
-export function toSoftwareCardData(editor: SoftwareEditor): SoftwareCardData {
+export function toSoftwareCardData(editor: SoftwareCardData): SoftwareCardData {
   return {
     slug: editor.slug,
     name: editor.name,
@@ -51,6 +51,7 @@ export function toSoftwareCardData(editor: SoftwareEditor): SoftwareCardData {
     browserSupported: editor.browserSupported,
     autoCaptions: editor.autoCaptions,
     featuredUntil: getFeaturedUntil(editor),
+    ...(editor.submitted && { submitted: true }),
   };
 }
 

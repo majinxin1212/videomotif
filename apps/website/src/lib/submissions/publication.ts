@@ -28,6 +28,11 @@ export type Listing = {
   beginner_friendly: boolean | null;
   featured_until: string | null;
 };
+export type ListingCard = Omit<
+  Listing,
+  "description" | "pricing_url" | "published_at"
+>;
+
 const categories: Record<string, CategorySlug> = {
   "AI Video Editor": "ai",
   "Online / Browser Editor": "online",
@@ -36,7 +41,7 @@ const categories: Record<string, CategorySlug> = {
   "Mobile Video App": "mobile",
   "Open Source": "open-source",
 };
-export function toListingCard(row: Listing): DirectoryEditor {
+export function toListingCard(row: ListingCard): DirectoryEditor {
   const platforms = row.platforms ?? [];
   const category =
     row.category && Object.hasOwn(categories, row.category)

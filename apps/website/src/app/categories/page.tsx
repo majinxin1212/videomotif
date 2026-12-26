@@ -1,3 +1,4 @@
+import { serializeJsonLd } from "@/lib/json-ld";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import {
@@ -69,7 +70,7 @@ export default function CategoriesIndexPage() {
     <div className="pb-16">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
       <section className="relative overflow-hidden bg-gradient-to-b from-brand-50/75 via-page to-page dark:from-brand-500/[0.08] dark:via-page dark:to-page">

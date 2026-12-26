@@ -77,7 +77,7 @@ export function HomeHero({
     },
     {
       label: "Free 4K Export",
-      href: "/software?free=1&noWatermark=1&res=4k",
+      href: "/software?free=1&res=4k",
       count: counts.free4k,
       variant: "default" as const,
       icon: (

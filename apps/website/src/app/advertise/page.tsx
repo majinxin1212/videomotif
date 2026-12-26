@@ -1,3 +1,4 @@
+import { serializeJsonLd } from "@/lib/json-ld";
 import { SPONSOR_FROM_MONTHLY } from "@/config/pricing";
 import { DirectoryFormPage } from "@/components/directory/directory-form-page";
 import { Sparkles } from "lucide-react";
@@ -53,7 +54,7 @@ export default function AdvertisePage() {
     >
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <AdvertiseFormClient />
     </DirectoryFormPage>

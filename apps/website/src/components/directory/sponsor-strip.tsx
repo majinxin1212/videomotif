@@ -34,14 +34,16 @@ export function SponsorStrip({ children }: { children?: ReactNode }) {
       clearTimeout(timer);
     };
   }, []);
-  if (!ads.length) return children ?? null;
+  // Reserve the same directory header space for its placeholder and up to three ads.
+  const slot = "grid min-h-60 w-full shrink-0 grid-cols-1 lg:w-[420px]";
+  if (!ads.length)
+    return children ? <div className={slot}>{children}</div> : null;
+  const compact = children && ads.length === 3;
   return (
     <aside
       aria-label="Sponsored tools"
       className={
-        children
-          ? "grid w-full gap-2 lg:max-w-[420px]"
-          : "layout-frame mx-auto flex max-w-[1360px] flex-wrap gap-3 pt-5"
+        children ? slot + " auto-rows-fr gap-1.5" : "flex flex-wrap gap-3"
       }
     >
       {ads.map((ad) => (
@@ -50,7 +52,7 @@ export function SponsorStrip({ children }: { children?: ReactNode }) {
           href={ad.url}
           target="_blank"
           rel="sponsored nofollow noopener noreferrer"
-          className="flex min-w-0 flex-[1_1_290px] items-start gap-3 rounded-xl border border-brand-200 bg-elevated p-4 shadow-sm hover:border-brand-500"
+          className={`flex min-w-0 flex-[1_1_290px] items-center gap-3 rounded-xl border border-brand-200 bg-elevated shadow-sm hover:border-brand-500 ${compact ? "px-3 py-0.5" : "p-4"}`}
         >
           <span
             aria-hidden
@@ -62,12 +64,14 @@ export function SponsorStrip({ children }: { children?: ReactNode }) {
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <strong className="truncate text-sm">{ad.name}</strong>
-              <span className="rounded bg-brand-100 px-1.5 text-[10px] font-bold text-brand-700">
+              <span className="shrink-0 rounded bg-brand-100 px-1.5 text-[10px] font-bold text-brand-700">
                 AD
               </span>
             </div>
             <p className="truncate text-xs text-ink-2">{ad.host}</p>
-            <p className="mt-1 line-clamp-2 text-xs leading-5 text-ink-2 [overflow-wrap:anywhere]">
+            <p
+              className={`line-clamp-2 text-xs text-ink-2 [overflow-wrap:anywhere] ${compact ? "leading-4" : "mt-1 leading-5"}`}
+            >
               {ad.tagline}
             </p>
           </div>

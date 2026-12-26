@@ -1,3 +1,4 @@
+import { serializeJsonLd } from "@/lib/json-ld";
 import { requestTime } from "@/lib/request-time";
 import { publishedListings } from "@/lib/submissions/published";
 import { toListingCard } from "@/lib/submissions/publication";
@@ -49,9 +50,10 @@ export default async function CategoryDetailPage({ params }: Props) {
   if (!category) notFound();
 
   const curated = getEditorsForCategory(category);
+  const listings = (await publishedListings()) ?? [];
   const editors = [
     ...curated,
-    ...(await publishedListings()).map(toListingCard).filter(category.matches),
+    ...listings.map(toListingCard).filter(category.matches),
   ].sort((a, b) => compareDefaultDirectoryOrder(a, b, requestTime()));
 
   const jsonLd = {
@@ -116,7 +118,7 @@ export default async function CategoryDetailPage({ params }: Props) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\u003c"),
+          __html: serializeJsonLd(jsonLd),
         }}
       />
 

@@ -1,4 +1,4 @@
-import { requirePublishedListings } from "@/lib/submissions/published";
+import { sitemapListings } from "@/lib/submissions/published";
 import type { MetadataRoute } from "next";
 import { SOFTWARE_LIST } from "@/data/software";
 import { SOFTWARE_CATEGORIES } from "@/data/categories";
@@ -71,7 +71,7 @@ async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...staticPaths,
     ...categoryPaths,
     ...softwarePaths,
-    ...(await requirePublishedListings()).map((row) => ({
+    ...(await sitemapListings()).map((row) => ({
       path: "/software/" + row.slug,
       priority: 0.8,
       lastModified: new Date(row.published_at),

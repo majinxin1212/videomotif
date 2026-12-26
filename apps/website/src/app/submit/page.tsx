@@ -1,3 +1,4 @@
+import { serializeJsonLd } from "@/lib/json-ld";
 import { DirectoryFormPage } from "@/components/directory/directory-form-page";
 import { Zap } from "lucide-react";
 import { canonicalUrl, pageMetadata } from "@/lib/metadata";
@@ -54,7 +55,7 @@ export default function SubmitPage() {
     >
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <SubmitToolClient />
     </DirectoryFormPage>

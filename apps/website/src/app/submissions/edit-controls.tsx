@@ -232,7 +232,7 @@ function Editor({ row, locked }: { row: SubmissionRow; locked: boolean }) {
                   ["logoUrl", "Logo URL", row.logo_url],
                   ["screenshotUrl", "Screenshot URL", row.screenshot_url],
                   ["demoVideoUrl", "Demo video URL", row.demo_video_url],
-                  ["backlinkUrl", "Backlink URL", row.backlink_url],
+                  ["backlinkUrl", "Badge page URL", row.backlink_url],
                   ["promoCode", "Promo code", row.promo_code],
                 ].map(([name, label, value]) => (
                   <label key={name} className={LABEL_CLASS}>

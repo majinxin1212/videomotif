@@ -44,6 +44,36 @@ export function sortDirectory(
   return list.sort((a, b) => a.name.localeCompare(b.name));
 }
 
+// Match complete specifications only, so names such as Freehand and InVideo AI
+// stay searchable. Check "watermark-free" before the standalone "free" term.
+const SEARCH_SPECS: [ToggleKey, RegExp][] = [
+  [
+    "noWatermark",
+    /\b(?:(?:no|without)(?: a)?[ -]watermarks?|watermark[ -]free)\b/gi,
+  ],
+  ["freeOnly", /\bfree(?: plan)?\b/gi],
+  ["export4k", /\b4k(?: exports?)?\b/gi],
+  ["noAccount", /\bno[ -](?:sign[ -]?up|account)\b/gi],
+  ["captionsOnly", /\bauto[ -]captions?\b/gi],
+  ["beginnerOnly", /\bbeginner[ -]friendly\b/gi],
+  ["aiOnly", /\bai editing\b/gi],
+];
+
+export function resolveDirectoryFilters(filters: DirectoryFilterState) {
+  if (!filters.query) return filters;
+  const resolved = { ...filters };
+  const text = filters.query.replace(/\s+/g, " ");
+  let query = text;
+  for (const [key, pattern] of SEARCH_SPECS) {
+    query = query.replace(pattern, () => {
+      resolved[key] = true;
+      return " ";
+    });
+  }
+  resolved.query = query === text ? text : query.replace(/[\s,]+/g, " ").trim();
+  return resolved;
+}
+
 export function filterDirectory(
   sortedList: DirectoryEditor[],
   filters: DirectoryFilterState,
@@ -60,7 +90,7 @@ export function filterDirectory(
     aiOnly,
     captionsOnly,
     beginnerOnly,
-  } = filters;
+  } = resolveDirectoryFilters(filters);
   const q = query.trim().toLowerCase();
 
   return sortedList.filter((ed) => {
@@ -84,8 +114,9 @@ export function filterDirectory(
 
 export function filterCategory(
   editors: DirectoryEditor[],
-  { activeCategory, export4k }: DirectoryFilterState,
+  filters: DirectoryFilterState,
 ) {
+  const { activeCategory, export4k } = resolveDirectoryFilters(filters);
   const categoryObj =
     DIRECTORY_CATEGORIES.find((c) => c.id === activeCategory) ??
     DIRECTORY_CATEGORIES[0];

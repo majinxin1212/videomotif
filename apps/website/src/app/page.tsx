@@ -1,4 +1,5 @@
-import {SponsorStrip} from "@/components/directory/sponsor-strip";
+import { serializeJsonLd } from "@/lib/json-ld";
+import { SponsorStrip } from "@/components/directory/sponsor-strip";
 import { site } from "@/config/site";
 import { getHomePageData } from "@/data/home";
 import { canonicalUrl, pageMetadata } from "@/lib/metadata";
@@ -77,10 +78,9 @@ export default function HomePage() {
     <div className="pb-16">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
-      <SponsorStrip/>
       <HomeHero totalToolsCount={totalToolsCount} counts={shortcutCounts} />
 
       <div className="layout-frame mx-auto max-w-[1360px] space-y-16 pt-8">
@@ -88,6 +88,8 @@ export default function HomePage() {
           leadPick={leadPick}
           secondaryPicks={secondaryPicks}
         />
+
+        <SponsorStrip />
 
         <HomeDirectoryGrid
           items={directoryPreviewItems}

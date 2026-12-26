@@ -93,8 +93,7 @@ export function serializeFiltersToQuery(state: DirectoryFilterState): string {
   if (state.activeCategory !== "all") {
     params.set("category", state.activeCategory);
   }
-  const trimmedQuery = state.query.trim();
-  if (trimmedQuery) params.set("q", trimmedQuery);
+  if (state.query.trim()) params.set("q", state.query);
   if (state.platform) params.set("platform", state.platform);
   if (state.freeOnly) params.set("free", "1");
   if (state.noWatermark) params.set("noWatermark", "1");
@@ -106,4 +105,27 @@ export function serializeFiltersToQuery(state: DirectoryFilterState): string {
   if (state.beginnerOnly) params.set("beginner", "1");
   if (state.sortBy !== "free-first") params.set("sort", state.sortBy);
   return params.toString();
+}
+
+export const DIRECTORY_PAGE_SIZE = 24;
+
+export function readDirectoryQuery(
+  params: Record<string, string | string[] | undefined>,
+) {
+  const get = (key: string) => {
+    const value = params[key];
+    return (Array.isArray(value) ? value[0] : value) ?? null;
+  };
+  const rawPage = get("page") ?? "";
+  const page = Number(rawPage);
+  return {
+    filters: parseFiltersFromSearchParams({ get }),
+    page: /^[1-9]\d*$/.test(rawPage) && Number.isSafeInteger(page) ? page : 1,
+  };
+}
+
+export function directoryHref(filters: DirectoryFilterState, page = 1) {
+  const query = new URLSearchParams(serializeFiltersToQuery(filters));
+  if (page > 1) query.set("page", String(page));
+  return query.size ? "/software?" + query : "/software";
 }

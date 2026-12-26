@@ -183,6 +183,7 @@ export function SoftwareCard({
         {/* Full-bleed 16:10 Preview Thumbnail */}
         <div className="relative">
           <Link
+            prefetch={false}
             href={localePath(`/software/${editor.slug}`)}
             className="block aspect-[16/10] w-full overflow-hidden bg-subtle"
             aria-label={`Inspect ${editor.name}`}
@@ -224,6 +225,7 @@ export function SoftwareCard({
         <div className="flex flex-col gap-2 p-4">
           <div className="flex items-center justify-between gap-2">
             <Link
+              prefetch={false}
               href={localePath(`/software/${editor.slug}`)}
               className="flex min-w-0 flex-1 items-center gap-2"
             >
@@ -271,6 +273,7 @@ export function SoftwareCard({
           </div>
 
           <Link
+            prefetch={false}
             href={localePath(`/software/${editor.slug}`)}
             className="block line-clamp-2 text-[13px] leading-5 text-ink-2 text-pretty"
           >
@@ -316,6 +319,7 @@ export function SoftwareCard({
             </a>
           )}
           <Link
+            prefetch={false}
             href={localePath(`/software/${editor.slug}`)}
             className="inline-flex items-center gap-1 text-xs font-semibold text-link hover:underline"
           >

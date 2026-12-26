@@ -1,39 +1,22 @@
 "use client";
 
-import { useMemo } from "react";
 import { ChevronRight } from "lucide-react";
-import type { DirectoryEditor } from "@/data/software-summary";
 import {
   DIRECTORY_CATEGORIES,
   type DirectoryCategoryId,
 } from "./directory-categories";
 
 interface DirectoryCategorySidebarProps {
-  editors: DirectoryEditor[];
+  categoryCounts: Record<DirectoryCategoryId, number>;
   activeCategory: DirectoryCategoryId;
   onSelectCategory: (id: DirectoryCategoryId) => void;
 }
 
 export function DirectoryCategorySidebar({
-  editors,
+  categoryCounts,
   activeCategory,
   onSelectCategory,
 }: DirectoryCategorySidebarProps) {
-  const categoryCounts = useMemo(() => {
-    const counts = {} as Record<DirectoryCategoryId, number>;
-    for (const cat of DIRECTORY_CATEGORIES) {
-      counts[cat.id] = 0;
-    }
-    for (const editor of editors) {
-      for (const cat of DIRECTORY_CATEGORIES) {
-        if (cat.match(editor)) {
-          counts[cat.id] += 1;
-        }
-      }
-    }
-    return counts;
-  }, [editors]);
-
   return (
     <>
       {/* Mobile / Tablet: Horizontal scrollable category pills */}
@@ -69,21 +52,21 @@ export function DirectoryCategorySidebar({
       </div>
 
       {/* Desktop: Sticky Left Category Menu (pinned below site header) */}
-      <aside
-        aria-label="Directory categories"
-        className="hidden lg:block"
-      >
+      <aside aria-label="Directory categories" className="hidden lg:block">
         <div className="max-h-[calc(100vh-6rem)] overflow-y-auto rounded-xl border border-border bg-elevated p-2.5 shadow-sm">
           <div className="mb-1 flex items-center justify-between px-2.5 pb-2">
             <span className="font-mono text-xs font-semibold uppercase tracking-[0.8px] text-ink-2">
               Categories
             </span>
             <span className="font-mono text-xs font-semibold text-ink-2 tabular-nums">
-              {editors.length}
+              {categoryCounts.all}
             </span>
           </div>
 
-          <nav aria-label="Software categories" className="flex flex-col gap-0.5">
+          <nav
+            aria-label="Software categories"
+            className="flex flex-col gap-0.5"
+          >
             {DIRECTORY_CATEGORIES.map((cat) => {
               const active = activeCategory === cat.id;
               const count = categoryCounts[cat.id];

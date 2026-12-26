@@ -1,24 +1,27 @@
-"use client";
-
+import Link from "next/link";
+import {
+  DIRECTORY_PAGE_SIZE,
+  directoryHref,
+  type DirectoryFilterState,
+} from "./directory-query";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-
-export const DIRECTORY_PAGE_SIZE = 24;
 
 interface DirectoryPaginationProps {
   currentPage: number;
   totalItems: number;
-  pageSize?: number;
-  onPageChange: (page: number) => void;
+  filters: DirectoryFilterState;
 }
 
 export function DirectoryPagination({
   currentPage,
   totalItems,
-  pageSize = DIRECTORY_PAGE_SIZE,
-  onPageChange,
+  filters,
 }: DirectoryPaginationProps) {
   if (totalItems === 0) return null;
 
+  const pageSize = DIRECTORY_PAGE_SIZE;
+  const href = (page: number) =>
+    directoryHref(filters, page) + "#directory-results";
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
   const safePage = Math.min(Math.max(1, currentPage), totalPages);
   const start = (safePage - 1) * pageSize + 1;
@@ -55,54 +58,58 @@ export function DirectoryPagination({
         tools
       </p>
 
-      <div className="flex items-center gap-1.5">
-        <button
-          type="button"
-          onClick={() => onPageChange(safePage - 1)}
-          disabled={safePage <= 1}
-          aria-label="Previous page"
-          className="inline-flex h-9 items-center gap-1 rounded-xl border border-border/80 bg-elevated px-3 text-xs font-medium text-foreground shadow-2xs transition-colors hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-45"
-        >
-          <ChevronLeft size={14} />
-          <span className="hidden sm:inline">Prev</span>
-        </button>
-
-        {pages.map((item, idx) =>
-          item === "ellipsis" ? (
-            <span
-              key={`ellipsis-${idx}`}
-              className="px-1.5 font-mono text-xs text-muted-foreground"
+      {totalPages > 1 && (
+        <div className="flex flex-wrap items-center justify-center gap-1.5">
+          {safePage > 1 && (
+            <Link
+              href={href(safePage - 1)}
+              prefetch={false}
+              aria-label="Previous page"
+              className="inline-flex h-9 items-center gap-1 rounded-xl border border-border/80 bg-elevated px-3 text-xs font-medium text-foreground shadow-2xs transition-colors hover:bg-subtle"
             >
-              …
-            </span>
-          ) : (
-            <button
-              key={item}
-              type="button"
-              onClick={() => onPageChange(item)}
-              aria-current={item === safePage ? "page" : undefined}
-              className={`grid h-9 min-w-9 place-items-center rounded-xl border px-2.5 font-mono text-xs font-semibold transition-colors ${
-                item === safePage
-                  ? "border-foreground bg-foreground text-background shadow-2xs"
-                  : "border-border/80 bg-elevated text-ink-2 hover:bg-subtle hover:text-foreground"
-              }`}
-            >
-              {item}
-            </button>
-          ),
-        )}
+              <ChevronLeft size={14} />
+              <span className="hidden sm:inline">Prev</span>
+            </Link>
+          )}
 
-        <button
-          type="button"
-          onClick={() => onPageChange(safePage + 1)}
-          disabled={safePage >= totalPages}
-          aria-label="Next page"
-          className="inline-flex h-9 items-center gap-1 rounded-xl border border-border/80 bg-elevated px-3 text-xs font-medium text-foreground shadow-2xs transition-colors hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-45"
-        >
-          <span className="hidden sm:inline">Next</span>
-          <ChevronRight size={14} />
-        </button>
-      </div>
+          {pages.map((item, idx) =>
+            item === "ellipsis" ? (
+              <span
+                key={`ellipsis-${idx}`}
+                className="px-1.5 font-mono text-xs text-muted-foreground"
+              >
+                …
+              </span>
+            ) : (
+              <Link
+                key={item}
+                href={href(item)}
+                prefetch={false}
+                aria-current={item === safePage ? "page" : undefined}
+                className={`grid h-9 min-w-9 place-items-center rounded-xl border px-2.5 font-mono text-xs font-semibold transition-colors ${
+                  item === safePage
+                    ? "border-foreground bg-foreground text-background shadow-2xs"
+                    : "border-border/80 bg-elevated text-ink-2 hover:bg-subtle hover:text-foreground"
+                }`}
+              >
+                {item}
+              </Link>
+            ),
+          )}
+
+          {safePage < totalPages && (
+            <Link
+              href={href(safePage + 1)}
+              prefetch={false}
+              aria-label="Next page"
+              className="inline-flex h-9 items-center gap-1 rounded-xl border border-border/80 bg-elevated px-3 text-xs font-medium text-foreground shadow-2xs transition-colors hover:bg-subtle"
+            >
+              <span className="hidden sm:inline">Next</span>
+              <ChevronRight size={14} />
+            </Link>
+          )}
+        </div>
+      )}
     </nav>
   );
 }

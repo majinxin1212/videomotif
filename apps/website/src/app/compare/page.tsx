@@ -1,3 +1,4 @@
+import { serializeJsonLd } from "@/lib/json-ld";
 import Link from "next/link";
 import { ArrowLeftRight, ArrowRight, ArrowRightLeft } from "lucide-react";
 import { COMPARISON_PAIRS } from "@/data/seo-hubs";
@@ -79,7 +80,7 @@ export default function CompareHubPage() {
     <div className="pb-16">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <section className="hero-ambient-glow py-7">
         <div className="layout-frame mx-auto flex max-w-[1360px] flex-col justify-between gap-5 lg:flex-row lg:items-center">

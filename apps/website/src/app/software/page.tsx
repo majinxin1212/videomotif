@@ -1,41 +1,64 @@
+import { serializeJsonLd } from "@/lib/json-ld";
 import { requestTime } from "@/lib/request-time";
 import { SponsorStrip } from "@/components/directory/sponsor-strip";
 import { publishedListings } from "@/lib/submissions/published";
 import { toListingCard } from "@/lib/submissions/publication";
 import { SPONSOR_FROM_MONTHLY } from "@/config/pricing";
-import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { directoryPage } from "@/components/directory/directory-page";
+import {
+  DEFAULT_FILTERS,
+  directoryHref,
+  readDirectoryQuery,
+  serializeFiltersToQuery,
+} from "@/components/directory/directory-query";
 import Link from "next/link";
 import { ArrowUpRight, BadgeCheck, Sparkles } from "lucide-react";
 import { site } from "@/config/site";
 import { SOFTWARE_LIST } from "@/data/software";
 import { toDirectoryEditor } from "@/data/software-summary";
-import {
-  isEditorFeatured,
-  compareDefaultDirectoryOrder,
-} from "@/data/featured";
 import { localePath } from "@/lib/i18n";
 import { canonicalUrl, pageMetadata } from "@/lib/metadata";
-import { SoftwareCard } from "@/components/directory/software-card";
 import { SoftwareDirectoryClient } from "@/components/directory/software-directory-client";
 
 const DIRECTORY_TITLE = "Browse Video Editing Software Directory | VideoMotif";
 const DIRECTORY_DESCRIPTION = `Search and filter video editing software profiles by platform, free plan, watermark rules, 4K export, browser support, AI editing, and auto captions.`;
 
-export const metadata = pageMetadata(
-  "/software",
-  DIRECTORY_TITLE,
-  DIRECTORY_DESCRIPTION,
-);
+type Props = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export async function generateMetadata({ searchParams }: Props) {
+  const { page, filters } = readDirectoryQuery(await searchParams);
+  const filtered = Boolean(serializeFiltersToQuery(filters));
+  return pageMetadata(
+    directoryHref(DEFAULT_FILTERS, filtered ? 1 : page),
+    page > 1
+      ? `Video Editing Software Directory · Page ${page} | VideoMotif`
+      : DIRECTORY_TITLE,
+    DIRECTORY_DESCRIPTION,
+    { noIndex: filtered },
+  );
+}
 
 export const dynamic = "force-dynamic";
-export default async function SoftwareDirectoryPage() {
+export default async function SoftwareDirectoryPage({ searchParams }: Props) {
+  const [params, listings] = await Promise.all([
+    searchParams,
+    publishedListings(),
+  ]);
+  const { filters, page } = readDirectoryQuery(params);
   const editors = [
     ...SOFTWARE_LIST.map(toDirectoryEditor),
-    ...(await publishedListings()).map(toListingCard),
+    ...(listings ?? []).map(toListingCard),
   ];
-  const sorted = [...editors].sort((a, b) =>
-    compareDefaultDirectoryOrder(a, b, requestTime()),
-  );
+  const results = directoryPage(editors, filters, page, requestTime());
+  if (page > 1 && !results.items.length) {
+    // An incomplete directory cannot establish that the requested page is gone.
+    if (!listings) throw new Error("Directory temporarily unavailable");
+    notFound();
+  }
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -60,12 +83,12 @@ export default async function SoftwareDirectoryPage() {
         "@type": "CollectionPage",
         name: "Browse Video Editing Software",
         description: DIRECTORY_DESCRIPTION,
-        url: canonicalUrl("/software"),
+        url: canonicalUrl(directoryHref(filters, page)),
         mainEntity: {
           "@type": "ItemList",
-          name: "All Verified Video Editing Software Profiles",
-          numberOfItems: sorted.length,
-          itemListElement: sorted.map((ed, idx) => ({
+          name: "Video editing software",
+          numberOfItems: results.items.length,
+          itemListElement: results.items.map((ed, idx) => ({
             "@type": "ListItem",
             position: idx + 1,
             name: ed.name,
@@ -81,7 +104,7 @@ export default async function SoftwareDirectoryPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\u003c"),
+          __html: serializeJsonLd(jsonLd),
         }}
       />
 
@@ -188,30 +211,7 @@ export default async function SoftwareDirectoryPage() {
 
       {/* Main Directory Workspace on Subtle Surface */}
       <section className="layout-frame mx-auto max-w-[1360px] pt-8">
-        <Suspense
-          fallback={
-            <div className="space-y-4">
-              <p className="px-1 text-[13px] text-ink-2">
-                Showing all{" "}
-                <strong className="font-semibold text-foreground tabular-nums">
-                  {sorted.length}
-                </strong>{" "}
-                verified video editors
-              </p>
-              <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {sorted.map((ed) => (
-                  <SoftwareCard
-                    key={ed.slug}
-                    editor={ed}
-                    isFeatured={isEditorFeatured(ed, requestTime())}
-                  />
-                ))}
-              </div>
-            </div>
-          }
-        >
-          <SoftwareDirectoryClient editors={editors} />
-        </Suspense>
+        <SoftwareDirectoryClient results={results} />
       </section>
     </div>
   );

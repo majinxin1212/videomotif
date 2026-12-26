@@ -60,7 +60,7 @@ export const SponsorPreview = memo(function SponsorPreview({
           </div>
           <p className="mt-2.5 break-words text-xs leading-5 text-ink-2">
             {tagline ||
-              "Your concise 2-line pitch appears right above the fold on the VideoMotif homepage."}
+              "Your two-line pitch appears alongside your website link."}
           </p>
         </div>
       </section>
@@ -80,7 +80,7 @@ export const SponsorPreview = memo(function SponsorPreview({
         <ul className="space-y-3 pt-1 text-[13px] leading-5 text-[#3f4451]">
           <li className="flex items-center gap-2">
             <CheckCircle2 size={14} className="shrink-0 text-primary" />
-            Homepage, directory &amp; alternatives top placement
+            Placement on the homepage, directory and alternatives pages
           </li>
           <li className="flex items-center gap-2">
             <CheckCircle2 size={14} className="shrink-0 text-primary" />

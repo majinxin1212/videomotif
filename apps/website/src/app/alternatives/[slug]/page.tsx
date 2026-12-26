@@ -1,4 +1,5 @@
-import {SponsorStrip} from "@/components/directory/sponsor-strip";
+import { serializeJsonLd } from "@/lib/json-ld";
+import { SponsorStrip } from "@/components/directory/sponsor-strip";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -114,10 +115,9 @@ export default async function DynamicAlternativesPage({ params }: Props) {
     <div className="pb-16">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
-      <SponsorStrip/>
       <section className="hero-ambient-glow py-7">
         <div className="layout-frame mx-auto max-w-[1360px] space-y-3">
           <nav
@@ -282,6 +282,8 @@ export default async function DynamicAlternativesPage({ params }: Props) {
             ))}
           </div>
         </section>
+
+        <SponsorStrip />
 
         {/* Side-by-Side Spec Table */}
         <section className="space-y-4 pt-10">

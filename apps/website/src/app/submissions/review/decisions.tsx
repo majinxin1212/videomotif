@@ -49,7 +49,7 @@ export function Decisions({ row, back }: { row: SubmissionRow; back: string }) {
                   ? "Test approval only. Nothing will be published."
                   : row.tier === "sponsored"
                     ? "The ad goes live immediately for the purchased term. Existing profiles stay online."
-                    : "Verify the website and any required backlink. Approval publishes the profile immediately."}
+                    : "Verify the website. Free listings require a badge, with or without a link. Approval publishes the profile immediately."}
               </DialogDescription>
             </DialogHeader>
             <ActionForm {...props} successHref={back}>

@@ -4,7 +4,7 @@ import { SUBMIT_TIERS, type SubmitTierConfig } from "@/config/pricing";
 import { site } from "@/config/site";
 import { FIELD_CLASS, LABEL_CLASS, PlanCard } from "../directory-form-controls";
 
-const BADGE_HTML = `<a href="${site.url.origin}" target="_blank" rel="noopener"><img src="${site.url.origin}/videomotif-icon.svg" alt="Listed on VideoMotif" width="20" height="20" style="vertical-align:middle;margin-right:6px" />Listed on VideoMotif</a>`;
+const BADGE_HTML = `<a href="${site.url.origin}" target="_blank" rel="nofollow noopener"><img src="${site.url.origin}/videomotif-icon.svg" alt="" width="20" height="20" style="vertical-align:middle;margin-right:6px" />Listed on VideoMotif</a>`;
 
 export const ListingPlan = memo(function ListingPlan({
   selectedTier,
@@ -59,7 +59,8 @@ export const ListingPlan = memo(function ListingPlan({
         <div className="space-y-3 rounded-xl border border-dashed border-input bg-subtle p-4">
           <p className="text-[13px] leading-5 text-ink-2">
             Free listings require a VideoMotif badge on your site before
-            publication. You can submit now and add it later.
+            publication. You can submit now and add it later. A link is
+            optional. You can remove the surrounding anchor tags.
           </p>
           <div className="flex flex-wrap items-start gap-3">
             <button
@@ -92,7 +93,7 @@ export const ListingPlan = memo(function ListingPlan({
             </span>
           </div>
           <label className={LABEL_CLASS}>
-            Backlink Page URL{" "}
+            Badge Page URL{" "}
             <span className="font-normal text-muted-foreground">
               (optional)
             </span>

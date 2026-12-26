@@ -119,7 +119,7 @@ export function SubmitReview({ onFill }: { onFill: (field: string) => void }) {
           Sponsor Slots · From {SPONSOR_FROM_MONTHLY}
         </span>
         <h2>
-          Want ongoing top placement?
+          Want to sponsor a slot?
         </h2>
         <p className="text-[13px] leading-5 text-[#3f4451]">
           Book a dedicated sponsor card across the homepage, software directory,

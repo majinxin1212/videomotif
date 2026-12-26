@@ -1,5 +1,9 @@
 import { Check, RotateCcw, Search } from "lucide-react";
-import { FILTER_PILLS, toggleFilter } from "./directory-filters";
+import {
+  FILTER_PILLS,
+  resolveDirectoryFilters,
+  toggleFilter,
+} from "./directory-filters";
 import {
   DEFAULT_FILTERS,
   PLATFORMS,
@@ -16,11 +20,12 @@ export function DirectoryToolbar({
   updateFilters: UpdateFilters;
 }) {
   const { query, platform, activeCategory, sortBy } = filters;
+  const resolved = resolveDirectoryFilters(filters);
   const activeCount = [
-    query.trim(),
+    resolved.query.trim(),
     platform,
     activeCategory !== "all",
-    ...FILTER_PILLS.map(({ field }) => filters[field]),
+    ...FILTER_PILLS.map(({ field }) => resolved[field]),
   ].filter(Boolean).length;
 
   return (
@@ -35,10 +40,10 @@ export function DirectoryToolbar({
             type="search"
             value={query}
             onChange={(e) => {
-              updateFilters({ query: e.target.value });
+              updateFilters({ query: e.target.value }, true);
             }}
             placeholder="Search editors (e.g. CapCut, OBS, AI)..."
-            aria-label="Filter video editors by name"
+            aria-label="Filter video editors by name or specs"
             className="h-9.5 w-full rounded-lg border border-border bg-subtle pl-9 pr-3 text-[13px] text-foreground placeholder:text-muted-foreground transition-colors focus:border-brand-500 focus:bg-elevated focus:outline-none"
           />
         </div>
@@ -87,7 +92,7 @@ export function DirectoryToolbar({
       <div className="flex flex-wrap items-center gap-1.5">
         {FILTER_PILLS.map((pill) => {
           const active =
-            filters[pill.field] || activeCategory === pill.category;
+            resolved[pill.field] || activeCategory === pill.category;
           const isAi = pill.field === "aiOnly";
           const pillClasses = active
             ? isAi
@@ -101,7 +106,7 @@ export function DirectoryToolbar({
             <button
               key={pill.label}
               type="button"
-              onClick={() => updateFilters((prev) => toggleFilter(prev, pill))}
+              onClick={() => updateFilters(toggleFilter(resolved, pill))}
               aria-pressed={active}
               className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors ${pillClasses}`}
             >

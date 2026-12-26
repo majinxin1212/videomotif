@@ -26,6 +26,7 @@ export function FeaturedBentoSection({
           Featured Video Tools
         </h2>
         <Link
+          prefetch={false}
           href={localePath("/best-free-video-editing-software")}
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-link hover:underline"
         >
@@ -60,6 +61,7 @@ export function FeaturedBentoSection({
                 <div>
                   <h3 className="text-foreground">
                     <Link
+                      prefetch={false}
                       href={localePath(`/software/${leadPick.slug}`)}
                       className="hover:text-link transition-colors"
                     >
@@ -95,6 +97,7 @@ export function FeaturedBentoSection({
 
             <div className="flex flex-wrap items-center gap-2 pt-4">
               <Link
+                prefetch={false}
                 href={localePath(`/software/${leadPick.slug}`)}
                 className="btn-brand flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl px-5 py-2.5 text-sm font-semibold"
               >
@@ -137,7 +140,10 @@ export function FeaturedBentoSection({
 
                 <div className="flex items-baseline justify-between gap-2 pt-1">
                   <h3 className="truncate text-foreground transition-colors group-hover:text-link">
-                    <Link href={localePath(`/software/${editor.slug}`)}>
+                    <Link
+                      prefetch={false}
+                      href={localePath(`/software/${editor.slug}`)}
+                    >
                       {editor.name}
                     </Link>
                   </h3>
@@ -154,6 +160,7 @@ export function FeaturedBentoSection({
                   {specs.slice(0, 2).join(" · ")}
                 </span>
                 <Link
+                  prefetch={false}
                   href={localePath(`/software/${editor.slug}`)}
                   className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-link hover:underline"
                 >
