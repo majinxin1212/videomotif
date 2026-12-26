@@ -1,5 +1,3 @@
-import { cookies } from "next/headers";
-import { addReference, historyCookie } from "@/lib/payments/history";
 import { NextResponse, after } from "next/server";
 import crypto from "node:crypto";
 import { notifySubmissionWebhook } from "@/lib/notifications/webhook";
@@ -39,15 +37,7 @@ export async function POST(request: Request) {
       cleanText(body.paymentProvider, 20) || undefined,
     );
     after(() => notifySubmissionWebhook(notification));
-    const result = NextResponse.json(response, { status: 201 });
-    if (response.orderId && response.orderNo) {
-      const previous = (await cookies()).get(historyCookie)?.value;
-      result.cookies.set(historyCookie, addReference(previous, response.orderId, response.orderNo), {
-        httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production",
-        path: "/", maxAge: 90 * 86400,
-      });
-    }
-    return result;
+    return NextResponse.json(response, { status: 201 });
   } catch (err) {
     console.error("[submissions] Submission or checkout failed:", err);
     return failure(
