@@ -1,5 +1,6 @@
 import { WaffoPancake, verifyWebhook } from "@waffo/pancake-ts";
 import { PAYMENT_CATALOG } from "../catalog";
+import { paymentDatabase } from "../database";
 import type {
   CreateCheckoutInput,
   CreateCheckoutResult,
@@ -120,7 +121,7 @@ type Payment = {
     storeId: string;
     testMode: boolean;
     orderMerchantExternalId: string;
-    metadata: string | Record<string, unknown>;
+    metadata: string | Record<string, unknown> | null;
     currency: string;
     subtotal: Money;
     listTotal: Money;
@@ -295,7 +296,35 @@ export const waffoProviderAdapter: PaymentProviderAdapter = {
     );
     if (matches.length > 1)
       throw new Error("Multiple successful Waffo payments require review");
-    return matches.length ? normalizeWaffoPayment(matches[0], orderId) : null;
+    const payment = matches[0];
+    if (!payment) return null;
+    const order = payment.onetimeOrder;
+    // Waffo can omit checkout metadata on a completed one-time order.
+    // Never replace supplied metadata or infer an attempt from recency.
+    if (order?.metadata === null) {
+      if (
+        payment.orderMerchantExternalId !== orderId ||
+        order.orderMerchantExternalId !== orderId
+      ) {
+        throw new Error("Unexpected Waffo merchant reference");
+      }
+      const { data, error } = await paymentDatabase()
+        .from("orders")
+        .select("id, order_no, submission_id, sku")
+        .eq("id", orderId)
+        .eq("mode", this.mode)
+        .single();
+      if (error || !data) throw new Error("Waffo order lookup failed");
+      // apply_payment_event checks the price and resolves only a bound or
+      // unambiguous payment attempt under the same provider and mode.
+      order.metadata = {
+        orderId: data.id,
+        orderNo: data.order_no,
+        submissionId: data.submission_id,
+        sku: data.sku,
+      };
+    }
+    return normalizeWaffoPayment(payment, orderId);
   },
 
   async lookupCases(payment) {
