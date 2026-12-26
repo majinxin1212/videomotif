@@ -115,11 +115,13 @@ export async function finishRequest(
   });
   if (match.error) throw match.error;
   if (match.data) return;
-  const result = await db.rpc("submit_closed_listing_free", {
+  const result = await db.rpc("submit_closed_listing_free_checked", {
     oid: order.id,
     owner_id: order.user_id,
     environment: order.mode,
     free_key: submissionIntent(row.official_url, null),
+    expected_revision: request.revision,
   });
+  // A false result expires the instruction. Only RPC failures need a retry.
   if (result.error) throw result.error;
 }

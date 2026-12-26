@@ -1,6 +1,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import fs from "node:fs";
 import assert from "node:assert/strict";
+import { registerHooks } from "node:module";
 import { AlreadyListedError, saveSubmission } from "@/lib/submissions/service";
 import { parseSoftware } from "@/lib/submissions/software";
 import { parseSponsor } from "@/lib/submissions/sponsor";
@@ -60,6 +61,8 @@ Object.assign(process.env, {
 adapter.isConfigured = () => true;
 let sessions = 0;
 const expiredSessions = [];
+const conversions = [];
+let afterConflictCheck;
 adapter.createCheckout = async () => ({
   // Count provider calls separately from persisted order rows.
   provider: "waffo",
@@ -114,7 +117,9 @@ global.fetch = async (input, init) => {
       if (p.has("id"))
         return Response.json(
           await one(
-            "select id,official_url,status,tier,revision from software_submissions where id=$1 and user_id=$2",
+            `select id,user_id,official_url,status,tier,revision,
+               (select json_agg(o) from orders o where o.submission_id=s.id) orders
+             from software_submissions s where id=$1 and user_id=$2`,
             eq("id"),
             eq("user_id"),
           ),
@@ -188,6 +193,18 @@ global.fetch = async (input, init) => {
           b.free_key,
         ),
       );
+    if (resource === "submit_closed_listing_free_checked") {
+      const converted = await val(
+        "select submit_closed_listing_free_checked($1,$2,$3,$4,$5)",
+        b.oid,
+        b.owner_id,
+        b.environment,
+        b.free_key,
+        b.expected_revision,
+      );
+      conversions.push([b.oid, b.expected_revision, converted]);
+      return Response.json(converted);
+    }
     if (resource === "change_submission")
       return Response.json(
         await val(
@@ -210,15 +227,16 @@ global.fetch = async (input, init) => {
         ),
       );
     if (resource === "listing_conflict") {
-      return Response.json(
-        await val(
-          "select listing_conflict($1,$2,$3,$4)",
-          b.buyer,
-          b.address,
-          b.environment,
-          b.exclude_id ?? null,
-        ),
+      const conflict = await val(
+        "select listing_conflict($1,$2,$3,$4)",
+        b.buyer,
+        b.address,
+        b.environment,
+        b.exclude_id ?? null,
       );
+      if (afterConflictCheck && b.exclude_id)
+        await afterConflictCheck(b.exclude_id);
+      return Response.json(conflict);
     }
     if (resource === "software_submissions") {
       const fields = Object.keys(b).join(",");
@@ -910,4 +928,139 @@ for (const outcome of ["expiry", "webhook", "withdraw", "paid"]) {
 console.log(
   "PASS deferred free switch and withdrawal after expiry or webhook, early payment wins",
 );
+
+// Keep the actual server action and RPCs. Only the Next request-bound services
+// need substitutes in this standalone Node process.
+const services = new Map([
+  [
+    "@/lib/auth/server",
+    `export const requireAccount = async () => (${JSON.stringify(owner)})`,
+  ],
+  [
+    "next/navigation",
+    'export function redirect(path) { throw Error("redirect:" + path) }',
+  ],
+  ["next/cache", "export function revalidatePath() {}"],
+]);
+const hooks = registerHooks({
+  resolve(specifier, context, next) {
+    const source = services.get(specifier);
+    return source
+      ? {
+          url: "data:text/javascript," + encodeURIComponent(source),
+          shortCircuit: true,
+        }
+      : next(specifier, context);
+  },
+});
+const { switchToFree } = await import("@/app/submissions/actions").finally(() =>
+  hooks.deregister(),
+);
+const previousLookup = adapter.lookupPayment;
+adapter.lookupPayment = async () => null;
+const deferLegacy = adapter.expireCheckout;
+for (const deferred of [false, true]) {
+  adapter.expireCheckout = deferred ? deferLegacy : async () => {};
+  const record = await checkout(deferred ? "race-v1" : "race-v2", "featured");
+  const draft = () =>
+    one(
+      "select tier,status,revision,tagline from software_submissions where id=$1",
+      record.id,
+    );
+  const { revision } = await draft();
+  const form = new FormData();
+  form.set("submission", record.id);
+  form.set("order", record.orderId);
+  const submit = () => switchToFree("", form);
+  // A missing revision is not consent for a newly created revision-zero draft.
+  assert.ok(await submit());
+  assert.equal((await snapshot(record)).status, "pending");
+  assert.equal(
+    await val(
+      "select count(*)::int from payment_actions where reference=$1",
+      record.orderId,
+    ),
+    0,
+  );
+  form.set("revision", String(revision));
+  if (deferred) {
+    await submit();
+    assert.equal((await snapshot(record)).status, "pending");
+    await expire(record);
+  }
+  // A second tab commits a real edit after the application precheck and
+  // before the conversion transaction obtains the submission lock.
+  const tagline = "Changed in another tab before conversion";
+  afterConflictCheck = async (sid) => {
+    afterConflictCheck = undefined;
+    assert.equal(sid, record.id);
+    assert.equal(
+      await val(
+        "select change_submission($1,$2,$3,'prod','edit',$4)",
+        sid,
+        owner.id,
+        revision,
+        { tagline },
+      ),
+      "ok",
+    );
+  };
+  const calls = () => conversions.filter(([oid]) => oid === record.orderId);
+  if (deferred) {
+    assert.equal(await checkOrder(client, await snapshot(record)), "checked");
+  } else {
+    assert.ok(await submit());
+  }
+  const closed = await snapshot(record);
+  assert.equal(afterConflictCheck, undefined);
+  assert.equal(closed.status, "canceled");
+  assert.equal(await checkOrder(client, closed), "skipped");
+  assert.ok(await submit()); // stale form must not borrow the latest revision
+  assert.deepEqual(calls(), [[record.orderId, revision, false]]);
+  assert.deepEqual(await draft(), {
+    status: "draft",
+    tier: "featured",
+    revision: revision + 1,
+    tagline,
+  });
+  assert.equal(
+    await val(
+      "select count(*)::int from submission_review_queue where id=$1",
+      record.id,
+    ),
+    0,
+  );
+
+  // An explicit request from a refreshed form can still convert this draft.
+  form.set("revision", String(revision + 1));
+  await assert.rejects(submit(), {
+    message: "redirect:/submissions/" + record.id,
+  });
+  assert.deepEqual(calls(), [
+    [record.orderId, revision, false],
+    [record.orderId, revision + 1, true],
+  ]);
+  assert.deepEqual(await draft(), {
+    status: "pending",
+    tier: "free",
+    revision: revision + 2,
+    tagline,
+  });
+  assert.equal(
+    await val(
+      `select count(*)::int from submission_events where submission_id=$1
+      and actor_id=$2 and revision=$3 and action='switch_free'
+      and from_status='draft' and to_status='pending' and changed_fields=array['tier']`,
+      record.id,
+      owner.id,
+      revision + 2,
+    ),
+    1,
+  );
+}
+console.log(
+  "PASS concurrent edit blocks immediate and deferred free conversion until renewed consent",
+);
+adapter.lookupPayment = previousLookup;
+adapter.expireCheckout = deferLegacy;
 await db.close();

@@ -31,6 +31,9 @@ export async function switchToFree(_: string, form: FormData) {
       .eq("user_id", account.id)
       .single();
     if (error || !row) return "Submission unavailable. Refresh and try again.";
+    // A stale tab must not cancel a checkout for a newer version of the draft.
+    if (form.get("revision") !== String(row.revision))
+      return "This submission has changed. Refresh and review the latest details before switching to free.";
     if (editorialWebsite(row.official_url))
       return "This website is already listed.";
     const orders = row.orders.filter(
@@ -70,14 +73,16 @@ export async function switchToFree(_: string, form: FormData) {
     } else if (status !== "expired" && status !== "canceled") {
       return "Check the payment status before changing this plan.";
     }
-    const result = await db.rpc("submit_closed_listing_free", {
+    const result = await db.rpc("submit_closed_listing_free_checked", {
       oid: order.id,
       owner_id: account.id,
       environment: mode,
       free_key: freeKey,
+      expected_revision: row.revision,
     });
-    if (result.error || !result.data)
-      return "We couldn’t switch this listing. Refresh and check the order before trying again.";
+    if (result.error) throw result.error;
+    if (!result.data)
+      return "The submission or order has changed. Refresh and review the latest details before switching to free.";
   } catch {
     return "We couldn’t change the plan. Check My orders before trying again.";
   }

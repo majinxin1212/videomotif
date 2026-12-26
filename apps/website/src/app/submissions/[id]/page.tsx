@@ -103,7 +103,11 @@ function ReviewSummary({
         <EditControls row={row} key={row.revision}>
           {!pay && orderLink}
           {canSwitchToFree && order && (
-            <SwitchToFree id={row.id} orderId={order.id} />
+            <SwitchToFree
+              id={row.id}
+              orderId={order.id}
+              revision={row.revision}
+            />
           )}
         </EditControls>
       </div>

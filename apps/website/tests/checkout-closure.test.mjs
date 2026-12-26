@@ -11,6 +11,7 @@ const id = crypto.randomUUID();
 const owner = crypto.randomUUID();
 const session = "cs_" + crypto.randomUUID();
 const ref = "VM-20261227-ABCDEF";
+const switchRpc = "submit_closed_listing_free_checked";
 const key = generateKeyPairSync("rsa", {
   modulusLength: 2048,
 }).privateKey.export({ format: "pem", type: "pkcs8" });
@@ -51,7 +52,14 @@ function fixture(t) {
     calls = [];
   const activity = { store: { id: STORE_ID }, payments: [], onetimeOrders: [] };
   const gateway = { code: "SESSION_NOT_FOUND", status: 404 };
-  const flags = { conflict: false, fail: false };
+  const flags = { conflict: false, fail: false, editAfterCheck: false };
+  const draft = {
+    id: order.submission_id,
+    official_url: "https://demo.example.org",
+    status: "draft",
+    tier: "featured",
+    revision: 3,
+  };
   t.mock.method(globalThis, "fetch", async (url, init) => {
     if (String(url).endsWith("/expire")) {
       return gateway.code
@@ -82,19 +90,21 @@ function fixture(t) {
           }
           return Response.json(notes.slice(0, 1));
         }
-        if (resource === "software_submissions")
-          return Response.json({
-            id: order.submission_id,
-            official_url: "https://demo.example.org",
-            status: "draft",
-            tier: "featured",
-            revision: 3,
-          });
-        if (resource === "listing_conflict")
+        if (resource === "software_submissions") return Response.json(draft);
+        if (resource === "listing_conflict") {
+          if (flags.editAfterCheck) draft.revision++;
           return Response.json(flags.conflict);
+        }
         calls.push([resource, body]);
-        if (resource === "submit_closed_listing_free" && flags.fail)
-          return Response.json({ code: "PGRST000" }, { status: 500 });
+        if (resource === switchRpc) {
+          if (flags.fail)
+            return Response.json({ code: "PGRST000" }, { status: 500 });
+          if (body.expected_revision !== draft.revision)
+            return Response.json(false);
+          draft.tier = "free";
+          draft.status = "pending";
+          draft.revision++;
+        }
         if (resource === "close_checkout") {
           order.status = body.reason;
           attempt.status = "expired";
@@ -119,6 +129,7 @@ function fixture(t) {
     calls,
     gateway,
     flags,
+    draft,
   };
 }
 
@@ -181,9 +192,30 @@ test("changed consent or a conflicting listing stops automatic free submission",
       await checkOrder(f.db, f.order);
       assert.equal(f.order.status, "canceled");
       assert.ok(
-        !f.calls.some(([name]) => name === "submit_closed_listing_free"),
+        !f.calls.some(([name]) =>
+          name.startsWith("submit_closed_listing_free"),
+        ),
       );
     });
+});
+
+test("an edit after the conflict check invalidates the deferred switch permanently", async (t) => {
+  const f = fixture(t);
+  await f.act("cancel", { action: "free", revision: 3 });
+  f.flags.editAfterCheck = true;
+  f.expire();
+  await checkOrder(f.db, f.order);
+  assert.equal(f.order.status, "canceled");
+  assert.equal(await checkOrder(f.db, f.order), "skipped");
+  assert.equal(f.draft.tier, "featured");
+  assert.equal(f.draft.status, "draft");
+  assert.equal(f.draft.revision, 4);
+  assert.deepEqual(
+    f.calls
+      .filter(([name]) => name.startsWith("submit_closed_listing_free"))
+      .map(([name, body]) => [name, body.expected_revision]),
+    [[switchRpc, 3]],
+  );
 });
 
 test("interrupted free conversion retries after expiry, without re-opening checkout", async (t) => {
@@ -193,18 +225,18 @@ test("interrupted free conversion retries after expiry, without re-opening check
   f.flags.fail = true;
   await assert.rejects(checkOrder(f.db, f.order));
   assert.equal(f.order.status, "expired");
+  assert.equal(f.draft.tier, "featured");
+  assert.ok(!f.calls.some(([name]) => name === "submit_closed_listing_free"));
   f.flags.fail = false;
   await checkOrder(f.db, f.order);
   assert.equal(f.order.status, "canceled");
-  assert.equal(
-    f.calls.filter(([name]) => name === "submit_closed_listing_free").length,
-    2,
-  );
+  assert.equal(f.calls.filter(([name]) => name === switchRpc).length, 2);
+  assert.equal(f.draft.tier, "free");
 });
 
 test("legacy switch to free and withdrawal run only after safe closure", async (t) => {
   for (const [action, expected] of [
-    ["free", "submit_closed_listing_free"],
+    ["free", switchRpc],
     ["withdraw", "change_submission"],
   ]) {
     await t.test(action, async (t) => {
@@ -214,6 +246,7 @@ test("legacy switch to free and withdrawal run only after safe closure", async (
       f.expire();
       await checkOrder(f.db, f.order);
       assert.equal(f.calls.filter(([n]) => n === expected).length, 1);
+      if (action === "free") assert.equal(f.draft.tier, "free");
       assert.equal(f.order.status, "canceled");
     });
   }

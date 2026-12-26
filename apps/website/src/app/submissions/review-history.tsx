@@ -11,6 +11,7 @@ const labels: Record<string, string> = {
   edit: "Details updated",
   withdraw: "Withdrawn",
   resubmit: "Resubmitted",
+  switch_free: "Submitted for free review",
 };
 export function ReviewHistory({ row }: { row: SubmissionRow }) {
   if (!row.submission_events.length) return null;
