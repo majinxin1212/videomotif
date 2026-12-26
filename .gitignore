@@ -8,6 +8,10 @@ out/
 dist/
 build/
 .turbo/
+.cache/
+.eslintcache
+__pycache__/
+*.pyc
 next-env.d.ts
 *.tsbuildinfo
 
@@ -15,20 +19,37 @@ next-env.d.ts
 .env*
 !.env.example
 .data/
-apps/website/.data/
+*.pem
+*.key
+*.p12
+*.pfx
+/supabase/.temp/
+/supabase/.branches/
 
 # Deployment, logs & testing
 .vercel/
 coverage/
+playwright-report/
+test-results/
+.playwright-mcp/
+tmp/
+*.tmp
+*.bak
 *.log
 npm-debug.log*
 pnpm-debug.log*
+
+# Local payment notes and acceptance reports
+/docs/payment-order-architecture.md
+/docs/prelaunch-acceptance-*.md
+/docs/test-acceptance-checklist.md
 
 # OS, editors & local AI scratch dirs
 .DS_Store
 .idea/
 *.swp
 *.swo
+.codex/
 .workbuddy/
 .cursor/
 .claude/
