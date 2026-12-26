@@ -45,9 +45,22 @@ begin
   end;
   assert (select status = 'initiated' and last_webhook_event_id is null from payments where order_id=oid);
   alter table orders drop constraint test_failure;
+  -- Null checkout metadata: apply only with an unambiguous attempt.
+  begin
+    assert (apply_payment_event(evt - 'attemptId')->>'updated')::boolean;
+    assert not (apply_payment_event(evt - 'attemptId')->>'updated')::boolean;
+    raise exception using errcode = 'ZX002', message = 'Rollback single attempt fixture';
+  exception when sqlstate 'ZX002' then null;
+  end;
   insert into payments(order_id,provider,mode,checkout_session_id,amount_cents)
     values(oid,'waffo','prod','other-session',1900);
+  begin
+    perform apply_payment_event(evt - 'attemptId');
+    raise exception 'Accepted ambiguous payment attempt';
+  exception when too_many_rows then null;
+  end;
   assert (apply_payment_event(evt)->>'updated')::boolean;
+  assert not (apply_payment_event(evt - 'attemptId')->>'updated')::boolean;
   assert not (apply_payment_event(evt)->>'updated')::boolean;
   assert not (apply_payment_event(evt || '{"kind":"checkout.expired","eventId":"late","checkoutSessionId":"test-session"}')->>'updated')::boolean;
   assert (select status = 'paid' from orders where id=oid);
