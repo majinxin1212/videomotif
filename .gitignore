@@ -32,3 +32,4 @@ pnpm-debug.log*
 .workbuddy/
 .cursor/
 .claude/
+design/
