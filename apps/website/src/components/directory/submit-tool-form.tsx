@@ -1,5 +1,6 @@
 "use client";
 
+import { useAccountEmail } from "@/components/auth/account";
 import { useRef, useState, type FormEvent } from "react";
 import { AlertCircle, ArrowRight, Loader2, ShieldCheck } from "lucide-react";
 import { SUBMIT_TIERS, type SubmitTierConfig } from "@/config/pricing";
@@ -21,8 +22,33 @@ export function SubmitToolClient() {
   const details = useRef<HTMLDetailsElement>(null);
   const [info, setInfo] = useState(emptyInfo);
   const [selectedTier, setTier] = useState<SubmitTierConfig>(SUBMIT_TIERS[0]);
-  const { submit, submitting, errorMsg, setErrorMsg } = useSubmission();
   const [platforms, setPlatforms] = useState<string[]>(["Windows", "macOS"]);
+  const { submit, submitting, errorMsg, setErrorMsg } = useSubmission(
+    (draft) => {
+      setInfo({
+        ...emptyInfo,
+        name: draft.name,
+        officialUrl: draft.officialUrl,
+        tagline: draft.tagline,
+        category: draft.category,
+        pricingModel: draft.pricingModel,
+        contactEmail: draft.contactEmail,
+      });
+      setTier(SUBMIT_TIERS.find((t) => t.id === draft.tier) ?? SUBMIT_TIERS[0]);
+      if (Array.isArray(draft.platforms)) setPlatforms(draft.platforms);
+      details.current
+        ?.closest("form")
+        ?.querySelectorAll<
+          HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+        >('details [name], [name="backlinkUrl"]')
+        .forEach((field) => {
+          if (typeof draft[field.name] === "string")
+            field.value = draft[field.name];
+        });
+    },
+  );
+  const account = useAccountEmail();
+
   const [result, setResult] = useState<SubmissionResult | null>(null);
 
   function fillSample() {
@@ -136,6 +162,11 @@ export function SubmitToolClient() {
               }
               className={FIELD_CLASS}
             />
+            <span className="mt-2 block font-normal text-ink-2">
+              {account
+                ? "Track this listing in My submissions."
+                : "Sign in to submit. Your form will be saved during sign-in."}
+            </span>
           </label>
 
           {errorMsg && (

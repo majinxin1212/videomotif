@@ -19,7 +19,9 @@ export interface SoftwareCategoryDefinition {
     | "laptop"
     | "cpu"
     | "badge";
-  matches: (editor: SoftwareEditor) => boolean;
+  matches: (
+    editor: Pick<SoftwareEditor, "platforms" | "categories">,
+  ) => boolean;
   faqs: { question: string; answer: string }[];
 }
 
@@ -28,8 +30,7 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
     slug: "professional-video-editors",
     label: "Professional NLEs",
     menuDescription: "Multi-track timeline, color & audio",
-    seoTitle:
-      "Best Professional Video Editing Software | VideoMotif",
+    seoTitle: "Best Professional Video Editing Software | VideoMotif",
     seoDescription:
       "Compare professional non-linear video editors (NLEs) by multi-track timeline depth, color grading, one-time vs subscription cost, and free tiers.",
     h1: "Best Professional Video Editing Software (NLEs)",
@@ -41,7 +42,8 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
     matches: (e) => e.categories.includes("professional"),
     faqs: [
       {
-        question: "Which professional video editor has a permanent free version?",
+        question:
+          "Which professional video editor has a permanent free version?",
         answer:
           "DaVinci Resolve offers the strongest free professional NLE, supporting 4K 60fps watermark-free exports, multi-track Fairlight audio, and node-based color grading. Blender and Kdenlive are also 100% free and open source.",
       },
@@ -68,7 +70,8 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
     matches: (e) => e.categories.includes("ai-generator"),
     faqs: [
       {
-        question: "What is the difference between an AI Video Generator and an AI Video Editor?",
+        question:
+          "What is the difference between an AI Video Generator and an AI Video Editor?",
         answer:
           "AI Video Generators (like Runway, HeyGen, or InVideo AI) synthesize new scenes, avatars, or scripted videos from prompts. AI Video Editors (like Descript or Premiere Pro) speed up cutting footage you already recorded using transcripts and auto-captions.",
       },
@@ -95,7 +98,8 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
     matches: (e) => e.categories.includes("screen-recording"),
     faqs: [
       {
-        question: "What is the best completely free screen recorder with no time limit?",
+        question:
+          "What is the best completely free screen recorder with no time limit?",
         answer:
           "OBS Studio is 100% free and open source on Windows, macOS, and Linux, offering unlimited local recording in 1080p or 4K with no watermarks or time caps.",
       },
@@ -126,7 +130,8 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
       e.platforms.includes("iPadOS"),
     faqs: [
       {
-        question: "Which mobile video editor exports with no watermark for free?",
+        question:
+          "Which mobile video editor exports with no watermark for free?",
         answer:
           "On iPhone and iPad, Apple iMovie exports up to 4K with zero watermarks or subscriptions. DaVinci Resolve for iPad also provides clean free exports on Apple M-series iPads.",
       },
@@ -185,7 +190,8 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
           "iMovie is ideal for quick, zero-learning-curve 4K edits on any Mac. When you need full multi-track audio, color grading, and vertical 9:16 timelines for free, upgrade to DaVinci Resolve or Kdenlive.",
       },
       {
-        question: "Is Final Cut Pro or DaVinci Resolve better on M-series Macs?",
+        question:
+          "Is Final Cut Pro or DaVinci Resolve better on M-series Macs?",
         answer:
           "Both take full advantage of Apple Silicon media engines. Final Cut Pro wins on Magnetic Timeline speed and Mac-native simplicity, while DaVinci Resolve wins on color grading, Fairlight audio, and Windows/Linux compatibility.",
       },
@@ -207,7 +213,8 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
     matches: (e) => e.platforms.includes("Windows"),
     faqs: [
       {
-        question: "What is the best free video editor for Windows with no watermark?",
+        question:
+          "What is the best free video editor for Windows with no watermark?",
         answer:
           "DaVinci Resolve offers pro-grade free 4K editing on capable Windows PCs. For lower-spec Windows laptops, Kdenlive, Shotcut (both 4K offline), and Microsoft Clipchamp (1080p) export with no watermark.",
       },

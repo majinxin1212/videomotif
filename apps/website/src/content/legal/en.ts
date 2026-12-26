@@ -11,7 +11,7 @@ export const en: LegalTranslations = {
     legalDocs: "Legal documents",
     bannerTitle: "Your privacy matters",
     bannerBody:
-      "We use local browser storage to remember your theme and privacy preferences, plus privacy-first aggregate web analytics to measure site performance. We do not sell personal data or run cross-site ad trackers.",
+      "We use essential cookies for sign-in, local storage for your preferences and aggregate analytics to measure site performance. We do not sell personal data or run cross-site ad trackers.",
     bannerAccept: "Got it",
     bannerManage: "Manage",
     consentHeading: "Before you continue",
@@ -25,7 +25,7 @@ export const en: LegalTranslations = {
     slug: "privacy",
     title: "Privacy Policy",
     shortTitle: "Privacy",
-    updated: "December 25, 2026",
+    updated: "December 26, 2026",
     intro:
       "This Privacy Policy explains how {{legalEntity}} (\"VideoMotif\", \"we\", \"us\") collects, uses, and protects information when you browse our video software directory, compare tools, or submit a software listing or sponsorship inquiry. It is designed to meet the requirements of the GDPR, the UK GDPR, the California Consumer Privacy Act (CCPA/CPRA), and applicable international privacy laws.",
     relatedBody:
@@ -50,6 +50,11 @@ export const en: LegalTranslations = {
             title: "Tool & sponsor submissions",
             description:
               "When you submit a tool on /submit or reserve a placement on /advertise, we collect the product details, URLs, pricing notes, and work contact email you voluntarily provide so our editors can verify and respond to your submission.",
+          },
+          {
+            title: "Accounts and orders",
+            description:
+              "Sign-in is required for free and paid submissions. We link your submissions and orders to your account ID. During sign-in your browser stores a form draft that can be restored for up to one hour. Payment processing and order history include the plan, reference number, amounts, dates and payment status.",
           },
           {
             title: "Local browser preferences",
@@ -97,7 +102,7 @@ export const en: LegalTranslations = {
           "We rely on a small number of infrastructure providers to host the website and store submission records:",
         ],
         bullets: [
-          "**Supabase:** secure database storage for voluntary /submit and /advertise form records.",
+          "**Supabase:** account authentication and storage for submissions and orders.",
           "**Cloud hosting & CDN (Vercel / Cloudflare):** serving web pages, protecting against abuse, and privacy-first aggregate web analytics.",
         ],
         paragraphsAfterBullets: [
@@ -115,7 +120,7 @@ export const en: LegalTranslations = {
         id: "cookies",
         heading: "7. Cookies and local storage",
         paragraphs: [
-          "We do not set advertising or cross-site tracking cookies. We use browser localStorage strictly to remember your theme selection and privacy notice acknowledgment. If optional analytics are enabled, they operate in aggregate to measure page views and Web Vitals.",
+          "We do not set advertising or cross-site tracking cookies. We use essential cookies to complete sign-in and maintain your session. Browser localStorage remembers your theme and privacy notice preferences. If optional analytics are enabled, they operate in aggregate to measure page views and Web Vitals.",
         ],
       },
       {

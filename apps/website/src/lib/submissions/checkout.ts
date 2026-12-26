@@ -13,13 +13,20 @@ function generateOrderNo(): string {
 }
 
 export async function createOrderAndCheckout(
-  submission: { id: string; contact_email: string; name: string },
+  submission: {
+    id: string;
+    contact_email: string;
+    name: string;
+    user_id: string;
+    submitter_ip?: string | null;
+  },
+  buyerEmail: string,
   sku: PaymentSku,
   preferredProvider?: string,
 ) {
   const productName = submission.name;
   const spec = PAYMENT_CATALOG[sku];
-  const cancelPath = spec.kind === "sponsor" ? "/advertise" : "/submit";
+
   const orderId = crypto.randomUUID();
   const orderNo = generateOrderNo();
   const attemptId = crypto.randomUUID();
@@ -36,12 +43,13 @@ export async function createOrderAndCheckout(
     submissionId: submission.id,
     metadata: { attemptId },
     sku,
-    buyerEmail: submission.contact_email,
+    buyerEmail,
     productName,
-    successUrl: `${origin}/payment/success?${successParams.toString()}`,
-    cancelUrl: `${origin}${cancelPath}`,
+    successUrl: `${origin}/payment/success?${successParams.toString()}&returned=1`,
+    cancelUrl: `${origin}/payment/success?${successParams.toString()}`,
   });
 
+  let safeToExpire = true;
   try {
     if (
       !checkout.sessionId ||
@@ -52,11 +60,13 @@ export async function createOrderAndCheckout(
     ) {
       throw new Error("Invalid checkout session.");
     }
+    safeToExpire = false;
     const { error } = await supabase.rpc("save_checkout", {
       submission,
       purchase: {
         id: orderId,
         order_no: orderNo,
+        buyerEmail,
         sku,
         mode: adapter.mode,
         item_name: `${spec.label} — ${productName}`,
@@ -67,11 +77,14 @@ export async function createOrderAndCheckout(
         id: attemptId,
         provider: adapter.id,
         sessionId: checkout.sessionId,
+        checkoutUrl: checkout.checkoutUrl,
+        expiresAt: checkout.expiresAt,
       },
     });
+    safeToExpire = !!error?.code && /^([0-9A-Z]{5}|PGRST\d+)$/.test(error.code);
     if (error) throw new Error(`Checkout transaction failed: ${error.code}`);
   } catch (err) {
-    if (checkout.sessionId) {
+    if (safeToExpire && checkout.sessionId) {
       await adapter
         .expireCheckout(checkout.sessionId)
         .catch(() =>

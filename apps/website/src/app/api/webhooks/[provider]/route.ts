@@ -1,8 +1,8 @@
+import { paymentDatabase } from "@/lib/payments/database";
 import type { NormalizedWebhookEvent } from "@/lib/payments/types";
 import { NextResponse, after } from "next/server";
-import { applyPaymentWebhookEvent } from "@/lib/payments/fulfill";
+import { processPaymentHook } from "@/lib/payments/inbox";
 import { getPaymentAdapter } from "@/lib/payments/registry";
-import { notifyPaymentWebhook } from "@/lib/notifications/webhook";
 
 /**
  * Unified multi-provider webhook receiver:
@@ -46,55 +46,13 @@ export async function POST(
   }
 
   try {
-    // Load cumulative refunds and the authoritative price instead of adding
-    // webhook deltas. Delayed deliveries and polling use the same transaction.
-    if (
-      normalizedEvent.kind === "payment.succeeded" ||
-      normalizedEvent.kind === "payment.refunded"
-    ) {
-      if (!normalizedEvent.orderId || !normalizedEvent.providerOrderId)
-        throw new Error("Missing payment identity");
-      const snapshot = await adapter.lookupPayment(
-        normalizedEvent.orderId,
-        normalizedEvent.providerOrderId,
-      );
-      if (
-        !snapshot ||
-        (normalizedEvent.providerPaymentId &&
-          normalizedEvent.providerPaymentId !== snapshot.providerPaymentId) ||
-        (normalizedEvent.kind === "payment.refunded" && !snapshot.refundedCents)
-      ) {
-        throw new Error("Payment snapshot not yet available");
-      }
-      normalizedEvent = {
-        ...snapshot,
-        rawEventType: normalizedEvent.rawEventType,
-      };
-    }
-    const result = await applyPaymentWebhookEvent(normalizedEvent);
-
-    if (
-      result.updated &&
-      result.orderId &&
-      normalizedEvent.kind !== "ignored" &&
-      normalizedEvent.kind !== "payment.case"
-    ) {
-      const kind = normalizedEvent.kind;
-      const orderId = result.orderId;
-      after(() =>
-        notifyPaymentWebhook({
-          kind,
-          provider: adapter.id,
-          orderId,
-          paymentId: result.paymentId,
-          amountCents:
-            normalizedEvent.refundedCents || normalizedEvent.amountCents,
-          currency: normalizedEvent.currency,
-          rawEventType: normalizedEvent.rawEventType,
-        }),
-      );
-    }
-
+    const result = await processPaymentHook(
+      paymentDatabase(),
+      adapter,
+      normalizedEvent,
+    );
+    if ("notify" in result && typeof result.notify === "function")
+      after(result.notify);
     return NextResponse.json({
       ok: true,
       received: true,
@@ -104,11 +62,14 @@ export async function POST(
       updated: result.updated,
       reason: result.reason,
     });
-  } catch (err) {
-    console.error(`[webhooks/${provider}] fulfillment failed`, err);
+  } catch {
+    console.error(
+      `[webhooks/${provider}] fulfillment deferred`,
+      normalizedEvent.rawEventType,
+    );
     return NextResponse.json(
       { ok: false, error: "Payment processing failed." },
-      { status: 500 },
+      { status: 503, headers: { "Retry-After": "5" } },
     );
   }
 }

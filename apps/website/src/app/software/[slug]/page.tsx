@@ -1,6 +1,8 @@
+import { requirePublishedListings } from "@/lib/submissions/published";
+import { PublishedProfile } from "./published-profile";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SOFTWARE_LIST, getSoftware } from "@/data/software";
+import { getSoftware } from "@/data/software";
 import { pageMetadata } from "@/lib/metadata";
 import { frame } from "./detail-styles";
 import { softwareStructuredData } from "./structured-data";
@@ -20,14 +22,23 @@ import { Alternatives } from "./alternatives";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return SOFTWARE_LIST.map((ed) => ({ slug: ed.slug }));
-}
+// Refunds can arrive via callbacks, reconciliation or manual operations.
+// Never serve an old published profile while regenerating in the background.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const editor = getSoftware(slug);
-  if (!editor) return {};
+  if (!editor) {
+    const [row] = await requirePublishedListings(slug);
+    return row
+      ? pageMetadata(
+          "/software/" + slug,
+          row.name + " | VideoMotif",
+          row.tagline,
+        )
+      : {};
+  }
 
   const fullTitle = `${editor.name}: Pricing, Watermark & Limits | VideoMotif`;
   const title =
@@ -51,7 +62,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SoftwareDetailPage({ params }: Props) {
   const { slug } = await params;
   const editor = getSoftware(slug);
-  if (!editor) notFound();
+  if (!editor) {
+    const [row] = await requirePublishedListings(slug);
+    if (!row) notFound();
+    return <PublishedProfile row={row} />;
+  }
 
   const {
     sectionTabs,

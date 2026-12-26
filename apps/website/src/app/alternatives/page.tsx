@@ -1,3 +1,4 @@
+import {SponsorStrip} from "@/components/directory/sponsor-strip";
 import Link from "next/link";
 import { ArrowRight, ArrowRightLeft } from "lucide-react";
 import {
@@ -69,6 +70,7 @@ export default function AlternativesHubPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      <SponsorStrip/>
       <section className="hero-ambient-glow py-7">
         <div className="layout-frame mx-auto flex max-w-[1360px] flex-col justify-between gap-5 lg:flex-row lg:items-center">
           <div className="flex max-w-2xl flex-col gap-1.5">

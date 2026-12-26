@@ -1,4 +1,4 @@
-export function getClientIp(request: Request): string | null {
+export function getClientIp(request: Pick<Request, "headers">): string | null {
   const cfIp = request.headers.get("cf-connecting-ip")?.trim();
   if (cfIp) return cfIp.slice(0, 64);
 

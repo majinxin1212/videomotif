@@ -15,6 +15,7 @@ const PRODUCT_LINKS = [
   { href: "/online-video-editors", label: "Online & Browser Editors" },
   { href: "/submit", label: "Submit Tool" },
   { href: "/advertise", label: "Feature Your Tool" },
+  { href: "/payment", label: "My Orders" },
 ];
 
 // Radix dropdowns in the header mount only when opened, so their links never

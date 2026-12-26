@@ -1,3 +1,10 @@
+import { requestTime } from "@/lib/request-time";
+import { publishedListings } from "@/lib/submissions/published";
+import { toListingCard } from "@/lib/submissions/publication";
+import {
+  isEditorFeatured,
+  compareDefaultDirectoryOrder,
+} from "@/data/featured";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -23,9 +30,7 @@ type Props = {
   params: Promise<{ slug: string }>;
 };
 
-export function generateStaticParams() {
-  return SOFTWARE_CATEGORIES.map((cat) => ({ slug: cat.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -43,7 +48,11 @@ export default async function CategoryDetailPage({ params }: Props) {
   const category = getCategoryBySlug(slug);
   if (!category) notFound();
 
-  const editors = getEditorsForCategory(category);
+  const curated = getEditorsForCategory(category);
+  const editors = [
+    ...curated,
+    ...(await publishedListings()).map(toListingCard).filter(category.matches),
+  ].sort((a, b) => compareDefaultDirectoryOrder(a, b, requestTime()));
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -106,7 +115,9 @@ export default async function CategoryDetailPage({ params }: Props) {
     <div className="min-h-screen bg-subtle pb-16">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\u003c"),
+        }}
       />
 
       {/* Top Warm-Ivory Editorial Band (matches CollectionPage Hero UI) */}
@@ -212,9 +223,14 @@ export default async function CategoryDetailPage({ params }: Props) {
         </nav>
 
         {/* Category Tool Cards */}
-        <section aria-label={`${category.label} software list`} className="space-y-4">
+        <section
+          aria-label={`${category.label} software list`}
+          className="space-y-4"
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2>All {category.label} ({editors.length})</h2>
+            <h2>
+              All {category.label} ({editors.length})
+            </h2>
             <Link
               href={localePath("/compare")}
               className="inline-flex items-center gap-1 text-xs font-semibold text-link hover:underline"
@@ -226,13 +242,17 @@ export default async function CategoryDetailPage({ params }: Props) {
 
           <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-2 lg:grid-cols-3">
             {editors.map((editor) => (
-              <SoftwareCard key={editor.slug} editor={editor} />
+              <SoftwareCard
+                key={editor.slug}
+                editor={editor}
+                isFeatured={isEditorFeatured(editor, requestTime())}
+              />
             ))}
           </div>
         </section>
 
         {/* Quick Spec Comparison Matrix */}
-        {editors.length >= 2 && (
+        {curated.length >= 2 && (
           <section className="space-y-4">
             <div>
               <h2>{category.label} Spec Comparison</h2>
@@ -241,7 +261,7 @@ export default async function CategoryDetailPage({ params }: Props) {
                 OS support across {category.label.toLowerCase()}.
               </p>
             </div>
-            <CompareTable editors={editors.slice(0, 8)} />
+            <CompareTable editors={curated.slice(0, 8)} />
           </section>
         )}
 

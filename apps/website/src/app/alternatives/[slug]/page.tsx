@@ -1,3 +1,4 @@
+import {SponsorStrip} from "@/components/directory/sponsor-strip";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -116,6 +117,7 @@ export default async function DynamicAlternativesPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
+      <SponsorStrip/>
       <section className="hero-ambient-glow py-7">
         <div className="layout-frame mx-auto max-w-[1360px] space-y-3">
           <nav

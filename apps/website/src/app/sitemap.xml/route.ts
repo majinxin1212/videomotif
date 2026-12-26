@@ -1,3 +1,4 @@
+import { requirePublishedListings } from "@/lib/submissions/published";
 import type { MetadataRoute } from "next";
 import { SOFTWARE_LIST } from "@/data/software";
 import { SOFTWARE_CATEGORIES } from "@/data/categories";
@@ -10,7 +11,8 @@ import {
 import { canonicalUrl } from "@/lib/metadata";
 import { site } from "@/config/site";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic";
+async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const defaultLastModified = new Date(site.lastUpdated);
 
   const staticPaths = [
@@ -23,7 +25,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: defaultLastModified,
     })),
     { path: "/compare", priority: 0.85, lastModified: defaultLastModified },
-    { path: "/alternatives", priority: 0.85, lastModified: defaultLastModified },
+    {
+      path: "/alternatives",
+      priority: 0.85,
+      lastModified: defaultLastModified,
+    },
     { path: "/blog", priority: 0.85, lastModified: defaultLastModified },
     { path: "/how-we-pick", priority: 0.7, lastModified: defaultLastModified },
     // /submit stays: it is the paid-listing funnel and an indexable landing page.
@@ -65,6 +71,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...staticPaths,
     ...categoryPaths,
     ...softwarePaths,
+    ...(await requirePublishedListings()).map((row) => ({
+      path: "/software/" + row.slug,
+      priority: 0.8,
+      lastModified: new Date(row.published_at),
+    })),
     ...alternativePaths,
     ...comparePaths,
     ...guidePaths,
@@ -74,4 +85,39 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: "weekly",
     priority,
   }));
+}
+
+export async function GET() {
+  try {
+    const rows = await sitemap();
+    const urls = rows.map(
+      ({ url, lastModified, changeFrequency, priority }) => {
+        const loc = url
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;");
+        const modified = new Date(lastModified!).toISOString();
+        return `<url><loc>${loc}</loc><lastmod>${modified}</lastmod><changefreq>${changeFrequency}</changefreq><priority>${priority}</priority></url>`;
+      },
+    );
+    return new Response(
+      `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.join("\n")}
+</urlset>`,
+      {
+        headers: {
+          "Content-Type": "application/xml; charset=utf-8",
+          "Cache-Control": "public, max-age=0, must-revalidate",
+        },
+      },
+    );
+  } catch {
+    // Never submit a partial directory as an authoritative removal list.
+    console.error("[sitemap] Cannot build complete sitemap");
+    return new Response("Sitemap temporarily unavailable.", {
+      status: 503,
+      headers: { "Retry-After": "300", "Cache-Control": "no-store" },
+    });
+  }
 }

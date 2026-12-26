@@ -46,7 +46,8 @@ export const waffoProviderAdapter: PaymentProviderAdapter = {
         productId,
         currency: spec.currency,
         buyerEmail: input.buyerEmail,
-        lockBuyerEmail: false,
+        lockBuyerEmail: true,
+        expiresInSeconds: 86400,
         successUrl: input.successUrl,
         orderMerchantExternalId: input.orderId,
         metadata: {
@@ -71,9 +72,11 @@ export const waffoProviderAdapter: PaymentProviderAdapter = {
   },
 
   async expireCheckout(sessionId) {
-    await createWaffoClient().checkout.expireSession({
+    const result = await createWaffoClient().checkout.expireSession({
       checkoutSessionId: sessionId,
     });
+    if (result.status !== "expired" || result.checkoutSessionId !== sessionId)
+      throw new Error("Unconfirmed session closure");
   },
 
   lookupPayment,
@@ -98,7 +101,10 @@ export const waffoProviderAdapter: PaymentProviderAdapter = {
     if (event.mode !== environment || event.storeId !== STORE_ID) {
       throw new Error("Invalid Waffo environment or store.");
     }
-    if (!event.eventId && !event.id) throw new Error("Missing Waffo event ID.");
+    // An entity ID can be shared by multiple updates to a dispute.
+    const eventId = asString(event.eventId);
+    if (!eventId || !asString(event.eventType))
+      throw new Error("Missing Waffo event identity.");
 
     const data = (event.data ?? {}) as Record<string, unknown>;
     const orderMetadata =
@@ -133,7 +139,7 @@ export const waffoProviderAdapter: PaymentProviderAdapter = {
 
     return {
       provider: "waffo",
-      eventId: `${event.eventType}:${event.eventId || event.id}`,
+      eventId: `${event.eventType}:${eventId}`,
       rawEventType: event.eventType,
       kind,
       orderId,

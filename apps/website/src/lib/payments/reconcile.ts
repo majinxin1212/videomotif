@@ -1,14 +1,26 @@
+import { staleUpgrade, type RelatedListing } from "@/lib/submissions/plans";
 import { paymentDatabase, type PaymentDatabase } from "./database";
 import { applyPaymentWebhookEvent } from "./fulfill";
 import { getPaymentAdapter } from "./registry";
+import { closeCheckout } from "./checkout-control";
+import { readAccountOrder } from "./history";
 import type { PaymentOrderIdentity } from "./types";
-
-const fields =
-  "id, order_no, submission_id, status, sku, mode, amount_cents, charged_cents, refunded_cents, currency, payment_cases, payments(provider, mode)";
 
 export interface OrderSnapshot extends PaymentOrderIdentity {
   status: string;
-  payments: { provider: string; mode: string }[];
+  listing?: RelatedListing;
+  user_id: string | null;
+  confirming_at: string | null;
+  expires_at: string | null;
+  payments: {
+    id: string;
+    provider: string;
+    mode: string;
+    status: string;
+    checkout_session_id: string | null;
+    checkout_url?: string | null;
+    expires_at?: string | null;
+  }[];
 }
 
 // Both the status page and the cron read the trusted identity once. The
@@ -51,6 +63,20 @@ export async function checkOrder(
       const cases = await adapter.lookupCases(event);
       for (const item of cases) await applyPaymentWebhookEvent(item, db);
     }
+  } else if (
+    order.status === "pending" &&
+    !order.confirming_at &&
+    order.user_id &&
+    staleUpgrade(order)
+  ) {
+    await closeCheckout(db, order, "canceled");
+  } else if (
+    order.status === "pending" &&
+    !order.confirming_at &&
+    order.expires_at &&
+    Date.parse(order.expires_at) <= now
+  ) {
+    await closeCheckout(db, order, "expired");
   }
   return "checked";
 }
@@ -58,29 +84,23 @@ export async function checkOrder(
 export async function reconcileOrder(
   id: string,
   orderNo: string,
-  strict = false,
+  userId: string,
 ) {
   const db = paymentDatabase();
-  const read = async () => {
-    const { data, error } = await db
-      .from("orders")
-      .select(fields)
-      .eq("id", id)
-      .eq("order_no", orderNo)
-      .maybeSingle();
-    if (error) throw error;
-    return data;
-  };
+  const read = () => readAccountOrder(db, userId, id, orderNo);
   const order = await read();
   if (!order) return null;
   try {
     const result = await checkOrder(db, order);
-    if (result === "unavailable") return null;
+    if (result === "unavailable") throw new Error("Provider unavailable");
     if (result === "skipped") return order;
     return await read();
   } catch {
     console.error("[payments] Reconciliation failed", id);
-    if (strict) throw new Error("Reconciliation failed");
-    return await read().catch(() => order);
+    // A webhook may have settled this order during the timeout.
+    const latest = (await read().catch(() => null)) ?? order;
+    return latest.status === "pending"
+      ? { ...latest, checkFailed: true }
+      : latest;
   }
 }

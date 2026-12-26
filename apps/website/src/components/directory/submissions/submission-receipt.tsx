@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CheckCircle2, RotateCcw } from "lucide-react";
 import { site } from "@/config/site";
 
@@ -64,6 +65,13 @@ export function SubmissionReceipt({
         </div>
       </dl>
 
+      <Link
+        prefetch={false}
+        href="/submissions"
+        className="mr-4 inline-flex min-h-11 items-center text-sm font-semibold text-link"
+      >
+        My submissions
+      </Link>
       <button
         type="button"
         onClick={resetForm}

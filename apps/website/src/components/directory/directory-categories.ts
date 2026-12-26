@@ -1,5 +1,8 @@
 import type { SoftwareEditor } from "@/data/software";
-import type { DirectoryEditor, SoftwareCardData } from "@/data/software-summary";
+import type {
+  DirectoryEditor,
+  SoftwareCardData,
+} from "@/data/software-summary";
 
 export type DirectoryCategoryId =
   | "all"
@@ -116,7 +119,9 @@ export function getPreviewOverlayBadges(editor: SoftwareEditor): string[] {
   ];
 
   for (const cat of priorityOrder) {
-    if (editor.categories.includes(cat as SoftwareEditor["categories"][number])) {
+    if (
+      editor.categories.includes(cat as SoftwareEditor["categories"][number])
+    ) {
       const label = CATEGORY_OVERLAY_LABELS[cat];
       if (label && !badges.includes(label)) {
         badges.push(label);
@@ -150,8 +155,12 @@ export function getCardHashtags(editor: SoftwareCardData): {
   if (editor.hasFreePlan && editor.watermark === "None") {
     tags.push("No Watermark");
   } else if (editor.hasFreePlan) {
-    tags.push(`Free ${editor.freeExportMax}`);
-  } else {
+    tags.push(
+      editor.freeExportMax === "Not verified"
+        ? "Free plan"
+        : `Free ${editor.freeExportMax}`,
+    );
+  } else if (editor.pricingModel !== "Not verified") {
     tags.push(editor.pricingModel);
   }
 

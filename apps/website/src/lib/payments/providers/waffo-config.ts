@@ -71,7 +71,7 @@ export function resolveWaffoPrivateKey(): string | undefined {
   );
 }
 
-export function createWaffoClient(): WaffoPancake {
+export function createWaffoClient(lookup = false): WaffoPancake {
   const merchantId = process.env.WAFFO_MERCHANT_ID?.trim();
   const privateKeyRaw = resolveWaffoPrivateKey();
   if (!merchantId || !privateKeyRaw) {
@@ -80,12 +80,27 @@ export function createWaffoClient(): WaffoPancake {
   const baseUrl = process.env.WAFFO_BASE_URL?.trim() || undefined;
   return new WaffoPancake({
     merchantId,
-    fetch: (input, init) =>
-      fetch(input, {
+    fetch: async (input, init) => {
+      const response = await fetch(input, {
         ...init,
         cache: "no-store",
-        signal: AbortSignal.timeout(8000),
-      }),
+        signal: AbortSignal.timeout(lookup ? 5000 : 8000),
+      });
+      if (lookup && !response.ok) {
+        await response.body?.cancel().catch(() => {});
+        throw Object.assign(new Error("Waffo query HTTP error"), {
+          status: response.status,
+        });
+      }
+      // SDK converts body-read failures to "non-JSON" errors. Read within
+      // the timeout here so a stalled response body is still retryable.
+      if (lookup && response.body)
+        return new Response(await response.arrayBuffer(), {
+          status: response.status,
+          headers: response.headers,
+        });
+      return response;
+    },
     privateKey: normalizePem(privateKeyRaw),
     ...(baseUrl ? { baseUrl } : {}),
   });

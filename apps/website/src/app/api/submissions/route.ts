@@ -1,3 +1,4 @@
+import { currentAccount } from "@/lib/auth/server";
 import { NextResponse, after } from "next/server";
 import crypto from "node:crypto";
 import { notifySubmissionWebhook } from "@/lib/notifications/webhook";
@@ -6,7 +7,8 @@ import {
   getClientIp,
   isSubmissionBody,
 } from "@/lib/submissions/request";
-import { saveSubmission } from "@/lib/submissions/service";
+import { SponsorFullError } from "@/lib/submissions/inventory";
+import { AlreadyListedError, saveSubmission } from "@/lib/submissions/service";
 import { parseSoftware } from "@/lib/submissions/software";
 import { parseSponsor } from "@/lib/submissions/sponsor";
 
@@ -15,6 +17,17 @@ function failure(error: string, status: number) {
 }
 
 export async function POST(request: Request) {
+  const origin = request.headers.get("origin");
+  if (
+    origin &&
+    (!URL.canParse(origin) ||
+      new URL(origin).host !== request.headers.get("host"))
+  )
+    return failure("Invalid origin.", 403);
+  const account = await currentAccount().catch(() => undefined);
+  if (account === undefined)
+    return failure("Sign-in service unavailable.", 503);
+  if (!account) return failure("Sign in to submit.", 401);
   const body: unknown = await request.json().catch(() => null);
   if (!isSubmissionBody(body)) return failure("Invalid JSON payload.", 400);
 
@@ -33,12 +46,15 @@ export async function POST(request: Request) {
   try {
     const { response, notification } = await saveSubmission(
       input,
+      account,
       getClientIp(request),
       cleanText(body.paymentProvider, 20) || undefined,
     );
-    after(() => notifySubmissionWebhook(notification));
-    return NextResponse.json(response, { status: 201 });
+    if (notification) after(() => notifySubmissionWebhook(notification));
+    return NextResponse.json(response, { status: notification ? 201 : 200 });
   } catch (err) {
+    if (err instanceof AlreadyListedError || err instanceof SponsorFullError)
+      return failure(err.message, 409);
     console.error("[submissions] Submission or checkout failed:", err);
     return failure(
       sponsor

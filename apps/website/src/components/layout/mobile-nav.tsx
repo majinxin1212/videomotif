@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { AccountMenu } from "@/components/auth/account";
 import { localePath } from "@/lib/i18n";
 import {
   DropdownMenu,
@@ -54,6 +55,7 @@ export function MobileNav({ toolCount }: { toolCount: number }) {
           sideOffset={8}
           className="w-72 rounded-2xl border border-border/80 bg-elevated p-2 shadow-xl shadow-black/10 dark:shadow-black/50"
         >
+          <AccountMenu mobile />
           <HeaderSearch mobile onSearch={() => setOpen(false)} />
           <div className="px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
             By scenario
