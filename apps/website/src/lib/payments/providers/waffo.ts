@@ -1,4 +1,5 @@
 import { verifyWebhook } from "@waffo/pancake-ts";
+import { SPONSOR_CHECKOUT_MINUTES } from "@/config/sponsor-checkout";
 import { PAYMENT_CATALOG } from "../catalog";
 import {
   createWaffoClient,
@@ -48,7 +49,8 @@ export const waffoProviderAdapter: PaymentProviderAdapter = {
         currency: spec.currency,
         buyerEmail: input.buyerEmail,
         lockBuyerEmail: true,
-        expiresInSeconds: 86400,
+        expiresInSeconds:
+          spec.kind === "sponsor" ? SPONSOR_CHECKOUT_MINUTES * 60 : 86400,
         successUrl: input.successUrl,
         orderMerchantExternalId: input.orderId,
         metadata: {

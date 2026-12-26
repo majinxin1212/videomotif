@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { orderDestination } from "@/lib/auth/identity";
 import { requireAccount } from "@/lib/auth/server";
@@ -25,6 +26,10 @@ export async function changeCheckout(_: string, form: FormData) {
     );
   } catch {
     return "We couldn’t confirm the checkout status. Refresh before trying again or contact support.";
+  }
+  if (action === "cancel") {
+    revalidatePath("/payment", "layout");
+    revalidatePath("/submissions", "layout");
   }
   redirect(typeof url === "string" ? url : target);
 }

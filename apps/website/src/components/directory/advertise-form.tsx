@@ -12,6 +12,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { site } from "@/config/site";
+import { SPONSOR_CHECKOUT_MINUTES } from "@/config/sponsor-checkout";
 import {
   SPONSOR_DURATIONS,
   type SponsorDurationConfig,
@@ -136,7 +137,10 @@ export function AdvertiseFormClient() {
           role="status"
           className="rounded-xl bg-subtle p-4 text-sm leading-6 text-ink-2"
         >
-          <strong className="text-ink">
+          <strong
+            key={inventory === null ? "unknown" : inventory?.remaining}
+            className="text-ink"
+          >
             {inventory === undefined
               ? "Checking sponsor availability…"
               : inventory === null
@@ -146,9 +150,14 @@ export function AdvertiseFormClient() {
                   : inventory.remaining + " of 3 sponsor slots available."}
           </strong>{" "}
           {full && inventory?.nextEnd && (
-            <>Next ad ends: {new Date(inventory.nextEnd).toUTCString()}. </>
+            <span key={inventory.nextEnd}>
+              Next ad ends: {new Date(inventory.nextEnd).toUTCString()}.{" "}
+            </span>
           )}
-          Your ad goes live on approval. Your paid term starts then.
+          <span>
+            We review paid reservations within {selectedDuration.slaLabel}. Your
+            ad and paid term start on approval.
+          </span>
           <p>
             To change the duration, cancel the unpaid reservation in{" "}
             <Link href="/payment" className="text-link underline">
@@ -222,7 +231,11 @@ export function AdvertiseFormClient() {
           <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
             <p className="inline-flex items-center gap-1.5 text-[13px] leading-5 text-ink-2">
               <ShieldCheck size={16} className="shrink-0 text-success-text" />
-              We review paid reservations within {selectedDuration.slaLabel}.
+              <span>
+                Pay within {SPONSOR_CHECKOUT_MINUTES} minutes. After checkout
+                expires, we release the slot once we confirm no payment was
+                made.
+              </span>
             </p>
             <button
               type="submit"

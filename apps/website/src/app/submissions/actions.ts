@@ -25,7 +25,7 @@ export async function switchToFree(_: string, form: FormData) {
     const { data: row, error } = await db
       .from("software_submissions")
       .select(
-        "id,user_id,official_url,tier,status,revision,orders(id,order_no,status,mode,user_id,sku,confirming_at,expires_at,payment_cases)",
+        "id,user_id,official_url,tier,status,revision,orders(id,order_no,status,mode,user_id,sku,confirming_at,expires_at,payment_cases,closeAction:checkout_close_action)",
       )
       .eq("id", id)
       .eq("user_id", account.id)
@@ -48,6 +48,10 @@ export async function switchToFree(_: string, form: FormData) {
       order.sku !== "submit:" + row.tier
     )
       return "This submission cannot be switched to free.";
+    if (order.closeAction) {
+      revalidatePath("/submissions", "layout");
+      return pendingMessage({ action: order.closeAction });
+    }
     const freeKey = submissionIntent(row.official_url, null);
     const duplicate = await db.rpc("listing_conflict", {
       buyer: account.id,
@@ -68,8 +72,11 @@ export async function switchToFree(_: string, form: FormData) {
         "cancel",
         { action: "free", revision: row.revision },
       );
-      if (pending && typeof pending !== "string")
+      if (pending && typeof pending !== "string") {
+        revalidatePath("/submissions", "layout");
+        revalidatePath("/payment", "layout");
         return pendingMessage(pending);
+      }
     } else if (status !== "expired" && status !== "canceled") {
       return "Check the payment status before changing this plan.";
     }
@@ -83,7 +90,16 @@ export async function switchToFree(_: string, form: FormData) {
     if (result.error) throw result.error;
     if (!result.data)
       return "The submission or order has changed. Refresh and review the latest details before switching to free.";
-  } catch {
+  } catch (error) {
+    if (
+      error &&
+      typeof error === "object" &&
+      "code" in error &&
+      error.code === "VM001"
+    ) {
+      revalidatePath("/submissions", "layout");
+      return pendingMessage({ action: "withdraw" });
+    }
     return "We couldn’t change the plan. Check My orders before trying again.";
   }
   revalidatePath("/submissions", "layout");

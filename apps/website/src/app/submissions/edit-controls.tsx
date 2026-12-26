@@ -14,6 +14,7 @@ import {
   LABEL_CLASS,
 } from "@/components/directory/directory-form-controls";
 import { ownerOptions } from "@/lib/submissions/review";
+import type { CloseRequest } from "@/lib/payments/closure-request";
 import type { SubmissionRow } from "@/lib/submissions/list";
 import { ActionForm } from "./action-form";
 
@@ -266,11 +267,14 @@ function Editor({ row, locked }: { row: SubmissionRow; locked: boolean }) {
 
 export function EditControls({
   row,
+  closeAction,
   children,
 }: {
   row: SubmissionRow;
+  closeAction: CloseRequest["action"] | null;
   children: React.ReactNode;
 }) {
+  if (closeAction === "withdraw") return children;
   const options = ownerOptions(row);
   const paid = row.orders.some((o) =>
     ["paid", "partially_refunded"].includes(o.status),
@@ -282,7 +286,7 @@ export function EditControls({
         <Editor row={row} locked={row.tier !== "free" || paid || pending} />
       )}
       {children}
-      {options.withdraw && (
+      {options.withdraw && !closeAction && (
         <ActionForm
           id={row.id}
           revision={row.revision}

@@ -91,7 +91,7 @@ global.fetch = async (input, init) => {
     if (init.method === "GET" && resource === "orders")
       return Response.json(
         await rows(
-          `select o.*,json_build_object('tier',s.tier,'status',s.status) listing,
+          `select o.*,checkout_close_action(o) "closeAction",json_build_object('tier',s.tier,'status',s.status) listing,
             (select json_agg(a) from payments a where a.order_id=o.id) payments
            from orders o join software_submissions s on s.id=o.submission_id
            where o.id=$1 and o.order_no=$2 and o.mode=$3 and o.user_id=$4`,
@@ -114,16 +114,21 @@ global.fetch = async (input, init) => {
         ),
       );
     if (init.method === "GET" && resource === "software_submissions") {
-      if (p.has("id"))
+      if (p.has("id")) {
+        if (p.get("select").includes("orders("))
+          assert.match(p.get("select"), /closeAction:checkout_close_action/);
         return Response.json(
           await one(
             `select id,user_id,official_url,status,tier,revision,
-               (select json_agg(o) from orders o where o.submission_id=s.id) orders
+               coalesce((select jsonb_agg(to_jsonb(o) ||
+                 jsonb_build_object('closeAction',checkout_close_action(o)))
+                 from orders o where o.submission_id=s.id),'[]') orders
              from software_submissions s where id=$1 and user_id=$2`,
             eq("id"),
             eq("user_id"),
           ),
         );
+      }
       const list = (key) =>
         p
           .get(key)
@@ -845,21 +850,106 @@ adapter.lookupCases = async () => [];
 
 const reserved = contenders.find((r) => r.status === "fulfilled").value;
 assert.equal((await act(reserved, "cancel")).action, "cancel");
+assert.equal((await snapshot(reserved)).closeAction, "cancel");
 assert.equal((await availability()).remaining, 0);
 await expire(reserved);
 assert.equal(await checkOrder(client, await snapshot(reserved)), "checked");
-assert.equal((await snapshot(reserved)).status, "canceled");
+const canceled = await snapshot(reserved);
+assert.equal(canceled.status, "canceled");
+assert.equal(canceled.closeAction, null);
 assert.equal((await availability()).remaining, 1);
 console.log(
   "PASS legacy ad cancellation holds the slot until confirmed expiry",
 );
 
-for (const outcome of ["expiry", "webhook", "withdraw", "paid"]) {
-  const paid = outcome === "paid";
+// A stale form can reach the service-role RPC even if the button disappeared.
+// Check both lock orders, including the interval between expiry and cleanup.
+for (const kind of ["fastpass", "sponsor"]) {
+  const isAd = kind === "sponsor";
+  const record = isAd
+    ? await sponsor("withdraw-ad", "1m")
+    : await checkout("withdraw-listing", "fastpass");
+  const attempt = (await snapshot(record)).payments[0];
+  const edit = (revision) =>
+    val(
+      "select change_submission($1,$2,$3,'prod','edit',$4)",
+      record.id,
+      owner.id,
+      revision,
+      { tagline: "Editing from tab " + revision },
+    );
+  const note = (revision, actor = owner.id, mode = "prod") =>
+    rows(
+      `insert into payment_actions(mode,actor,target,reference,operation,reason,outcome,attempt)
+       values($1,$2,$3,$4,'note','Withdrawal test','withdraw',$5) returning id`,
+      mode,
+      actor,
+      "checkout:" + attempt.id,
+      record.orderId,
+      revision,
+    );
+  // An edit won. The old withdrawal must not attach to the new revision.
+  assert.equal(await edit(0), "ok");
+  await assert.rejects(note(0), { code: "VM002" });
+  await assert.rejects(note(1, editor), { code: "VM002" });
+  await assert.rejects(note(1, owner.id, "test"), { code: "VM002" });
+  assert.equal((await snapshot(record)).closeAction, null);
+  const request = { action: "withdraw", revision: 1 };
+  assert.deepEqual(await act(record, "cancel", request), request);
+  assert.deepEqual(await note(1), []);
+  const pending = await snapshot(record);
+  assert.equal(pending.status, "pending");
+  assert.equal(pending.closeAction, "withdraw");
+  assert.equal(await act(record, "resume"), null);
+  // Withdrawal won. Even a matching revision cannot be edited now.
+  await assert.rejects(edit(1), { code: "VM001" });
+  if (isAd) assert.equal((await availability()).remaining, 0);
+  await expire(record);
+  if (!isAd) {
+    assert.equal(
+      await receive("checkout.expired", {
+        sessionId: attempt.checkout_session_id,
+      }),
+      true,
+    );
+    const expired = await snapshot(record);
+    assert.equal(expired.status, "expired");
+    assert.equal(expired.closeAction, "withdraw");
+    await assert.rejects(edit(1), { code: "VM001" });
+    await assert.rejects(
+      val(
+        "select submit_closed_listing_free_checked($1,$2,'prod',$3,1)",
+        record.orderId,
+        owner.id,
+        "a".repeat(64),
+      ),
+      { code: "VM001" },
+    );
+  }
+  assert.equal(await checkOrder(client, await snapshot(record)), "checked");
+  const final = await snapshot(record);
+  assert.equal(final.status, "canceled");
+  assert.equal(final.closeAction, null);
+  assert.equal(final.listing.status, "withdrawn");
+  assert.equal((await availability()).remaining, 1);
+}
+console.log(
+  "PASS withdrawal locks the confirmed listing or ad until checkout closes",
+);
+
+for (const outcome of [
+  "expiry",
+  "webhook",
+  "edited",
+  "withdraw",
+  "paid",
+  "withdraw-paid",
+]) {
+  const paid = outcome.endsWith("paid");
   const name = "deferred-" + outcome;
   const record = await checkout(name, "featured");
   const request = {
-    action: outcome === "withdraw" ? "withdraw" : "free",
+    action: outcome.startsWith("withdraw") ? "withdraw" : "free",
     revision: await val(
       "select revision from software_submissions where id=$1",
       record.id,
@@ -877,7 +967,30 @@ for (const outcome of ["expiry", "webhook", "withdraw", "paid"]) {
   );
   const pending = await snapshot(record);
   assert.equal(pending.status, "pending");
+  assert.equal(pending.closeAction, request.action);
   assert.deepEqual(pending.listing, { status: "draft", tier: "featured" });
+  if (outcome === "edited") {
+    // The first instruction still closes the checkout. It no longer applies
+    // to the edited draft and cannot be replaced by a second tab's request.
+    assert.equal(
+      await val(
+        "select change_submission($1,$2,$3,'prod','edit',$4)",
+        record.id,
+        owner.id,
+        request.revision,
+        { tagline: "New draft before expiry" },
+      ),
+      "ok",
+    );
+    assert.equal((await snapshot(record)).closeAction, "cancel");
+    assert.deepEqual(
+      await act(record, "cancel", {
+        action: "withdraw",
+        revision: request.revision + 1,
+      }),
+      { action: "cancel" },
+    );
+  }
   if (paid) {
     const receipt = await featuredReceipt(record);
     adapter.lookupPayment = async (id) =>
@@ -895,12 +1008,21 @@ for (const outcome of ["expiry", "webhook", "withdraw", "paid"]) {
   }
   const due = await snapshot(record);
   assert.equal(due.status, outcome === "webhook" ? "expired" : "pending");
+  assert.equal(
+    due.closeAction,
+    outcome === "edited" ? "cancel" : request.action,
+  );
   assert.equal(await checkOrder(client, due), "checked");
   assert.equal(await checkOrder(client, due), "skipped");
   assert.equal(await act(record, "cancel", request), null);
   const final = await snapshot(record);
   assert.equal(final.status, paid ? "paid" : "canceled");
+  assert.equal(final.closeAction, null);
   assert.equal(final.payments[0].status, paid ? "succeeded" : "expired");
+  if (outcome === "edited") {
+    assert.deepEqual(final.listing, { status: "draft", tier: "featured" });
+    continue;
+  }
   if (outcome === "withdraw") {
     assert.deepEqual(final.listing, { status: "withdrawn", tier: "featured" });
     continue;
@@ -984,8 +1106,20 @@ for (const deferred of [false, true]) {
   );
   form.set("revision", String(revision));
   if (deferred) {
-    await submit();
-    assert.equal((await snapshot(record)).status, "pending");
+    const message = await submit();
+    assert.match(message, /switch to Free Listing/);
+    const pending = await snapshot(record);
+    assert.equal(pending.status, "pending");
+    assert.equal(pending.closeAction, "free");
+    // A duplicate form must read the nested order's existing instruction
+    // before querying for conflicts or contacting the payment provider.
+    let repeatedCheck = false;
+    afterConflictCheck = async () => {
+      repeatedCheck = true;
+    };
+    assert.equal(await submit(), message);
+    afterConflictCheck = undefined;
+    assert.equal(repeatedCheck, false);
     await expire(record);
   }
   // A second tab commits a real edit after the application precheck and
@@ -994,6 +1128,11 @@ for (const deferred of [false, true]) {
   afterConflictCheck = async (sid) => {
     afterConflictCheck = undefined;
     assert.equal(sid, record.id);
+    if (deferred) {
+      const expired = await snapshot(record);
+      assert.equal(expired.status, "expired");
+      assert.equal(expired.closeAction, "free");
+    }
     assert.equal(
       await val(
         "select change_submission($1,$2,$3,'prod','edit',$4)",
@@ -1004,6 +1143,7 @@ for (const deferred of [false, true]) {
       ),
       "ok",
     );
+    assert.equal((await snapshot(record)).closeAction, null);
   };
   const calls = () => conversions.filter(([oid]) => oid === record.orderId);
   if (deferred) {
@@ -1014,6 +1154,7 @@ for (const deferred of [false, true]) {
   const closed = await snapshot(record);
   assert.equal(afterConflictCheck, undefined);
   assert.equal(closed.status, "canceled");
+  assert.equal(closed.closeAction, null);
   assert.equal(await checkOrder(client, closed), "skipped");
   assert.ok(await submit()); // stale form must not borrow the latest revision
   assert.deepEqual(calls(), [[record.orderId, revision, false]]);

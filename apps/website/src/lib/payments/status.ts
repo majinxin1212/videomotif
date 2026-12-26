@@ -1,8 +1,16 @@
 import type { OrderStatus } from "./types";
+import type { CloseRequest } from "./closure-request";
+
+export const closingLabels = {
+  withdrawing: "Withdrawing",
+  canceling: "Canceling",
+  switching: "Switching to free",
+} as const;
 
 export function paymentStatus(
   order: {
     status: OrderStatus;
+    closeAction?: CloseRequest["action"] | null;
     payment_cases: unknown;
     checkFailed?: boolean;
     confirming_at?: string | null;
@@ -18,6 +26,13 @@ export function paymentStatus(
       ),
   );
   if (review && order.status !== "refunded") return "review";
+  // The buyer's instruction can outlive the deadline until Waffo confirms
+  // closure. Never give it precedence over a settled charge or a dispute.
+  if (order.status === "pending" || order.status === "expired") {
+    if (order.closeAction === "withdraw") return "withdrawing";
+    if (order.closeAction === "cancel") return "canceling";
+    if (order.closeAction === "free") return "switching";
+  }
   if (
     order.status === "pending" &&
     (returned ||

@@ -15,6 +15,7 @@ import {
 import { requireAccount } from "@/lib/auth/server";
 import { pageMetadata } from "@/lib/metadata";
 import { orderDestination } from "@/lib/payments/order-links";
+import { pendingMessage } from "@/lib/payments/closure-request";
 import { mySubmission, type SubmissionRow } from "@/lib/submissions/list";
 import { submissionPresentation } from "@/lib/submissions/presentation";
 import { ownerOptions } from "@/lib/submissions/review";
@@ -41,6 +42,9 @@ function guidance(
     )
   )
     return "Refund review in progress. Check your order for updates.";
+  if (state.status === "review")
+    return "Check your order for updates before making any changes.";
+  if (state.closeAction) return pendingMessage({ action: state.closeAction });
   if (state.upgradePending)
     return "Your free listing keeps its review status until the upgrade is paid.";
   switch (row.status) {
@@ -81,7 +85,7 @@ function ReviewSummary({
           : control) + " min-h-11 w-full"
       }
     >
-      {pay ? "Payment options" : "View order"}
+      <span>{pay ? "Payment options" : "View order"}</span>
       <ArrowRight aria-hidden size={16} />
     </Link>
   );
@@ -95,12 +99,20 @@ function ReviewSummary({
           {row.review_note}
         </p>
       )}
-      {hint && <p className="mt-3 leading-6 text-ink-2">{hint}</p>}
+      {hint && (
+        <p key={hint} className="mt-3 leading-6 text-ink-2">
+          {hint}
+        </p>
+      )}
       {row.status === "approved" && <DeliveryStatus row={row} />}
       <SubmissionFacts row={row} state={state} />
       <div className="mt-5 grid gap-2 border-t border-dashed pt-5 empty:hidden">
         {pay && orderLink}
-        <EditControls row={row} key={row.revision}>
+        <EditControls
+          row={row}
+          key={row.revision}
+          closeAction={state.closeAction}
+        >
           {!pay && orderLink}
           {canSwitchToFree && order && (
             <SwitchToFree
@@ -180,7 +192,7 @@ export default async function SubmissionDetails({
       <SubmissionDetailsLayout
         row={row}
         state={state}
-        summary={<ReviewSummary row={row} state={state} />}
+        summary={<ReviewSummary key={state.status} row={row} state={state} />}
       />
     </AccountFrame>
   );

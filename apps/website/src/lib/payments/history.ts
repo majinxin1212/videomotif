@@ -30,7 +30,7 @@ export async function orderHistory(
   const start = (page - 1) * pageSize;
   const query = accountOrders(
     db,
-    "id,order_no,user_id,item_name,created_at,status,expires_at,confirming_at,payment_cases,sku,amount_cents,charged_cents,refunded_cents,currency",
+    "id,order_no,user_id,item_name,created_at,status,expires_at,confirming_at,payment_cases,sku,amount_cents,charged_cents,refunded_cents,currency,closeAction:checkout_close_action",
     userId,
   );
   if (filters?.group === "listing") query.like("sku", "submit:%");
@@ -56,7 +56,7 @@ export async function readAccountOrder(
 ) {
   const { data, error } = await accountOrders(
     db,
-    "id, order_no, user_id, item_name, buyer_email, submission_id, status, sku, mode, created_at, paid_at, amount_cents, charged_cents, refunded_cents, currency, payment_cases, confirming_at, expires_at, listing:software_submissions(tier,status),payments(id, provider, mode, status, provider_payment_id, checkout_session_id, checkout_url, expires_at)",
+    "id, order_no, user_id, item_name, buyer_email, submission_id, status, sku, mode, created_at, paid_at, amount_cents, charged_cents, refunded_cents, currency, payment_cases, confirming_at, expires_at, closeAction:checkout_close_action,listing:software_submissions(tier,status),payments(id, provider, mode, status, provider_payment_id, checkout_session_id, checkout_url, expires_at)",
     userId,
   )
     .eq("id", id)

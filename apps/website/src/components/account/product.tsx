@@ -19,12 +19,14 @@ export function StatusBadge({
   icon: LucideIcon;
   color: string;
 }) {
+  // Browser translation can replace text nodes. Remount the badge on change.
   return (
     <span
+      key={label}
       className={`inline-flex w-fit shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium max-[360px]:px-2 ${color}`}
     >
       <Icon aria-hidden size={14} className="max-[360px]:hidden" />
-      {label}
+      <span>{label}</span>
     </span>
   );
 }

@@ -23,11 +23,12 @@ export interface OrderSnapshot extends PaymentOrderIdentity {
   }[];
 }
 
-// Both the status page and the cron read the trusted identity once. The
+// The status page, sponsor inventory and cron read the trusted identity once. The
 // fulfillment RPC rechecks it against the locked rows at the point of write.
 export async function checkOrder(
   db: PaymentDatabase,
   order: OrderSnapshot,
+  hold?: { checked_at: string | null },
 ): Promise<"checked" | "skipped" | "unavailable"> {
   const adapter = order.payments
     .filter((p) => p.mode === order.mode)
@@ -44,15 +45,23 @@ export async function checkOrder(
   const cutoff = new Date(
     now - (order.status === "pending" ? 5000 : 60000),
   ).toISOString();
-  const claim = await db
+  const query = db
     .from("orders")
     .update({ checked_at: new Date(now).toISOString() })
     .eq("id", order.id)
     .eq("mode", order.mode)
     .eq("status", order.status)
-    .or(`checked_at.is.null,checked_at.lt.${cutoff}`)
-    .select("id")
-    .maybeSingle();
+    .or(`checked_at.is.null,checked_at.lt.${cutoff}`);
+  // Several inventory readers can observe the same overdue checkout. Only
+  // the first may claim it, even if another reader stalls beyond the cutoff.
+  if (hold) {
+    query
+      .is("confirming_at", null)
+      .lte("expires_at", new Date(now).toISOString());
+    if (hold.checked_at === null) query.is("checked_at", null);
+    else query.eq("checked_at", hold.checked_at);
+  }
+  const claim = await query.select("id").maybeSingle();
   if (claim.error) throw claim.error;
   if (!claim.data) return "skipped";
 

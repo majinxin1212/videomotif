@@ -103,7 +103,10 @@ export async function actOnCheckout(
 ) {
   const read = () => readAccountOrder(db, userId, id, orderNo);
   const order = await read();
-  if (!order || paymentStatus(order) !== "pending") return null;
+  // The action still needs the original instruction (including its revision)
+  // on a retry. Use the payment's own state for the provider check.
+  if (!order || paymentStatus({ ...order, closeAction: null }) !== "pending")
+    return null;
   const attempt = activeAttempt(order);
   const adapter = attempt && getPaymentAdapter(attempt.provider);
   if (!attempt || !adapter?.isConfigured() || adapter.mode !== order.mode)
@@ -114,11 +117,20 @@ export async function actOnCheckout(
     return null;
   }
   const current = await read();
-  if (!current || paymentStatus(current) !== "pending") return null;
+  if (
+    !current ||
+    paymentStatus({ ...current, closeAction: null }) !== "pending"
+  )
+    return null;
   const latest = activeAttempt(current);
   if (!latest || latest.id !== attempt.id) return null;
   const closing = await closeRequest(db, current, attempt.id);
-  if (closing) return action === "resume" ? null : closing;
+  if (closing) {
+    if (action === "resume") return null;
+    return current.closeAction === "cancel"
+      ? { action: "cancel" as const }
+      : closing;
+  }
   if (action === "cancel" || staleUpgrade(current)) {
     return (
       (await closeCheckout(

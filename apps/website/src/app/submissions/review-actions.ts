@@ -30,8 +30,7 @@ const errors: Record<string, string> = {
     "This submission has changed. Refresh the page and review the latest version.",
   locked: "This action is unavailable at the current review stage.",
   reason: "Enter a reason of up to 1,000 characters.",
-  duplicate:
-    "This website or profile address is already in use.",
+  duplicate: "This website or profile address is already in use.",
   payment:
     "Payment could not be confirmed. Check My orders before resubmitting.",
   checkout:
@@ -75,7 +74,7 @@ export async function updateReview(form: FormData): Promise<string | null> {
       const { data: row, error } = await db
         .from("software_submissions")
         .select(
-          "id,user_id,tier,official_url,description,status,revision,allow_resubmit,refund_review,orders(id,order_no,user_id,mode,status,confirming_at,expires_at,payment_cases)",
+          "id,user_id,tier,official_url,description,status,revision,allow_resubmit,refund_review,orders(id,order_no,user_id,mode,status,confirming_at,expires_at,payment_cases,closeAction:checkout_close_action)",
         )
         .eq("id", sid)
         .eq("user_id", account.id)
@@ -87,6 +86,11 @@ export async function updateReview(form: FormData): Promise<string | null> {
         (o) => o.user_id === account.id && o.mode === mode,
       );
       if (row.tier !== "free" && !orders.length) return unavailable;
+      const closing = orders.find((order) => order.closeAction)?.closeAction;
+      if (closing && (closing === "withdraw" || operation === "withdraw")) {
+        revalidatePath("/submissions", "layout");
+        return pendingMessage({ action: closing });
+      }
       if (operation === "withdraw") {
         if (!options.withdraw) return errors.locked;
         for (const order of orders) {
@@ -100,8 +104,11 @@ export async function updateReview(form: FormData): Promise<string | null> {
             "cancel",
             { action: "withdraw", revision },
           );
-          if (pending && typeof pending !== "string")
+          if (pending && typeof pending !== "string") {
+            revalidatePath("/submissions", "layout");
+            revalidatePath("/payment", "layout");
             return pendingMessage(pending);
+          }
           const check = await db
             .from("orders")
             .select("status")
@@ -164,7 +171,15 @@ export async function updateReview(form: FormData): Promise<string | null> {
       revalidatePath("/categories", "layout");
       revalidatePath("/sitemap.xml");
     }
-  } catch {
+  } catch (error) {
+    if (error && typeof error === "object" && "code" in error) {
+      if (error.code === "VM001" || error.code === "VM002") {
+        revalidatePath("/submissions", "layout");
+        return error.code === "VM001"
+          ? pendingMessage({ action: "withdraw" })
+          : errors.stale;
+      }
+    }
     return "Couldn’t confirm this change. Refresh the page before trying again.";
   }
   revalidatePath("/submissions", "layout");

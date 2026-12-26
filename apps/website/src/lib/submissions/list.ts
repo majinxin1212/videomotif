@@ -10,7 +10,7 @@ import { paymentDatabase, type PaymentDatabase } from "@/lib/payments/database";
 import { isReviewer } from "./review-access";
 
 const listFields =
-  "id,user_id,name,official_url,tier,status,created_at,orders(id,sku,order_no,status,confirming_at,expires_at,payment_cases,created_at,paid_at)";
+  "id,user_id,name,official_url,tier,status,created_at,orders(id,sku,order_no,status,confirming_at,expires_at,payment_cases,created_at,paid_at,closeAction:checkout_close_action)";
 const detailFields =
   `${listFields},published_at,first_published_at,ad_slot,ad_start,ad_end,listing_slug,tagline,category,revision,review_note,allow_resubmit,refund_review,modified_at,resubmitted_at,pricing_model,platforms,pricing_url,logo_url,screenshot_url,demo_video_url,backlink_url,promo_code,description,free_export_max,watermark,contact_email,submission_events(revision,action,feedback,changed_fields,created_at)` as const;
 

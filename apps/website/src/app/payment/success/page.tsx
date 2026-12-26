@@ -10,8 +10,7 @@ import { isSubmissionId } from "@/lib/account/list-links";
 import { pageMetadata } from "@/lib/metadata";
 import { PAYMENT_CATALOG } from "@/lib/payments/catalog";
 import { activeAttempt } from "@/lib/payments/checkout-control";
-import { closeRequest, pendingMessage } from "@/lib/payments/closure-request";
-import { paymentDatabase } from "@/lib/payments/database";
+import { pendingMessage } from "@/lib/payments/closure-request";
 import {
   historyUrl,
   orderDestination,
@@ -21,6 +20,7 @@ import {
 import { paymentSummary } from "@/lib/payments/order-view";
 import { reconcileOrder } from "@/lib/payments/reconcile";
 import { getPaymentAdapter } from "@/lib/payments/registry";
+import { closingLabels } from "@/lib/payments/status";
 import type { PaymentSku } from "@/lib/payments/types";
 import {
   control,
@@ -130,13 +130,15 @@ function PaymentSummary({
           orderNo={order.order_no}
           resumable={!!activeAttempt(order)?.checkout_url}
         />
-      ) : status === "confirming" ? (
+      ) : status === "confirming" || status in closingLabels ? (
         <>
-          <RefreshPending
-            key={order.id}
-            orderNo={order.order_no}
-            failed={"checkFailed" in order && !!order.checkFailed}
-          />
+          {status === "confirming" && (
+            <RefreshPending
+              key={order.id}
+              orderNo={order.order_no}
+              failed={"checkFailed" in order && !!order.checkFailed}
+            />
+          )}
           <a
             href={refreshUrl}
             className={control + " mt-5 min-h-11 w-full print:hidden"}
@@ -194,15 +196,19 @@ export default async function PaymentSuccessPage({
         </div>
       </OrderFrame>
     );
-  const resolved = paymentStatus(order, returned);
-  const active = activeAttempt(order);
-  const request =
-    order.status === "pending" && resolved !== "review" && active
-      ? await closeRequest(paymentDatabase(), order, active.id).catch(
-          () => undefined,
-        )
-      : null;
-  const status = request !== null ? "confirming" : resolved;
+  const status = paymentStatus(order, returned);
+  const closing = status in closingLabels;
+  const message =
+    closing && order.closeAction
+      ? pendingMessage({ action: order.closeAction })
+      : orderGuidance(order, status);
+  const expiryLabel = closing
+    ? "Checkout expiry"
+    : status === "expired"
+      ? "Expired on"
+      : status === "pending"
+        ? "Payment due by"
+        : null;
   const submission = isSubmissionId(order.submission_id)
     ? "/submissions/" + order.submission_id
     : null;
@@ -219,9 +225,7 @@ export default async function PaymentSuccessPage({
       >
         <AccountDetails
           product={<Product sku={order.sku} item={order.item_name} large />}
-          description={
-            request ? pendingMessage(request) : orderGuidance(order, status)
-          }
+          description={message && <span key={message}>{message}</span>}
           link={
             <Link
               href={submission ?? "/submissions"}
@@ -257,13 +261,9 @@ export default async function PaymentSuccessPage({
                 <dt>Paid on</dt>
                 <dd>{paidOn}</dd>
               </div>
-            ) : !paidOn &&
-              order.expires_at &&
-              (status === "pending" || status === "expired") ? (
+            ) : !paidOn && order.expires_at && expiryLabel ? (
               <div>
-                <dt>
-                  {status === "expired" ? "Expired on" : "Payment due by"}
-                </dt>
+                <dt key={expiryLabel}>{expiryLabel}</dt>
                 <dd>{dateText(order.expires_at, true)}</dd>
               </div>
             ) : null}

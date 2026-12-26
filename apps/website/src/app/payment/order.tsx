@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { orderProduct } from "@/lib/payments/order-view";
 import type { PaymentSku } from "@/lib/payments/types";
-import type { paymentStatus } from "@/lib/payments/status";
+import { closingLabels, type paymentStatus } from "@/lib/payments/status";
 
 export { paymentStatus } from "@/lib/payments/status";
 
@@ -28,6 +28,9 @@ const statuses = {
   paid: ["Paid", CheckCircle2, "bg-success-container text-success-text"],
   pending: ["Awaiting payment", Clock3, waiting],
   confirming: ["Confirming payment", FileClock, waiting],
+  withdrawing: [closingLabels.withdrawing, FileClock, waiting],
+  canceling: [closingLabels.canceling, FileClock, waiting],
+  switching: [closingLabels.switching, FileClock, waiting],
   review: ["Under review", ShieldAlert, waiting],
   expired: ["Expired", TimerOff, neutral],
   canceled: ["Canceled", CircleX, neutral],

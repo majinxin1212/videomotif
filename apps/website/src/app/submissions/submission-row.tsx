@@ -36,7 +36,9 @@ export function SubmissionListRow({
         order || onHold ? (
           <span className="text-right text-[13px] font-medium leading-5 max-[375px]:text-xs md:max-lg:max-w-20 lg:text-sm">
             <span className="sr-only">Payment </span>
-            {onHold ? "On hold" : paymentLabel}
+            <span key={onHold ? "hold" : paymentLabel}>
+              {onHold ? "On hold" : paymentLabel}
+            </span>
           </span>
         ) : (
           <span aria-hidden className="hidden text-right text-ink-2 md:block">

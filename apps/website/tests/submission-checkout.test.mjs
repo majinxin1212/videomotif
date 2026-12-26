@@ -77,7 +77,12 @@ function stubStorage(t, prior = []) {
       return Response.json(prior);
     }
     if (url.pathname.endsWith("/rpc/sponsor_inventory"))
-      return Response.json({ remaining: 3, existing: null, next_end: null });
+      return Response.json({
+        remaining: 3,
+        existing: null,
+        next_end: null,
+        due: [],
+      });
     if (url.pathname.endsWith("/rpc/listing_conflict")) {
       assert.equal(JSON.parse(init.body).buyer, user.id);
       return Response.json(prior[0] ?? null);

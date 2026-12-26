@@ -49,6 +49,16 @@ export function SubmissionFacts({
               <Badge status={reviewer ? order.status : state.status} />
             </dd>
           </div>
+          {!reviewer && state.closeAction && order.expires_at && (
+            <div>
+              <dt>Checkout expiry</dt>
+              <dd>
+                <time dateTime={order.expires_at}>
+                  {dateText(order.expires_at, true)}
+                </time>
+              </dd>
+            </div>
+          )}
           <div>
             <dt>Order number</dt>
             <dd>

@@ -1,11 +1,12 @@
 import { PAYMENT_CATALOG } from "@/lib/payments/catalog";
 import { orderProduct } from "@/lib/payments/order-view";
-import { paymentStatus } from "@/lib/payments/status";
+import { closingLabels, paymentStatus } from "@/lib/payments/status";
 import type { PaymentSku } from "@/lib/payments/types";
 import type { SubmissionRow, SubmissionSummary } from "./list";
 import { listingPlan } from "./plans";
 
 const paymentLabels = {
+  ...closingLabels,
   paid: "Paid",
   partially_refunded: "Partial refund",
   pending: "Unpaid",
@@ -108,6 +109,10 @@ export function submissionPresentation(
   );
   const order = active ?? (row.tier === "free" ? null : row.orders[0]);
   const status = paymentStatus(order ?? null);
+  const closeAction =
+    order?.status === "pending" || order?.status === "expired"
+      ? (order.closeAction ?? null)
+      : null;
   const tier = listingPlan(row.tier, row.orders);
   const key = tier === "sponsored" ? order?.sku : "submit:" + tier;
   const sku: PaymentSku | undefined =
@@ -120,6 +125,7 @@ export function submissionPresentation(
   return {
     order,
     status,
+    closeAction,
     sku,
     label,
     paymentLabel: order
@@ -127,7 +133,8 @@ export function submissionPresentation(
       : tier === "free"
         ? "Free"
         : "—",
-    upgradePending: row.tier === "free" && active?.status === "pending",
+    upgradePending:
+      !closeAction && row.tier === "free" && active?.status === "pending",
     canSwitchToFree:
       row.status === "draft" &&
       ["fastpass", "featured"].includes(row.tier) &&
