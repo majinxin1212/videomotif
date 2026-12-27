@@ -1,3 +1,4 @@
+import { notifyPaidOrder } from "@/lib/notifications/paid-order";
 import { paymentDatabase, type PaymentDatabase } from "./database";
 import { finishClaimedHook } from "./inbox";
 import { detectWaffoMode } from "./providers/waffo-config";
@@ -104,7 +105,7 @@ export async function operate(
     return "invalid";
   const { data: item, error } = await db
     .from("payment_work")
-    .select("target,order_id,revision,stamp,issue,queue")
+    .select("target,order_id,status,revision,stamp,issue,queue")
     .eq("mode", mode)
     .eq("target", subject)
     .maybeSingle();
@@ -155,6 +156,16 @@ export async function operate(
     lookup_failed: failed,
   });
   if (reply.error || !reply.data?.outcome) return "stale";
+  // The RPC checks the pre-lookup status stamp while holding the order lock.
+  // A failed dispute lookup can still leave a successfully settled order.
+  if (
+    op === "check" &&
+    snapshot?.kind === "payment.succeeded" &&
+    (item.status === "pending" || item.status === "expired") &&
+    ["synced", "cases_unavailable"].includes(reply.data.outcome)
+  ) {
+    await notifyPaidOrder(db, item.order_id, mode);
+  }
   if (reply.data.outcome !== "claimed") return String(reply.data.outcome);
 
   try {

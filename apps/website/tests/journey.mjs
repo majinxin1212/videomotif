@@ -20,6 +20,7 @@ import { publicSponsor, toListingCard } from "@/lib/submissions/publication";
 const db = new PGlite();
 const migrations = new URL("../../../supabase/migrations/", import.meta.url);
 const receipts = new Map();
+const paymentCards = [];
 const rows = async (q, ...args) => (await db.query(q, args)).rows;
 const one = async (...args) => (await rows(...args))[0];
 const val = async (...args) => Object.values(await one(...args))[0];
@@ -54,7 +55,10 @@ create or replace function vm_mail.send_message(recipient text,body jsonb,reques
 begin insert into public.sent values($3,$1,$2); return 'accepted:'||request_key; end $$;`);
 Object.assign(process.env, {
   WAFFO_ENV: "prod",
-  VERCEL_ENV: "",
+  VERCEL_ENV: "production",
+  FEISHU_PAYMENT_WEBHOOK_URL: "https://local.invalid/feishu",
+  FEISHU_WEBHOOK_URL: "",
+  SUBMISSION_WEBHOOK_URL: "",
   NEXT_PUBLIC_SUPABASE_URL: "https://local.invalid",
   SUPABASE_SERVICE_ROLE_KEY: "fake",
 });
@@ -78,6 +82,10 @@ global.fetch = async (input, init) => {
   const url = new URL(input),
     p = url.searchParams;
   assert.equal(url.host, "local.invalid");
+  if (url.pathname === "/feishu" && init.method === "POST") {
+    paymentCards.push(JSON.parse(init.body));
+    return Response.json({ code: 0 });
+  }
   const resource = url.pathname.split("/").pop();
   const eq = (key) => {
     const value = p.get(key);
@@ -88,6 +96,19 @@ global.fetch = async (input, init) => {
     return value.slice(3);
   };
   try {
+    if (init.method === "GET" && resource === "orders" && p.has("status")) {
+      assert.equal(eq("mode"), "prod");
+      assert.equal(eq("status"), "paid");
+      return Response.json(
+        await rows(
+          `select id,order_no,sku,item_name,buyer_email,user_id,submission_id,charged_cents,currency,paid_at
+           from orders where id=$1 and mode=$2 and status=$3`,
+          eq("id"),
+          eq("mode"),
+          eq("status"),
+        ),
+      );
+    }
     if (init.method === "GET" && resource === "orders")
       return Response.json(
         await rows(
@@ -316,15 +337,29 @@ async function receive(eventType, data, snapshot) {
   const headers = new Headers({
     "X-Waffo-Signature": "t=" + t + ",v1=" + signature,
   });
-  const deliver = async () =>
-    processPaymentHook(
+  const deliver = async () => {
+    const result = await processPaymentHook(
       paymentDatabase(),
       { ...adapter, lookupPayment: async () => snapshot },
       await adapter.verifyAndParseWebhook(body, headers),
     );
+    await result.notify?.();
+    return result;
+  };
   const result = await deliver();
   assert.equal((await deliver()).reason, "duplicate");
   return result.updated;
+}
+function receivePayment(evt) {
+  return receive(
+    "order.completed",
+    {
+      orderMerchantExternalId: evt.orderId,
+      orderId: evt.providerOrderId,
+      paymentId: evt.providerPaymentId,
+    },
+    evt,
+  );
 }
 for (const tier of ["free", "fastpass", "featured", "1m", "3m", "6m"]) {
   const ad = tier.endsWith("m"),
@@ -397,6 +432,7 @@ for (const tier of ["free", "fastpass", "featured", "1m", "3m", "6m"]) {
         tier
       ],
     );
+    const discountCents = tier === "fastpass" ? 210 : 0;
     const evt = {
       provider: "waffo",
       mode: "prod",
@@ -404,7 +440,7 @@ for (const tier of ["free", "fastpass", "featured", "1m", "3m", "6m"]) {
       eventId: uuid(),
       orderId,
       providerOrderId: o.order_no,
-      amountCents: o.amount_cents,
+      amountCents: o.amount_cents - discountCents,
       providerPaymentId: uuid(),
       attemptId: a.id,
       orderNo: o.order_no,
@@ -412,7 +448,7 @@ for (const tier of ["free", "fastpass", "featured", "1m", "3m", "6m"]) {
       submissionId: id,
       subtotalCents: o.amount_cents,
       listCents: o.amount_cents,
-      discountCents: 0,
+      discountCents,
       refundedCents: 0,
       currency: "USD",
       checkoutSessionId: a.checkout_session_id,
@@ -423,19 +459,35 @@ for (const tier of ["free", "fastpass", "featured", "1m", "3m", "6m"]) {
       false,
     );
     assert.equal((await sub()).status, "draft");
-    assert.equal(
-      await receive(
-        "order.completed",
-        {
-          orderMerchantExternalId: orderId,
-          orderId: evt.providerOrderId,
-          paymentId: evt.providerPaymentId,
-        },
-        evt,
-      ),
-      true,
-    );
+    assert.equal(paymentCards.length, receipts.size - 1);
+    assert.equal(await receivePayment(evt), true);
     assert.equal((await applyPaymentWebhookEvent(evt)).updated, false);
+    assert.equal(paymentCards.length, receipts.size);
+    const { msg_type, card } = paymentCards.at(-1);
+    assert.equal(msg_type, "interactive");
+    assert.equal(card.header.template, "green");
+    const title = card.header.title.content;
+    assert.match(title, /VideoMotif/);
+    assert.ok(title.includes(`$${(evt.amountCents / 100).toFixed(2)}`));
+    const plan =
+      { fastpass: "Fastpass Listing", featured: "Featured Listing" }[tier] ??
+      "Sponsor Slot";
+    assert.ok(title.includes(plan));
+    const content = JSON.stringify(card.elements);
+    for (const value of [
+      form.name,
+      orderId,
+      o.order_no,
+      id,
+      "USD",
+      ad ? "sponsor" : "tool",
+    ]) {
+      assert.ok(content.includes(value), value);
+    }
+    assert.ok(!content.includes(form.contactEmail));
+    assert.ok(!content.includes(owner.id));
+    assert.ok(!content.includes(owner.email));
+    assert.ok(content.includes("v•••@example.org"));
     assert.equal(
       await val("select status from orders where id=$1", orderId),
       "paid",
@@ -557,6 +609,8 @@ for (const tier of ["6m", "featured"]) {
   );
 }
 assert.equal(await val("select count(*)::int from active_sponsors"), 2);
+assert.equal(paymentCards.length, receipts.size);
+console.log("PASS Feishu charged amounts, duplicate callbacks and refunds");
 console.log("PASS full refunds, slot release and late success callbacks");
 
 async function checkout(name, tier, account = owner, address) {
@@ -946,6 +1000,7 @@ for (const outcome of [
   "withdraw-paid",
 ]) {
   const paid = outcome.endsWith("paid");
+  const cardsBefore = paymentCards.length;
   const name = "deferred-" + outcome;
   const record = await checkout(name, "featured");
   const request = {
@@ -991,8 +1046,8 @@ for (const outcome of [
       { action: "cancel" },
     );
   }
+  const receipt = paid ? await featuredReceipt(record) : null;
   if (paid) {
-    const receipt = await featuredReceipt(record);
     adapter.lookupPayment = async (id) =>
       id === record.orderId ? receipt : null;
   } else {
@@ -1014,6 +1069,12 @@ for (const outcome of [
   );
   assert.equal(await checkOrder(client, due), "checked");
   assert.equal(await checkOrder(client, due), "skipped");
+  if (paid) {
+    // Reconciliation already settled this order before the signed callback.
+    assert.equal(paymentCards.length, cardsBefore + 1);
+    assert.equal(await receivePayment(receipt), false);
+  }
+  assert.equal(paymentCards.length, cardsBefore + Number(paid));
   assert.equal(await act(record, "cancel", request), null);
   const final = await snapshot(record);
   assert.equal(final.status, paid ? "paid" : "canceled");

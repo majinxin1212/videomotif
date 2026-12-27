@@ -1,13 +1,16 @@
 import { PAYMENT_CATALOG } from "./catalog";
 import type { PaymentSku } from "./types";
 
-// The checkout snapshot stores "<plan> — <submitted name>". Keep additional
-// dashes in the submitted name and fall back to the plan for older orders.
+// The checkout snapshot stores "<plan> — <submitted name>".
+export function orderItemName(item?: string | null) {
+  return item?.split(" — ").slice(1).join(" — ").trim();
+}
+
 export function orderProduct(sku: PaymentSku, item?: string | null) {
   const plan = PAYMENT_CATALOG[sku].label
     .replace("VideoMotif ", "")
     .replace(/ \((.+)\)$/, " · $1");
-  const name = item?.split(" — ").slice(1).join(" — ").trim();
+  const name = orderItemName(item);
   return { title: name || plan, subtitle: name ? plan : "VideoMotif" };
 }
 

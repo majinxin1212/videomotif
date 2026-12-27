@@ -1,3 +1,4 @@
+import { notifyPaidOrder } from "@/lib/notifications/paid-order";
 import { notifyPaymentWebhook } from "@/lib/notifications/webhook";
 import { paymentDatabase, type PaymentDatabase } from "./database";
 import { getPaymentAdapter } from "./registry";
@@ -91,7 +92,16 @@ export async function finishClaimedHook(
       currency: event.currency,
       rawEventType: event.rawEventType,
     };
-    return { ...result, notify: () => notifyPaymentWebhook(notification) };
+    return {
+      ...result,
+      async notify() {
+        await Promise.all([
+          notifyPaymentWebhook(notification),
+          notification.kind === "payment.succeeded" &&
+            notifyPaidOrder(db, notification.orderId, adapter.mode),
+        ]);
+      },
+    };
   }
   return result;
 }

@@ -146,9 +146,17 @@ function buildFeishuPaymentCard(payload: PaymentNotificationPayload) {
 
 async function postFeishuWebhook(cardBody: Record<string, unknown>) {
   const url = process.env.FEISHU_WEBHOOK_URL?.trim();
-  if (!url) return;
+  // A dedicated paid-order bot must not receive submissions or duplicate alerts.
+  if (!url || url === process.env.FEISHU_PAYMENT_WEBHOOK_URL?.trim()) return;
 
-  const secret = process.env.FEISHU_WEBHOOK_SECRET?.trim();
+  await sendFeishuCard(url, cardBody, process.env.FEISHU_WEBHOOK_SECRET?.trim());
+}
+
+export async function sendFeishuCard(
+  url: string,
+  cardBody: Record<string, unknown>,
+  secret?: string,
+) {
   const body: Record<string, unknown> = { ...cardBody };
 
   if (secret) {
@@ -159,36 +167,31 @@ async function postFeishuWebhook(cardBody: Record<string, unknown>) {
 
   const res = await fetch(url, {
     method: "POST",
+    redirect: "error",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(5000),
   });
 
   if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    console.warn(
-      "[notifications] Feishu webhook HTTP error:",
-      res.status,
-      text.slice(0, 300),
-    );
-    return;
+    console.warn("[notifications] Feishu webhook HTTP error:", res.status);
+    return false;
   }
 
   const json = (await res.json().catch(() => null)) as {
     code?: number;
     StatusCode?: number;
-    msg?: string;
-    StatusMessage?: string;
   } | null;
 
-  const code = json?.code ?? json?.StatusCode ?? 0;
+  const code = json?.code ?? json?.StatusCode;
   if (code !== 0) {
     console.warn(
       "[notifications] Feishu webhook rejected payload:",
-      code,
-      json?.msg ?? json?.StatusMessage ?? "unknown error",
+      code ?? "invalid response",
     );
+    return false;
   }
+  return true;
 }
 
 async function postGenericWebhook(

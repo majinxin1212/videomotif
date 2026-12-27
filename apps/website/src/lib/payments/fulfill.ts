@@ -1,3 +1,4 @@
+import { notifyPaidOrder } from "@/lib/notifications/paid-order";
 import { paymentDatabase, type PaymentDatabase } from "./database";
 import type { NormalizedWebhookEvent } from "./types";
 
@@ -16,16 +17,17 @@ export async function applyPaymentWebhookEvent(
     return { updated: false, reason: `ignored:${event.rawEventType}` };
   }
 
-  const { data, error } = await (db ?? paymentDatabase()).rpc(
-    "apply_payment_event",
-    {
-      evt: event,
-    },
-  );
+  const client = db ?? paymentDatabase();
+  const { data, error } = await client.rpc("apply_payment_event", {
+    evt: event,
+  });
   if (error || typeof data?.updated !== "boolean") {
     throw new Error(
       `Payment transaction failed: ${error?.code ?? "empty response"}`,
     );
+  }
+  if (event.kind === "payment.succeeded" && data.updated && data.orderId) {
+    await notifyPaidOrder(client, data.orderId, event.mode);
   }
   return data;
 }
