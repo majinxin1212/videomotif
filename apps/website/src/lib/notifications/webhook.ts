@@ -80,7 +80,7 @@ function buildFeishuSubmissionCard(payload: SubmissionNotificationPayload) {
   const paymentSummary = payload.paymentProvider
     ? `${payload.paymentStatus} (${payload.paymentProvider})`
     : payload.paymentStatus;
-  if(payload.paymentProvider) lines.push(`**Payment:** ${paymentSummary}`);
+  if (payload.paymentProvider) lines.push(`**Payment:** ${paymentSummary}`);
   lines.push(
     `**ID:** \`${payload.submissionId}\` · **Storage:** \`${payload.storage}\``,
   );
@@ -149,14 +149,22 @@ async function postFeishuWebhook(cardBody: Record<string, unknown>) {
   // A dedicated paid-order bot must not receive submissions or duplicate alerts.
   if (!url || url === process.env.FEISHU_PAYMENT_WEBHOOK_URL?.trim()) return;
 
-  await sendFeishuCard(url, cardBody, process.env.FEISHU_WEBHOOK_SECRET?.trim());
+  await sendFeishuCard(
+    url,
+    cardBody,
+    process.env.FEISHU_WEBHOOK_SECRET?.trim(),
+  );
 }
 
-export async function sendFeishuCard(
+// A lost response does not mean the card was lost. Only retry failures
+// known to have happened before acceptance, never a generic timeout or 5xx.
+type FeishuResult = "sent" | "rejected" | "unknown" | "retry";
+
+async function postFeishuCardOnce(
   url: string,
   cardBody: Record<string, unknown>,
   secret?: string,
-) {
+): Promise<FeishuResult> {
   const body: Record<string, unknown> = { ...cardBody };
 
   if (secret) {
@@ -165,33 +173,66 @@ export async function sendFeishuCard(
     body.sign = signFeishuWebhook(secret, timestamp);
   }
 
-  const res = await fetch(url, {
-    method: "POST",
-    redirect: "error",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(5000),
-  });
-
-  if (!res.ok) {
-    console.warn("[notifications] Feishu webhook HTTP error:", res.status);
-    return false;
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      redirect: "error",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(5000),
+    });
+  } catch (error) {
+    const cause = error instanceof Error ? error.cause : null;
+    const code =
+      cause && typeof cause === "object" && "code" in cause ? cause.code : null;
+    if (
+      [
+        "EAI_AGAIN",
+        "ENOTFOUND",
+        "ECONNREFUSED",
+        "UND_ERR_CONNECT_TIMEOUT",
+      ].includes(String(code))
+    )
+      return "retry";
+    return "unknown";
   }
 
   const json = (await res.json().catch(() => null)) as {
     code?: number;
     StatusCode?: number;
   } | null;
-
   const code = json?.code ?? json?.StatusCode;
-  if (code !== 0) {
-    console.warn(
-      "[notifications] Feishu webhook rejected payload:",
-      code ?? "invalid response",
-    );
-    return false;
+  if (code === 0) return res.ok ? "sent" : "unknown";
+  if (res.status === 429 || code === 11232 || code === 99991400) return "retry";
+  console.warn(
+    "[notifications] Feishu response:",
+    res.status,
+    typeof code === "number" ? code : "invalid response",
+  );
+  if (typeof code === "number" || (res.status >= 400 && res.status < 500))
+    return "rejected";
+  return "unknown";
+}
+
+export async function sendFeishuCard(
+  url: string,
+  cardBody: Record<string, unknown>,
+  secret?: string,
+  retryDelays: readonly number[] = [],
+) {
+  let result = await postFeishuCardOnce(url, cardBody, secret);
+  for (const delay of retryDelays) {
+    if (result !== "retry") break;
+    await new Promise((resolve) => setTimeout(resolve, delay));
+    result = await postFeishuCardOnce(url, cardBody, secret);
   }
-  return true;
+  if (result === "sent") return true;
+  console.warn(
+    "[notifications] Feishu delivery:",
+    result === "retry" ? "retry limit reached" : result,
+  );
+  return false;
 }
 
 async function postGenericWebhook(

@@ -106,8 +106,9 @@ async function sendPaidOrder(
       url,
       paidOrderCard(data),
       process.env.FEISHU_PAYMENT_WEBHOOK_SECRET?.trim(),
+      [1200, 3500],
     );
-    if (!sent) console.warn("[notifications] Paid order rejected", orderId);
+    if (!sent) console.warn("[notifications] Paid order delivery unconfirmed", orderId);
   } catch {
     // A notification failure cannot undo settlement. Do not log the bot URL.
     console.warn("[notifications] Paid order notification failed", orderId);

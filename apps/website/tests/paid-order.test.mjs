@@ -5,6 +5,7 @@ import { notifyPaidOrder } from "@/lib/notifications/paid-order";
 import {
   notifyPaymentWebhook,
   notifySubmissionWebhook,
+  sendFeishuCard,
 } from "@/lib/notifications/webhook";
 import { applyPaymentWebhookEvent } from "@/lib/payments/fulfill";
 
@@ -96,6 +97,13 @@ test("Feishu failures cannot fail settlement or reveal the URL in logs", async (
       throw new Error(bot);
     },
     async () => new Response(bot, { status: 503 }),
+    async () => new Response("bad response"),
+    async () => {
+      throw new DOMException("slow", "TimeoutError");
+    },
+    async () => {
+      throw new TypeError("fetch failed", { cause: { code: "ECONNRESET" } });
+    },
     async () => Response.json({ code: 19021, msg: bot }),
   ]) {
     post.mock.mockImplementation(reply);
@@ -104,6 +112,8 @@ test("Feishu failures cannot fail settlement or reveal the URL in logs", async (
       db,
     );
     assert.equal(result.updated, true);
+    assert.equal(post.mock.callCount(), 1);
+    post.mock.resetCalls();
     const args = warn.mock.calls.at(-1).arguments;
     assert.ok(args.includes(order.id));
     assert.ok(
@@ -113,4 +123,46 @@ test("Feishu failures cannot fail settlement or reveal the URL in logs", async (
     );
     warn.mock.resetCalls();
   }
+});
+
+test("a rate-limited payment retries with a fresh signature and stops at the first success", async (t) => {
+  const { db, post, read } = setup(t);
+  process.env.FEISHU_PAYMENT_WEBHOOK_SECRET = "test-only";
+  post.mock.mockImplementationOnce(async () => Response.json({ code: 11232 }));
+  await notifyPaidOrder(db, order.id, "prod");
+  assert.equal(read.mock.callCount(), 1);
+  assert.equal(post.mock.callCount(), 2);
+  const [first, second] = post.mock.calls.map((call) =>
+    JSON.parse(call.arguments[1].body),
+  );
+  assert.deepEqual(first.card, second.card);
+  assert.ok(Number(second.timestamp) > Number(first.timestamp));
+  assert.notEqual(first.sign, second.sign);
+});
+
+test("retry budget is shared by connection failures and rate limits", async (t) => {
+  const { post } = setup(t);
+  t.mock.method(console, "warn", () => {});
+  post.mock.mockImplementation(async () => new Response(null, { status: 429 }));
+  post.mock.mockImplementationOnce(async () => {
+    throw new TypeError("fetch failed", {
+      cause: { code: "UND_ERR_CONNECT_TIMEOUT" },
+    });
+  });
+  assert.equal(await sendFeishuCard(bot, {}, undefined, [1, 1]), false);
+  assert.equal(post.mock.callCount(), 3);
+});
+
+test("an ambiguous outcome ends even an ongoing retry sequence", async (t) => {
+  const { post } = setup(t);
+  t.mock.method(console, "warn", () => {});
+  post.mock.mockImplementationOnce(
+    async () => new Response(null, { status: 429 }),
+  );
+  post.mock.mockImplementationOnce(
+    async () => new Response(null, { status: 504 }),
+    1,
+  );
+  assert.equal(await sendFeishuCard(bot, {}, undefined, [1, 1]), false);
+  assert.equal(post.mock.callCount(), 2);
 });

@@ -102,7 +102,7 @@ on conflict do nothing;
 2. Supabase 的 `pg_cron` 每分钟调用一次邮件任务，通过 `http` 扩展投递，每批最多 5 条。缺少密钥时暂停，可重试错误最多尝试 8 次，任务创建满 23 小时后停止投递。
 3. 使用 [review_mail_status.sql](supabase/operations/review_mail_status.sql) 检查任务和队列。`accepted` 表示 Resend 已接收，实际送达或退信请查邮件服务记录。
 
-[飞书收款通知](apps/website/src/lib/notifications/paid-order.ts)使用 Vercel Production 的 Secret `FEISHU_PAYMENT_WEBHOOK_URL`。若机器人启用签名校验，另设 `FEISHU_PAYMENT_WEBHOOK_SECRET`。仅正式环境下首次确认实收大于零的订单触发。卡片使用下单时的提交名称、实收金额和北京时间，部分隐藏购买邮箱和用户 ID。发送失败会记录日志，不影响入账，也不会自动补发。
+[飞书收款通知](apps/website/src/lib/notifications/paid-order.ts)使用 Vercel Production 的 Secret `FEISHU_PAYMENT_WEBHOOK_URL`。若机器人启用签名校验，另设 `FEISHU_PAYMENT_WEBHOOK_SECRET`。仅正式环境下首次确认实收大于零的订单触发。卡片使用下单时的提交名称、实收金额和北京时间，部分隐藏购买邮箱和用户 ID。飞书限流或连接建立前失败时，后台分别等待 1.2 秒和 3.5 秒，最多重试两次，每次重新签名。响应超时、连接中断或无法确认送达时只记录日志，避免重复通知。重试在同一次后台任务内完成，进程退出后不再补发。
 
 新提交及支付回调还可触发[服务通知](apps/website/src/lib/notifications/webhook.ts)。通用飞书机器人使用 `FEISHU_WEBHOOK_URL` 和可选的 `FEISHU_WEBHOOK_SECRET`。若与收款地址相同，仅发送收款通知。通用 JSON 通知使用 `SUBMISSION_WEBHOOK_URL`。配置 `SUBMISSION_WEBHOOK_SECRET` 后，服务端会对请求体计算 HMAC-SHA256 签名，以十六进制写入 `X-Webhook-Signature` 请求头。
 
