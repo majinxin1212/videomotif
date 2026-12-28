@@ -325,3 +325,9 @@
     }
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.software-sections) {
+    scroll-behavior: smooth;
+  }
+}

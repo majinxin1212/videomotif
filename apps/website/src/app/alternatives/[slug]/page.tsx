@@ -1,4 +1,5 @@
-import { serializeJsonLd } from "@/lib/json-ld";
+import { EditorChoices } from "@/components/directory/choice-guide";
+import { faqSchema, serializeJsonLd } from "@/lib/json-ld";
 import { SponsorStrip } from "@/components/directory/sponsor-strip";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -97,17 +98,7 @@ export default async function DynamicAlternativesPage({ params }: Props) {
           url: canonicalUrl(`/software/${alt.slug}`),
         })),
       },
-      {
-        "@type": "FAQPage",
-        mainEntity: faqs.map((faq) => ({
-          "@type": "Question",
-          name: faq.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: faq.answer,
-          },
-        })),
-      },
+      faqSchema(faqs),
     ],
   };
 
@@ -162,7 +153,7 @@ export default async function DynamicAlternativesPage({ params }: Props) {
                 className="inline-flex items-center gap-1.5 font-semibold text-foreground hover:text-link"
               >
                 <ShieldCheck size={14} className="shrink-0 text-primary" />
-                <span>Specs verified · {site.lastUpdated}</span>
+                <span>Updated {guide?.updatedAt ?? site.lastUpdated}</span>
               </Link>
               <Link
                 href={localePath(`/software/${editor.slug}`)}
@@ -177,6 +168,8 @@ export default async function DynamicAlternativesPage({ params }: Props) {
       </section>
 
       <div className="layout-frame mx-auto max-w-[1360px] space-y-14 pt-8">
+        <EditorChoices guide={guide?.choices} />
+
         {/* Bespoke "Why Creators Leave" + Migration Reality Check */}
         {guide && (
           <section className="space-y-5">

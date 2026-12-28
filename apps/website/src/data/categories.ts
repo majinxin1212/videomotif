@@ -1,7 +1,10 @@
+import type { ChoiceGuide } from "./choice-guide";
 import { compareDefaultDirectoryOrder } from "./featured";
-import { SOFTWARE_LIST, type SoftwareEditor } from "./software";
+import { SOFTWARE_LIST, type SoftwareEditor, type SoftwareFaq } from "./software";
 
 export interface SoftwareCategoryDefinition {
+  updatedAt?: string;
+  choices?: ChoiceGuide;
   slug: string;
   label: string;
   menuDescription: string;
@@ -22,7 +25,7 @@ export interface SoftwareCategoryDefinition {
   matches: (
     editor: Pick<SoftwareEditor, "platforms" | "categories">,
   ) => boolean;
-  faqs: { question: string; answer: string }[];
+  faqs: SoftwareFaq[];
 }
 
 export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
@@ -84,6 +87,30 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
   },
   {
     slug: "screen-recorders",
+    updatedAt: "2026-12-28",
+    choices: {
+      heading: "Which is the best screen recorder for Mac?",
+      options: [
+        {
+          href: "/software/obs-studio#requirements",
+          label: "OBS Studio · Recording requirements",
+          detail:
+            "OBS saves locally without a plan timer. Allow enough disk space and upload the file yourself.",
+        },
+        {
+          href: "/software/screen-studio",
+          label: "Screen Studio · Product demos",
+          detail:
+            "Screen Studio can zoom in on cursor movements so viewers can follow small controls.",
+        },
+        {
+          href: "/software/loom#export-limits",
+          label: "Loom · Quick feedback",
+          detail:
+            "Loom creates a share link. Starter limits each recording to five minutes.",
+        },
+      ],
+    },
     label: "Screen Recorders",
     menuDescription: "Tutorials, async demos & OBS",
     seoTitle: "Best Screen Recording Software Compared | VideoMotif",
@@ -97,6 +124,11 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
     iconKey: "monitor",
     matches: (e) => e.categories.includes("screen-recording"),
     faqs: [
+      {
+        question: "What should I check before recording a Mac tutorial?",
+        answer:
+          "Record a short test with the exact display, microphone and app you will use. Play it back to check system audio, cursor visibility and text size before recording the full lesson.",
+      },
       {
         question:
           "What is the best completely free screen recorder with no time limit?",
@@ -112,6 +144,36 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
   },
   {
     slug: "mobile-video-editors",
+    updatedAt: "2026-12-28",
+    choices: {
+      heading: "Which is the best free video editing app for iPhone?",
+      options: [
+        {
+          href: "/software/imovie",
+          label: "iMovie · iPhone camera footage",
+          detail:
+            "Choose iMovie for a simple cut with no added logo and 4K export from compatible footage.",
+        },
+        {
+          href: "/software/inshot#export-limits",
+          label: "InShot · Vertical social clips",
+          detail:
+            "Try InShot for resizing on iPhone or Android. Check the logo removal options on your device.",
+        },
+        {
+          href: "/software/kinemaster#export-limits",
+          label: "KineMaster · Layered edits",
+          detail:
+            "Test picture-in-picture on either platform with KineMaster. Free exports include its watermark.",
+        },
+        {
+          href: "/software/splice",
+          label: "Splice · Picture in picture",
+          detail:
+            "On iPhone or iPad, overlay a second clip to show a demonstration alongside your commentary.",
+        },
+      ],
+    },
     label: "Mobile & iPad Editors",
     menuDescription: "iOS, iPadOS & Android workflows",
     seoTitle: "Best Video Editing Apps (iPhone & Android) | VideoMotif",
@@ -129,6 +191,11 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
       e.platforms.includes("Android") ||
       e.platforms.includes("iPadOS"),
     faqs: [
+      {
+        question: "How can I check a vertical edit before posting from my phone?",
+        answer:
+          "Export a short portrait clip and preview it inside the destination app. Keep subtitles away from the bottom caption area and right-hand controls.",
+      },
       {
         question:
           "Which mobile video editor exports with no watermark for free?",
@@ -171,19 +238,54 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
   },
   {
     slug: "mac-video-editors",
+    updatedAt: "2026-12-28",
+    choices: {
+      heading: "Best free video editing software for Mac by project",
+      options: [
+        {
+          href: "/software/imovie",
+          label: "iMovie · First project",
+          detail:
+            "Start with iMovie for quick trims and a soundtrack on footage from your iPhone.",
+        },
+        {
+          href: "/software/davinci-resolve#pricing",
+          label: "DaVinci Resolve · Color and dialogue",
+          detail:
+            "Resolve Free combines grading and audio mixing. Test playback with your own camera files first.",
+        },
+        {
+          href: "/software/kdenlive",
+          label: "Kdenlive · Long projects",
+          detail:
+            "Use Kdenlive proxy clips to edit smaller working copies while retaining the full-resolution originals.",
+        },
+      ],
+    },
     label: "Mac & Apple Silicon",
     menuDescription: "Native macOS & M-series editors",
     seoTitle: "Best Video Editing Software for Mac | VideoMotif",
     seoDescription:
-      "Compare native macOS video editing software for Apple Silicon (M1–M4) by export speed, ProRes support, free tiers, and one-time vs monthly pricing.",
+      "Compare native macOS video editing software for Apple Silicon by export speed, ProRes support, free tiers, and one-time vs monthly pricing.",
     h1: "Best Video Editing Software for Mac",
     intro:
-      "Compare video editors that run natively on macOS and Apple Silicon hardware — from pre-installed free tools (iMovie) and studio powerhouses (Final Cut Pro, DaVinci Resolve, Premiere Pro) to Mac-exclusive demo recorders (Screen Studio).",
+      "Trim a single recording in QuickTime Player or combine clips and music in iMovie. For longer projects, compare Final Cut Pro, DaVinci Resolve and Premiere Pro on your Mac.",
     buyingTip:
       "Mac creators have standout subscription-free options: iMovie ($0), DaVinci Resolve Free ($0) / Studio ($295 once), and Final Cut Pro ($299.99 once on the Mac App Store).",
     iconKey: "laptop",
     matches: (e) => e.platforms.includes("macOS"),
     faqs: [
+      {
+        question: "Does a Mac have a built-in video editor?",
+        answer:
+          "Yes. Open a recording in the built-in QuickTime Player and choose Edit > Trim to cut the beginning or end. For a timeline with several clips and music, download iMovie free from the Mac App Store if it is missing on a compatible Mac.",
+        link: { href: "/software/imovie#overview", label: "See what you can edit in iMovie" },
+      },
+      {
+        question: "When should I move beyond iMovie on Mac?",
+        answer:
+          "Try a more advanced editor when you need several video layers, detailed color matching or separate dialogue and music mixes. Rebuild one short scene before migrating a full project.",
+      },
       {
         question: "What is the best free video editing software for Mac?",
         answer:
@@ -199,6 +301,42 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
   },
   {
     slug: "windows-video-editors",
+    updatedAt: "2026-12-28",
+    choices: {
+      heading: "Best free video editing software for Windows 11 by PC",
+      options: [
+        {
+          href: "/software/clipchamp#export-limits",
+          label: "Clipchamp · Everyday laptop",
+          detail:
+            "Start with the Windows 11 Clipchamp app for a 1080p project using free assets.",
+        },
+        {
+          href: "/software/shotcut",
+          label: "Shotcut · Offline editing",
+          detail:
+            "For a lightweight video editor on an older laptop, try Shotcut with Preview Scaling and proxies. Shotcut lists 8 GB of RAM for HD.",
+        },
+        {
+          href: "/software/kdenlive",
+          label: "Kdenlive · Large source files",
+          detail:
+            "For a folder of 4K clips, set a frame width threshold for automatic proxies. Kdenlive edits with smaller copies and renders from the originals.",
+        },
+        {
+          href: "/software/openshot#requirements",
+          label: "OpenShot · Short projects",
+          detail:
+            "Check the CPU and memory requirements before trying a short sequence with titles on an older PC.",
+        },
+        {
+          href: "/software/davinci-resolve#requirements",
+          label: "DaVinci Resolve · Workstation",
+          detail:
+            "Test Resolve Free if you need advanced color tools and have a capable GPU.",
+        },
+      ],
+    },
     label: "Windows PC Editors",
     menuDescription: "Native Windows 10 & 11 software",
     seoTitle: "Best Video Editing Software for Windows | VideoMotif",
@@ -212,6 +350,16 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
     iconKey: "cpu",
     matches: (e) => e.platforms.includes("Windows"),
     faqs: [
+      {
+        question: "Which lightweight video editor should I try on an older Windows PC?",
+        answer:
+          "Try Shotcut first for short HD edits. If playback stutters, turn on Preview Scaling and proxies. For a project with many large clips, try Kdenlive’s automatic proxies and leave disk space for the smaller copies.",
+      },
+      {
+        question: "How do I test a Windows 11 laptop for video editing?",
+        answer:
+          "Use one minute of your own footage with a title and two audio tracks. Scrub the timeline and check audio sync. Repeat with proxies, then export a sample and check the final image at full size.",
+      },
       {
         question:
           "What is the best free video editor for Windows with no watermark?",

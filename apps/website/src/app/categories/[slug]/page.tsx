@@ -1,4 +1,5 @@
-import { serializeJsonLd } from "@/lib/json-ld";
+import { EditorChoices } from "@/components/directory/choice-guide";
+import { faqSchema, serializeJsonLd } from "@/lib/json-ld";
 import { requestTime } from "@/lib/request-time";
 import { publishedListings } from "@/lib/submissions/published";
 import { toListingCard } from "@/lib/submissions/publication";
@@ -99,17 +100,7 @@ export default async function CategoryDetailPage({ params }: Props) {
           })),
         },
       },
-      {
-        "@type": "FAQPage",
-        mainEntity: category.faqs.map((faq) => ({
-          "@type": "Question",
-          name: faq.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: faq.answer,
-          },
-        })),
-      },
+      faqSchema(category.faqs),
     ],
   };
 
@@ -168,7 +159,7 @@ export default async function CategoryDetailPage({ params }: Props) {
                     aria-hidden="true"
                   />
                   <span>
-                    Verified · {editors.length} tools · {site.lastUpdated}
+                    {editors.length} tools · Updated {category.updatedAt ?? site.lastUpdated}
                   </span>
                 </Link>
                 <Link
@@ -224,6 +215,8 @@ export default async function CategoryDetailPage({ params }: Props) {
           })}
         </nav>
 
+        <EditorChoices guide={category.choices} />
+
         {/* Category Tool Cards */}
         <section
           aria-label={`${category.label} software list`}
@@ -270,8 +263,10 @@ export default async function CategoryDetailPage({ params }: Props) {
         {/* Category FAQs */}
         {category.faqs.length > 0 && (
           <section className="max-w-3xl space-y-4">
-            <h2>{category.label} — Frequently Asked Questions</h2>
-            <FaqAccordion items={category.faqs} />
+            <FaqAccordion
+              title={`${category.label} — Frequently Asked Questions`}
+              items={category.faqs}
+            />
           </section>
         )}
       </div>

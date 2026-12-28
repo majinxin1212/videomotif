@@ -1,4 +1,6 @@
-import { serializeJsonLd } from "@/lib/json-ld";
+import { directoryFaqs } from "@/data/choice-guide";
+import { FaqAccordion } from "@/components/directory/faq-accordion";
+import { faqSchema, serializeJsonLd } from "@/lib/json-ld";
 import { requestTime } from "@/lib/request-time";
 import { SponsorStrip } from "@/components/directory/sponsor-strip";
 import { publishedListings } from "@/lib/submissions/published";
@@ -14,7 +16,7 @@ import {
 } from "@/components/directory/directory-query";
 import Link from "next/link";
 import { ArrowUpRight, BadgeCheck, Sparkles } from "lucide-react";
-import { site } from "@/config/site";
+import { directoryUpdatedAt } from "@/data/directory-dates";
 import { SOFTWARE_LIST } from "@/data/software";
 import { toDirectoryEditor } from "@/data/software-summary";
 import { localePath } from "@/lib/i18n";
@@ -22,7 +24,7 @@ import { canonicalUrl, pageMetadata } from "@/lib/metadata";
 import { SoftwareDirectoryClient } from "@/components/directory/software-directory-client";
 import { directoryListings } from "./directory-listings";
 
-const DIRECTORY_TITLE = "Browse Video Editing Software Directory | VideoMotif";
+const DIRECTORY_TITLE = "Video Editing Software List by Platform | VideoMotif";
 const DIRECTORY_DESCRIPTION = `Search and filter video editing software profiles by platform, free plan, watermark rules, 4K export, browser support, AI editing, and auto captions.`;
 
 type Props = {
@@ -45,7 +47,8 @@ export async function generateMetadata({ searchParams }: Props) {
 export const dynamic = "force-dynamic";
 export default async function SoftwareDirectoryPage({ searchParams }: Props) {
   const { filters, page } = readDirectoryQuery(await searchParams);
-  const listings = await (page === 1 && !serializeFiltersToQuery(filters)
+  const isDirectoryHome = page === 1 && !serializeFiltersToQuery(filters);
+  const listings = await (isDirectoryHome
     ? directoryListings()
     : publishedListings());
   const editors = [
@@ -62,6 +65,7 @@ export default async function SoftwareDirectoryPage({ searchParams }: Props) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
+      ...(isDirectoryHome ? [faqSchema(directoryFaqs)] : []),
       {
         "@type": "BreadcrumbList",
         itemListElement: [
@@ -144,7 +148,7 @@ export default async function SoftwareDirectoryPage({ searchParams }: Props) {
                   className="shrink-0 text-success-text"
                   aria-hidden="true"
                 />
-                <span>Verified from official docs · {site.lastUpdated}</span>
+                <span>Directory updated {directoryUpdatedAt.software}</span>
               </Link>
               <span aria-hidden="true" className="hidden text-input sm:inline">
                 •
@@ -212,6 +216,23 @@ export default async function SoftwareDirectoryPage({ searchParams }: Props) {
       {/* Main Directory Workspace on Subtle Surface */}
       <section className="layout-frame mx-auto max-w-[1360px] pt-8">
         <SoftwareDirectoryClient results={results} />
+        {isDirectoryHome && (
+          <div className="mt-10 max-w-3xl space-y-4">
+            <FaqAccordion items={directoryFaqs} />
+            <p className="text-sm leading-6 text-ink-2">
+              <Link className="text-link hover:underline" href={localePath("/blog/how-to-choose-video-editing-software")}>
+                Choose an editor by device and budget
+              </Link>, browse the{" "}
+              <Link className="text-link hover:underline" href={localePath("/best-free-video-editing-software#no-watermark")}>
+                free editors without watermarks
+              </Link>{" "}
+              or{" "}
+              <Link className="text-link hover:underline" href={localePath("/compare")}>
+                compare video editing software side by side
+              </Link>.
+            </p>
+          </div>
+        )}
       </section>
     </div>
   );

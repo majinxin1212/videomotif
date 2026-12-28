@@ -1,5 +1,9 @@
 import { EXTRA_SOFTWARE_LIST } from "./software-extra";
 
+export function resolutionSupportLabel(supported: boolean | null) {
+  return supported === null ? "Not verified" : supported ? "Yes" : "No";
+}
+
 export type Platform =
   | "Windows"
   | "macOS"
@@ -24,12 +28,13 @@ export type CategorySlug =
 export type PricingModel = "Free" | "Freemium" | "Paid" | "One-time";
 
 export type WatermarkStatus =
+  | "Not verified"
   | "None"
   | "Conditional"
   | "Always on free"
   | "Trial only";
 
-export type FreeExportMax = "4K" | "1080p" | "720p" | "Trial only" | "Not verified";
+export type FreeExportMax = "4K" | "1080p" | "720p" | "Trial only" | "No free plan" | "Not verified";
 
 export type AccountRequirement = "No" | "Optional" | "Yes";
 
@@ -48,11 +53,17 @@ export interface SoftwareFeature {
 }
 
 export interface SoftwareFaq {
+  link?: { href: string; label: string };
   question: string;
   answer: string;
 }
 
 export interface SoftwareEditor {
+  requirements?: {
+    heading: string;
+    rows: [string, string][];
+    sources: { href: string; label: string }[];
+  };
   slug: string;
   name: string;
   aliases: string[];
@@ -62,6 +73,15 @@ export interface SoftwareEditor {
   pricingUrl: string;
   webAppUrl?: string;
   tagline: string;
+  detailIntro?: {
+    seoTitle?: string;
+    overviewHeading?: string;
+    summary: string;
+    link: { href: string; label: string };
+    pricingHeading?: string;
+    exportHeading?: string;
+    exportLink?: { href: string; label: string };
+  };
   description: string;
   bestFor: string;
   notFor: string;
@@ -71,8 +91,8 @@ export interface SoftwareEditor {
   hasFreePlan: boolean;
   freePlanSummary: string;
   freeExportMax: FreeExportMax;
-  supports1080p: boolean;
-  supports4k: boolean;
+  supports1080p: boolean | null;
+  supports4k: boolean | null;
   watermark: WatermarkStatus;
   watermarkConditions: string;
   accountRequired: AccountRequirement;
@@ -91,6 +111,7 @@ export interface SoftwareEditor {
   faqs: SoftwareFaq[];
   sourceUrl: string;
   checkedAt: string;
+  updatedAt?: string;
   testStatus: "official-docs" | "hands-on";
   /** Inclusive YYYY-MM-DD UTC date for 30-day Featured directory badge & pinning */
   featuredUntil?: string;
@@ -99,6 +120,16 @@ export interface SoftwareEditor {
 export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
   {
     slug: "davinci-resolve",
+    updatedAt: "2026-12-28",
+    detailIntro: {
+      summary:
+        "Start with Free for editing, color and audio up to Ultra HD at 60 fps. Studio adds noise reduction, automatic transcription and higher frame rates.",
+      link: {
+        href: "/compare/adobe-premiere-vs-davinci-resolve",
+        label: "Compare Resolve with Premiere Pro",
+      },
+      pricingHeading: "DaVinci Resolve Free vs Studio",
+    },
     name: "DaVinci Resolve",
     aliases: ["Resolve", "Blackmagic DaVinci Resolve", "DaVinci"],
     monogram: "DR",
@@ -187,12 +218,57 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     ],
     cons: [
       "Steeper learning curve than beginner or template editors",
-      "Requires a capable GPU and at least 16 GB RAM for smooth 4K playback",
+      "4K playback can slow down with heavy grades and effects",
       "Key AI features like auto transcription and Voice Isolation require Studio",
     ],
     alternatives: ["kdenlive", "adobe-premiere", "capcut"],
     compareHref: "/compare/capcut-vs-davinci-resolve",
+    requirements: {
+      heading: "DaVinci Resolve system requirements for 21.2.2",
+      rows: [
+        [
+          "Mac",
+          "Blackmagic lists Apple silicon, macOS 15 or later, 8 GB of memory and a display of at least 1440 × 900. For Fusion effects, allow 16 GB of memory.",
+        ],
+        [
+          "Windows x86",
+          "Start with Windows 10 Creators Update or later and 16 GB of RAM. Fusion needs 32 GB. Check for at least 4 GB of video memory on integrated or dedicated graphics.",
+        ],
+        [
+          "Windows on Arm",
+          "Blackmagic lists Windows 11 on Snapdragon X Elite or NVIDIA RTX Spark. Allow 16 GB of RAM, or 32 GB for 4K projects or Fusion.",
+        ],
+        [
+          "Linux",
+          "Blackmagic specifies Rocky Linux 8.6, 32 GB of RAM and a dedicated graphics card with at least 4 GB of video memory.",
+        ],
+      ],
+      sources: [
+        {
+          label: "Blackmagic 21.2.2 release notes and drivers",
+          href: "https://www.blackmagicdesign.com/support/readme/11690d9607014e7584a3818a6d69d955",
+        },
+        {
+          label: "Mac App Store requirements",
+          href: "https://apps.apple.com/us/app/davinci-resolve/id571213070",
+        },
+      ],
+    },
     faqs: [
+      {
+        question: "Do I need Resolve Studio for a 4K YouTube video?",
+        answer:
+          "No. For a 3840 × 2160 project at up to 60 fps, test your camera files in Free first. Check playback and export a short graded scene before paying for Studio.",
+      },
+      {
+        question: "How do I check DaVinci Resolve GPU requirements?",
+        answer:
+          "On Windows x86 and Linux, check that your GPU supports OpenCL 1.2 or CUDA 12.8 for Resolve 21.2.2. Compare your installed driver with the release notes for your platform. Windows on Arm has separate processor and driver requirements.",
+        link: {
+          href: "/compare/adobe-premiere-vs-davinci-resolve",
+          label: "Compare Resolve and Premiere Pro workflows",
+        },
+      },
       {
         question: "Does the free version of DaVinci Resolve add a watermark?",
         answer:
@@ -210,11 +286,21 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       },
     ],
     sourceUrl: "https://www.blackmagicdesign.com/products/davinciresolve",
-    checkedAt: "2026-12-24",
+    checkedAt: "2026-12-28",
     testStatus: "official-docs",
   },
   {
     slug: "capcut",
+    updatedAt: "2026-12-28",
+    detailIntro: {
+      summary:
+        "You can export a standard CapCut project without a watermark using your own clips and free assets. Check the ending clip and any Pro effects before exporting.",
+      link: {
+        href: "/blog/video-editor-watermark-traps-explained#conditional-apps",
+        label: "Check template and effect restrictions",
+      },
+      exportHeading: "Does CapCut have a watermark?",
+    },
     name: "CapCut",
     aliases: ["CapCut Desktop", "CapCut Web", "ByteDance CapCut"],
     monogram: "CC",
@@ -225,12 +311,12 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     tagline:
       "Fast short-form and multi-platform editor with templates, auto captions, and desktop, web, and mobile apps.",
     description:
-      "CapCut is built for rapid social video workflows across Windows, macOS, web browsers, iOS, and Android. It pairs a familiar timeline with trending templates, auto-captions, and AI effects, though many popular assets and features now require a Pro subscription.",
+      "CapCut is built for rapid social video workflows across Windows, macOS, web browsers, iOS, iPadOS, and Android. It pairs a familiar timeline with trending templates, auto-captions, and AI effects, though many popular assets and features now require a Pro subscription.",
     bestFor:
       "Short-form creators making TikToks, Reels, and YouTube Shorts who want fast captions and built-in effects.",
     notFor:
       "Creators who need predictable offline-only free exports without encountering Pro-gated assets or frequent plan changes.",
-    platforms: ["Windows", "macOS", "Web", "iOS", "Android"],
+    platforms: ["Windows", "macOS", "Web", "iOS", "iPadOS", "Android"],
     categories: ["beginners", "youtube", "online", "ai"],
     pricingModel: "Freemium",
     hasFreePlan: true,
@@ -298,7 +384,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     ],
     pros: [
       "Very fast workflow for vertical Shorts, Reels, and TikToks",
-      "Available on Windows, macOS, Web, iOS, and Android",
+      "Available on Windows, macOS, Web, iOS, iPadOS, and Android",
       "Strong animated captions and ready-made effects",
     ],
     cons: [
@@ -310,14 +396,41 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     compareHref: "/compare/capcut-vs-davinci-resolve",
     faqs: [
       {
-        question: "Is CapCut still free to export without a watermark?",
+        question: "How do I turn a long edit into a Short without adding a template logo?",
         answer:
-          "Basic timeline projects using only free assets can export without a watermark on supported plans, though default ending clips must be removed and template exports or Pro assets require CapCut Pro.",
+          "Duplicate the project, keep one complete idea and reframe the subject for a vertical screen. Use a standard timeline and check the ending before exporting.",
+        link: {
+          href: "/blog/youtube-and-shorts-editing-workflow#repurpose-shorts",
+          label: "Follow the Shorts editing steps",
+        },
+      },
+      {
+        question: "Does CapCut add a watermark in the free version?",
+        answer:
+          "It depends on the project. If a CapCut logo appears at the end, look for a separate ending clip and delete it. If the export screen asks you to upgrade, replace Pro effects or try a standard project instead of a branded template. Options vary by platform and region.",
+      },
+      {
+        question: "Does CapCut work offline?",
+        answer:
+          "On iPad, yes for basic edits. With the app installed and footage on the device, you can trim, split clips and add text offline. Reconnect to fetch online music or templates, sync a project or share to the cloud. Check local export separately on your device before relying on it.",
+        link: {
+          href: "https://www.capcut.com/resource/how-to-download-capcut-on-ipad",
+          label: "Read CapCut’s iPad guide",
+        },
+      },
+      {
+        question: "Can I use CapCut offline on my laptop?",
+        answer:
+          "The iPad instructions do not establish which desktop or web features work offline. In the desktop app, save a copy with local clips, disconnect briefly and reopen it. Try a short export with the effects you plan to use, then play the saved file. If you need a browser editor instead, check its sign-in and download steps before starting.",
+        link: {
+          href: "/online-video-editors#no-sign-up",
+          label: "See the browser export test",
+        },
       },
       {
         question: "Does CapCut work in a web browser?",
         answer:
-          "Yes. CapCut offers a browser-based editor alongside dedicated Windows, macOS, iOS, and Android apps.",
+          "Yes. CapCut offers a browser editor and apps for Windows, macOS, iOS, iPadOS and Android.",
       },
       {
         question: "Why do users look for CapCut alternatives?",
@@ -325,12 +438,23 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
           "Common reasons include Pro paywalls on auto captions and effects, regional availability restrictions, and needing an offline desktop editor with predictable free 4K export.",
       },
     ],
-    sourceUrl: "https://www.capcut.com/",
-    checkedAt: "2026-12-24",
+    sourceUrl: "https://www.capcut.com/help/video-without-watermark",
+    checkedAt: "2026-12-28",
     testStatus: "official-docs",
   },
   {
     slug: "adobe-premiere",
+    updatedAt: "2026-12-28",
+    detailIntro: {
+      seoTitle: "Adobe Premiere Pro Pricing and Plan Options",
+      summary:
+        "Adobe’s US single-app plan costs $22.99 a month with a one-year commitment. That comes to $275.88 over 12 months before tax.",
+      link: {
+        href: "/alternatives/adobe-premiere",
+        label: "Compare alternatives without an annual contract",
+      },
+      pricingHeading: "How much is Premiere Pro?",
+    },
     name: "Adobe Premiere",
     aliases: ["Premiere Pro", "Adobe Premiere Pro", "Premiere"],
     monogram: "Pr",
@@ -375,13 +499,13 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
           "Includes Premiere Pro, 100 GB cloud storage, and Adobe Fonts. Month-to-month billing costs more.",
       },
       {
-        plan: "Creative Cloud All Apps",
-        price: "$59.99/mo",
+        plan: "Creative Cloud Pro",
+        price: "$69.99/mo",
         currency: "USD",
         billingCycle: "Annual, billed monthly",
         region: "US",
         notes:
-          "Adds After Effects, Photoshop, Audition, and 20+ Adobe apps. Student and regional pricing vary.",
+          "Regular US rate for individuals, including Premiere, After Effects and Photoshop. Introductory offers may change the first bills.",
       },
     ],
     keyFeatures: [
@@ -422,7 +546,61 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Heavy system requirements for complex 4K multi-track timelines",
     ],
     alternatives: ["davinci-resolve", "final-cut-pro", "descript"],
+    requirements: {
+      heading: "Adobe Premiere Pro system requirements",
+      rows: [
+        [
+          "Windows · Intel or AMD",
+          "Premiere 27.0 and 27.0.1 require Windows 11 24H2 or later and at least 8 GB of RAM. Adobe recommends 16 GB for HD and 32 GB or more for 4K.",
+        ],
+        [
+          "Windows on Arm",
+          "Adobe specifies at least 16 GB of shared memory. Check the supported processor list for your version.",
+        ],
+        [
+          "Windows graphics",
+          "Check the GPU model as well as its memory. Adobe lists a minimum of 4 GB of GPU memory for NVIDIA, Intel and AMD graphics and recommends 8 GB.",
+        ],
+        [
+          "Mac · Apple silicon",
+          "For the same versions, Adobe lists macOS 15 or later and 8 GB of unified memory. The recommendation is 16 GB of unified memory.",
+        ],
+        [
+          "Storage",
+          "Leave 8 GB free for the app, plus temporary space during installation. Budget separately for source media, cache files and exports.",
+        ],
+      ],
+      sources: [
+        {
+          label: "Adobe specifications for Premiere, including Windows on Arm",
+          href: "https://helpx.adobe.com/premiere/desktop/get-started/technical-requirements/adobe-premiere-pro-technical-requirements.html",
+        },
+      ],
+    },
     faqs: [
+      {
+        question: "What if I only need a fixed term for occasional edits?",
+        answer:
+          "Premiere Elements is a separate editor with a three-year license. The editor stops working at the end of the term, and the license does not renew automatically.",
+        link: {
+          href: "/software/premiere-elements#pricing",
+          label: "Check Premiere Elements pricing",
+        },
+      },
+      {
+        question: "Is 8 GB of RAM enough for Premiere Pro?",
+        answer:
+          "For Premiere 27.0 and 27.0.1, 8 GB meets the memory minimum on Intel or AMD Windows PCs and Apple silicon Macs. Windows on Arm needs 16 GB of shared memory. Adobe recommends 16 GB for HD on Windows and 16 GB of unified memory on Mac.",
+        link: {
+          href: "/categories/windows-video-editors",
+          label: "Find a lightweight video editor for Windows",
+        },
+      },
+      {
+        question: "Can I subscribe to Premiere Pro for just one month?",
+        answer:
+          "Check the commitment at checkout. The annual plan splits a year of payments into monthly bills. For a short project, look for the monthly plan with no annual commitment and compare its current price.",
+      },
       {
         question: "Is Adobe Premiere Pro free?",
         answer:
@@ -436,15 +614,25 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       {
         question: "Is Premiere Pro the same as Adobe Premiere?",
         answer:
-          "Yes. Adobe markets the desktop NLE as Adobe Premiere Pro (often searched simply as Adobe Premiere).",
+          "Yes. Adobe lists the desktop editor as Premiere on its plans page. Premiere Elements is a separate product.",
       },
     ],
-    sourceUrl: "https://www.adobe.com/products/premiere.html",
-    checkedAt: "2026-12-24",
+    sourceUrl: "https://www.adobe.com/products/premiere/plans.html",
+    checkedAt: "2026-12-28",
     testStatus: "official-docs",
   },
   {
     slug: "final-cut-pro",
+    updatedAt: "2026-12-28",
+    detailIntro: {
+      summary:
+        "Final Cut Pro costs $299.99 for a standalone Mac license in the US. Apple Creator Studio covers Mac and iPad for $12.99 a month or $129 a year.",
+      link: {
+        href: "/blog/one-time-purchase-vs-subscription-video-editors",
+        label: "Compare one-time and subscription costs",
+      },
+      pricingHeading: "Final Cut Pro price for Mac and iPad",
+    },
     name: "Final Cut Pro",
     aliases: ["FCP", "FCPX", "Final Cut Pro for Mac", "Final Cut Pro for iPad"],
     monogram: "FC",
@@ -486,16 +674,16 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
         billingCycle: "One-time purchase",
         region: "US",
         notes:
-          "One-time Mac App Store purchase; some premium features are exclusive to Apple Creator Studio subscribers.",
+          "Pay once for the Mac app. The iPad version and subscription features such as the Content Hub are separate.",
       },
       {
         plan: "Apple Creator Studio (Mac + iPad)",
         price: "$12.99/mo or $129/yr",
         currency: "USD",
-        billingCycle: "Subscription (30-day free trial)",
+        billingCycle: "Subscription (30-day trial for eligible new subscribers)",
         region: "US",
         notes:
-          "Bundles Final Cut Pro for Mac and iPad with Motion, Compressor, Logic Pro, and Pixelmator Pro; iPad projects transfer to Mac.",
+          "Includes Final Cut Pro on Mac and iPad. Eligible US college students and educators can choose the education plan for $2.99 a month or $29.99 a year.",
       },
     ],
     keyFeatures: [
@@ -532,15 +720,63 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     ],
     cons: [
       "Exclusive to macOS and iPadOS — no Windows or Linux version",
-      "iPad version requires a separate subscription",
+      "The standalone Mac purchase excludes iPad access. Apple Creator Studio covers both devices.",
       "Magnetic Timeline feels unfamiliar to editors used to traditional tracks",
     ],
     alternatives: ["davinci-resolve", "imovie", "adobe-premiere"],
     faqs: [
       {
+        question: "How big is Final Cut Pro for Mac?",
+        answer:
+          "The US Mac App Store lists the standalone app at 6.5 GB. Apple specifies 7.2 GB of available disk space for installation. App size can change with each release.",
+        link: {
+          href: "https://apps.apple.com/us/app/final-cut-pro/id424389933",
+          label: "Check the current Mac App Store size",
+        },
+      },
+      {
+        question: "How much storage does Final Cut Pro need on Mac?",
+        answer:
+          "Apple requires 7.2 GB of available disk space for the app. Budget additional space for your footage, library, render files and exports. The storage you need for a project depends on its media.",
+      },
+      {
+        question: "Can Final Cut Pro run on a Mac with 8 GB of RAM?",
+        answer:
+          "Yes, if the Mac meets the other requirements. Apple lists 8 GB of memory as the minimum and recommends 16 GB. Some features require Apple silicon.",
+      },
+      {
+        question: "What is the Final Cut Pro subscription price?",
+        answer:
+          "In the US, Apple Creator Studio costs $12.99 a month or $129 a year and includes Final Cut Pro for Mac and iPad. For Mac alone, the standalone app costs $299.99 once.",
+      },
+      {
+        question: "How do I get the Final Cut Pro student discount?",
+        answer:
+          "In the US, open Final Cut Pro, choose See All Plans and select the Apple Creator Studio education plan. Verify your college student or educator status each year. The discount applies to the subscription. The standalone Mac purchase is priced separately.",
+        link: {
+          href: "https://creatorstudio.apple.com/en-us/info/student",
+          label: "Check Apple’s education eligibility and pricing",
+        },
+      },
+      {
+        question: "Where can I buy Final Cut Pro for Mac without a subscription?",
+        answer:
+          "Choose the standalone Final Cut Pro app in the Mac App Store. The US price is $299.99 for a one-time Mac purchase. Apple Creator Studio includes both Mac and iPad access and some exclusive features.",
+        link: { href: "#pricing", label: "Compare the Mac purchase with Apple Creator Studio" },
+      },
+      {
         question: "Does buying Final Cut Pro for Mac include the iPad version?",
         answer:
-          "The $299.99 one-time purchase is for Mac. Both Mac and iPad versions are included with an Apple Creator Studio subscription ($12.99/month or $129/year), and iPad projects can be transferred to Mac.",
+          "No. The standalone Mac purchase only licenses the Mac app. To use both versions under one plan, choose Apple Creator Studio.",
+      },
+      {
+        question: "How do I compare a subscription with buying Final Cut Pro outright?",
+        answer:
+          "Three years at the standard US annual rate cost $387. Buying Final Cut Pro for Mac once costs $299.99. Choose the subscription if you also need iPad access or other apps in the bundle.",
+        link: {
+          href: "/blog/one-time-purchase-vs-subscription-video-editors#subscription-inclusions",
+          label: "Compare three-year editing costs",
+        },
       },
       {
         question: "How long is the Final Cut Pro free trial?",
@@ -554,19 +790,30 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       },
     ],
     sourceUrl: "https://www.apple.com/final-cut-pro/",
-    checkedAt: "2026-12-24",
+    checkedAt: "2026-12-28",
     testStatus: "official-docs",
   },
   {
     slug: "imovie",
+    updatedAt: "2026-12-28",
+    detailIntro: {
+      seoTitle: "Is iMovie Free? Pricing, Devices and 4K Export",
+      summary:
+        "Apple offers iMovie for free on compatible Macs, iPhones and iPads. You can edit and export without a subscription or an added logo.",
+      link: {
+        href: "/categories/windows-video-editors",
+        label: "Find free Windows alternatives",
+      },
+      exportHeading: "Is iMovie free on Mac, iPhone and iPad?",
+    },
     name: "iMovie",
     aliases: ["Apple iMovie"],
     monogram: "iM",
     accentColor: "#4f46e5",
     officialUrl: "https://www.apple.com/imovie/",
-    pricingUrl: "https://www.apple.com/imovie/",
+    pricingUrl: "https://apps.apple.com/us/app/imovie/id408981434",
     tagline:
-      "Completely free, beginner-friendly video editor pre-installed on Mac, iPhone, and iPad with 4K export and zero watermarks.",
+      "Download iMovie free on compatible Macs, iPhones and iPads. Edit a first movie and export in 4K with supported footage.",
     description:
       "iMovie is Apple's free consumer video editor for macOS, iOS, and iPadOS. It offers clean drag-and-drop trimming, simple titles, green-screen support, and 4K export without subscriptions or watermarks, though it is limited to 16:9 widescreen projects on Mac.",
     bestFor:
@@ -640,6 +887,11 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     alternatives: ["clipchamp", "davinci-resolve", "capcut"],
     faqs: [
       {
+        question: "Do I need to pay for iMovie to export in 4K?",
+        answer:
+          "No. Check that your device supports 4K and that the project contains compatible 4K footage. If 4K is missing from the share menu, check the project settings and original clip first.",
+      },
+      {
         question: "Can I edit vertical 9:16 videos in iMovie on Mac?",
         answer:
           "iMovie for Mac defaults to a 16:9 widescreen canvas, so vertical clips either get pillarboxed or cropped unless you use workarounds. For native 9:16 Shorts, consider CapCut, Clipchamp, or DaVinci Resolve.",
@@ -655,12 +907,22 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
           "No. iMovie is completely free with no watermarks, export limits, or subscription prompts.",
       },
     ],
-    sourceUrl: "https://www.apple.com/imovie/",
-    checkedAt: "2026-12-24",
+    sourceUrl: "https://support.apple.com/en-us/102276",
+    checkedAt: "2026-12-28",
     testStatus: "official-docs",
   },
   {
     slug: "clipchamp",
+    updatedAt: "2026-12-27",
+    detailIntro: {
+      summary:
+        "Free personal accounts can export at up to 1080p without a watermark. Use your own footage and free stock, then remove premium items if export asks for an upgrade.",
+      link: {
+        href: "/online-video-editors",
+        label: "Compare browser editors for clean exports",
+      },
+      exportHeading: "Does Clipchamp have a watermark?",
+    },
     name: "Microsoft Clipchamp",
     aliases: ["Clipchamp", "Windows Clipchamp"],
     monogram: "MC",
@@ -755,6 +1017,11 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     alternatives: ["canva", "capcut", "shotcut"],
     faqs: [
       {
+        question: "Why does Clipchamp ask me to pay at export?",
+        answer:
+          "Check the export resolution and every track, including music. Switch from 4K to 1080p and replace any premium stock, filters or effects before trying again.",
+      },
+      {
         question: "Does Clipchamp add a watermark to free exports?",
         answer:
           "No, as long as you use your own footage and free-labeled assets. Premium stock assets require a paid plan or Microsoft 365 subscription.",
@@ -776,6 +1043,17 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "canva",
+    updatedAt: "2026-12-28",
+    detailIntro: {
+      seoTitle: "Is Canva Good for Video Editing? Pricing & Uses",
+      summary:
+        "Canva suits short promos with branded text and simple cuts. For long interviews with multiple audio tracks, a dedicated timeline gives you finer control.",
+      link: {
+        href: "/online-video-editors",
+        label: "Compare browser editors and free export rules",
+      },
+      overviewHeading: "Is Canva good for video editing?",
+    },
     name: "Canva Video Editor",
     aliases: ["Canva", "Canva Video"],
     monogram: "CV",
@@ -870,6 +1148,11 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     alternatives: ["clipchamp", "veed", "capcut"],
     faqs: [
       {
+        question: "How can I check a Canva video template before paying?",
+        answer:
+          "Duplicate a page, replace its sample footage and music with your own files, then export a short MP4. Check any premium elements flagged during download before building the rest of the video.",
+      },
+      {
         question: "Does Canva put a watermark on free videos?",
         answer:
           "No, if you only use your own uploaded footage and free elements. If a template contains Pro stock video, photos, or audio, Canva marks those elements with a watermark unless you swap them out or upgrade to Canva Pro.",
@@ -891,6 +1174,16 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "veed",
+    updatedAt: "2026-12-27",
+    detailIntro: {
+      summary:
+        "You can edit in a browser for free. Free exports carry a VEED watermark and are limited to 720p. Check your subtitle allowance before uploading a long recording.",
+      link: {
+        href: "/online-video-editors",
+        label: "Find browser editors without a watermark",
+      },
+      exportHeading: "Is VEED free?",
+    },
     name: "VEED",
     aliases: ["VEED.IO", "VEED Video Editor"],
     monogram: "VD",
@@ -993,6 +1286,11 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     ],
     alternatives: ["clipchamp", "descript", "canva"],
     faqs: [
+      {
+        question: "Can I use VEED Free for a long interview?",
+        answer:
+          "Check the duration limit for a single export separately from your remaining subtitle minutes. Try a short excerpt first to see how captions and the watermark look together.",
+      },
       {
         question: "Can I export from VEED for free without a watermark?",
         answer:
@@ -1139,6 +1437,16 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "filmora",
+    updatedAt: "2026-12-28",
+    detailIntro: {
+      summary:
+        "The Filmora Perpetual Plan is a one-time purchase. You can keep editing with the version you buy. A later major release is a separate upgrade.",
+      link: {
+        href: "/blog/one-time-purchase-vs-subscription-video-editors",
+        label: "Compare the cost of buying and subscribing",
+      },
+      pricingHeading: "Filmora pricing and one-time purchase options",
+    },
     name: "Wondershare Filmora",
     aliases: ["Filmora", "Wondershare Filmora 14"],
     monogram: "FM",
@@ -1189,7 +1497,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
         billingCycle: "One-time (current major version)",
         region: "US",
         notes:
-          "Covers the purchased major version on one OS; Creative Assets library and extra AI Credits are billed separately.",
+          "The current offer includes Filmora 16 updates. Future major versions cost extra. Check whether a Creative Assets trial renews separately at checkout.",
       },
     ],
     keyFeatures: [
@@ -1232,6 +1540,11 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     alternatives: ["davinci-resolve", "capcut", "clipchamp"],
     faqs: [
       {
+        question: "Is Filmora a one-time purchase?",
+        answer:
+          "Yes, if you choose the Perpetual Plan. Select the license for your operating system at checkout. The annual plan renews, and optional stock assets and extra AI credits can add separate charges.",
+      },
+      {
         question: "Is Wondershare Filmora free without a watermark?",
         answer:
           "No. The free download of Filmora adds a prominent watermark to every exported video. You must buy a subscription or perpetual license to remove it.",
@@ -1244,15 +1557,30 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       {
         question: "Does the Filmora Perpetual Plan include future major upgrades?",
         answer:
-          "No. Wondershare's Perpetual Plan covers the specific major version you buy (e.g., Filmora 14) on a single operating system; future major versions are sold separately.",
+          "No. You can install updates within the major version you bought. For example, a Filmora 16 license covers 16.x updates. You can stay on that version or pay to upgrade later.",
+        link: {
+          href: "/blog/one-time-purchase-vs-subscription-video-editors#subscription-inclusions",
+          label: "Check which subscription costs to include",
+        },
       },
     ],
-    sourceUrl: "https://filmora.wondershare.com/",
-    checkedAt: "2026-12-24",
+    sourceUrl: "https://filmora.wondershare.com/shop/buy/buy-video-editor.html",
+    checkedAt: "2026-12-28",
     testStatus: "official-docs",
   },
   {
     slug: "kdenlive",
+    updatedAt: "2026-12-28",
+    detailIntro: {
+      seoTitle: "Kdenlive Review – Pricing, Proxies and 4K",
+      summary:
+        "Kdenlive is a free choice for multi-track edits on a laptop. Proxy clips can smooth playback, but take time to generate and need extra disk space.",
+      link: {
+        href: "/compare/kdenlive-vs-shotcut",
+        label: "Compare Kdenlive and Shotcut",
+      },
+      overviewHeading: "Kdenlive review for longer projects",
+    },
     name: "Kdenlive",
     aliases: ["KDE Non-Linear Video Editor"],
     monogram: "KD",
@@ -1335,6 +1663,11 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     alternatives: ["shotcut", "davinci-resolve", "clipchamp"],
     faqs: [
       {
+        question: "Do Kdenlive proxies lower final video quality?",
+        answer:
+          "Proxies are smaller working copies. Keep the originals connected and render from the source media for full quality. Check a short export with fine details before rendering a long sequence.",
+      },
+      {
         question: "Is Kdenlive completely free without a watermark?",
         answer:
           "Yes. Kdenlive is free, open-source software under the GPL license. It never adds watermarks or restricts export resolution.",
@@ -1356,6 +1689,17 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "shotcut",
+    updatedAt: "2026-12-28",
+    detailIntro: {
+      seoTitle: "Shotcut Review – Pricing, Filters and Export",
+      summary:
+        "Shotcut works well for local cuts, fades and filters without an account. Try preview scaling on slower hardware before converting a whole library to proxies.",
+      link: {
+        href: "/compare/kdenlive-vs-shotcut",
+        label: "See when Kdenlive is worth the extra setup",
+      },
+      overviewHeading: "Shotcut review for quick offline edits",
+    },
     name: "Shotcut",
     aliases: ["Shotcut Video Editor"],
     monogram: "SC",
@@ -1438,6 +1782,11 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     alternatives: ["kdenlive", "clipchamp", "imovie"],
     faqs: [
       {
+        question: "Why does the Shotcut preview look softer than my source?",
+        answer:
+          "Preview scaling reduces the resolution used for playback. Check your project video mode and export settings separately. Render a few seconds and view the file at full size to judge sharpness.",
+      },
+      {
         question: "Is Shotcut really free without a watermark?",
         answer:
           "Yes. Shotcut is completely free, open-source software and never adds watermarks to exported videos.",
@@ -1459,6 +1808,17 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "powerdirector",
+    updatedAt: "2026-12-28",
+    detailIntro: {
+      summary:
+        "PowerDirector Essential on desktop can export basic projects for free with a watermark. A project that uses a preview-only effect cannot be exported until you remove the effect or unlock it.",
+      link: {
+        href: "/categories/windows-video-editors",
+        label: "See free Windows editing options",
+      },
+      exportHeading: "Is PowerDirector free?",
+      pricingHeading: "PowerDirector pricing and renewal costs",
+    },
     name: "CyberLink PowerDirector",
     aliases: ["PowerDirector", "PowerDirector 365", "威力导演"],
     monogram: "PD",
@@ -1478,7 +1838,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     pricingModel: "Freemium",
     hasFreePlan: true,
     freePlanSummary:
-      "A free basic edition lets you test core editing, but paid exports include a watermark and premium AI effects are gated.",
+      "Essential supports watermarked exports. It excludes H.265 output and 2K or 4K H.264 output. Some premium features are available for only 30 days.",
     freeExportMax: "1080p",
     supports1080p: true,
     supports4k: true,
@@ -1537,7 +1897,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     quickSteps: [
       "Open PowerDirector, start a new 16:9 or 9:16 project, and drop clips onto the timeline.",
       "Trim with the razor tool, apply Auto Captions or an AI Quick Action, and fine-tune color or motion tracking.",
-      "Click Produce → 4K/1080p MP4 and export (an active paid license removes the watermark).",
+      "Choose Produce and test a short HD export. Check for a watermark and any warnings about preview-only effects before rendering the full video.",
     ],
     pros: [
       "PCMag's Best Overall video editor (5.0/5 Exemplary, 2026)",
@@ -1552,9 +1912,15 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     alternatives: ["davinci-resolve", "filmora", "adobe-premiere"],
     faqs: [
       {
-        question: "Is CyberLink PowerDirector free?",
+        question: "Why can’t I export my PowerDirector Essential project?",
         answer:
-          "There is a free basic edition to test the editor, but unpaid exports carry a watermark. Removing it requires PowerDirector 365 ($59.99/yr promo) or the PowerDirector 2027 perpetual license ($139.99).",
+          "Check the timeline for preview-only tools such as AI Background Remover or Video Stabilizer. Remove them and try an HD H.264 export. The 30-day trial for features such as Capture does not unlock preview-only effects.",
+      },
+      {
+        question: "How much does PowerDirector cost, and does it renew?",
+        answer:
+          "Essential can export basic projects for free with a watermark. CyberLink lists PowerDirector 365 at $59.99 for the promotional year in the US ($79.99 regular). It renews automatically unless canceled. Check the renewal amount at checkout. PowerDirector 2027 costs $139.99 once.",
+        link: { href: "#pricing", label: "Compare the annual and one-time plans" },
       },
       {
         question: "Why did PCMag name PowerDirector Best Overall?",
@@ -1567,12 +1933,22 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
           "Choose 365 ($59.99/yr promo) for monthly feature/content updates and premium AI tools, or 2027 ($139.99 one-time) if you prefer a perpetual license without recurring updates.",
       },
     ],
-    sourceUrl: "https://www.cyberlink.com/products/powerdirector-video-editing-software/pricing_en_US.html",
-    checkedAt: "2026-12-24",
+    sourceUrl: "https://support.cyberlink.com/faq/powerdirector-essential-limitations-2",
+    checkedAt: "2026-12-28",
     testStatus: "official-docs",
   },
   {
     slug: "inshot",
+    updatedAt: "2026-12-28",
+    detailIntro: {
+      summary:
+        "On iPhone and Android, you can trim clips, resize the canvas and add music for free. Check the watermark options in your app before buying Pro.",
+      link: {
+        href: "/categories/mobile-video-editors",
+        label: "Compare mobile export rules",
+      },
+      exportHeading: "Is InShot free?",
+    },
     name: "InShot",
     aliases: ["InShot Video Editor", "Video Editor & Maker - InShot"],
     monogram: "IS",
@@ -1661,9 +2037,23 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     alternatives: ["capcut", "vn-video-editor", "kinemaster"],
     faqs: [
       {
+        question: "How can I keep a demonstration visible over a talking head?",
+        answer:
+          "Place the demonstration over the main clip and resize it so it stays clear of the speaker and captions. Splice also supports video overlays on iPhone and iPad.",
+        link: {
+          href: "/software/splice",
+          label: "Explore Splice for picture-in-picture edits",
+        },
+      },
+      {
+        question: "Can I remove the InShot watermark by watching an ad?",
+        answer:
+          "Tap the logo in the editor. If your version offers a rewarded ad, you can remove the mark for that edit. Availability varies by device and region. Pro removes it across projects.",
+      },
+      {
         question: "Does InShot add a watermark to free exports?",
         answer:
-          "Yes. Free exports include a small InShot watermark. An InShot Pro subscription removes it and unlocks premium effects and AI features.",
+          "By default, free exports carry a small logo. Check whether your app offers a one-off removal option or choose Pro for repeated exports.",
       },
       {
         question: "Can I use InShot on a computer or browser?",
@@ -1682,6 +2072,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "lumafusion",
+    updatedAt: "2026-12-28",
     name: "LumaFusion",
     aliases: ["LumaFusion for iPad", "Luma Fusion"],
     monogram: "LF",
@@ -1689,25 +2080,25 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     officialUrl: "https://lumafusion.com/",
     pricingUrl: "https://apps.apple.com/us/app/lumafusion/id1062022008",
     tagline:
-      "Pro-grade multi-track mobile editor for iPad and iPhone with a one-time purchase and no subscription or watermark.",
+      "Multi-track editing on iPad and iPhone with a one-time base purchase and optional Creator Pass.",
     description:
-      "LumaFusion brings desktop-style multi-track editing to iPadOS and iOS. It offers precise trimming, color correction, keyframes, audio mixing, and proxy workflows, sold as a one-time App Store purchase with no account or recurring fee.",
+      "LumaFusion brings desktop-style multi-track editing to iPadOS and iOS. It offers precise trimming, color correction, keyframes, audio mixing, and proxy workflows, with optional add-ons for multicam editing and XML export.",
     bestFor:
       "iPad and iPhone creators, journalists, and field videographers who want precise multi-track editing offline without a subscription.",
     notFor:
       "Windows, Linux, or browser users, or creators who rely on trending social templates and one-click AI captions.",
-    platforms: ["iPadOS", "iOS"],
+    platforms: ["iPadOS", "iOS", "macOS", "Android"],
     categories: ["professional", "youtube"],
     pricingModel: "One-time",
     hasFreePlan: false,
     freePlanSummary:
-      "No free tier. LumaFusion is a one-time paid App Store app with no subscription and no export watermark.",
-    freeExportMax: "Trial only",
+      "The base app is a paid download. You can use it without subscribing to Creator Pass.",
+    freeExportMax: "No free plan",
     supports1080p: true,
     supports4k: true,
-    watermark: "Trial only",
+    watermark: "None",
     watermarkConditions:
-      "No watermark after purchase; LumaFusion is a paid one-time app rather than a free-with-watermark tier.",
+      "The paid base app exports without a watermark.",
     accountRequired: "No",
     browserSupported: false,
     aiEditing: false,
@@ -1722,7 +2113,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
         billingCycle: "One-time purchase",
         region: "US",
         notes:
-          "Paid upfront on the App Store with no subscription, no watermark, and optional in-app add-on packs.",
+          "Limited-time US App Store price for the base app. Enhanced features are available separately or through Creator Pass.",
       },
     ],
     keyFeatures: [
@@ -1749,12 +2140,12 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Tap Share → Export and pick a 1080p or 4K preset to save a clean, watermark-free file.",
     ],
     pros: [
-      "One-time $19.99 purchase with no subscription or watermark",
+      "The base editor works without a recurring payment",
       "True multi-track desktop-class editing on iPad and iPhone",
       "Works fully offline with no account required",
     ],
     cons: [
-      "Apple mobile devices only",
+      "Check device compatibility before buying add-ons",
       "Steeper learning curve than template-driven mobile apps",
       "No built-in trending social templates or cloud AI caption suite",
     ],
@@ -1763,25 +2154,35 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       {
         question: "Is LumaFusion free?",
         answer:
-          "No. LumaFusion is a one-time paid App Store app ($19.99 in the US). There is no subscription and no watermark after purchase.",
+          "No. The base app is a one-time purchase. Creator Pass is an optional subscription for extra features and stock media.",
       },
       {
         question: "Does LumaFusion work on Windows or Mac?",
         answer:
-          "No. LumaFusion runs on iPadOS and iOS. Mac users looking for a one-time pro editor should consider Final Cut Pro or DaVinci Resolve.",
+          "The US App Store lists Macs with an M1 chip or newer running macOS 27 or later. Windows users can compare desktop alternatives below.",
       },
       {
         question: "Does LumaFusion need an account or internet connection?",
         answer:
-          "No. Projects, editing, and export run fully offline on your iPad or iPhone without a login.",
+          "For offline editing, keep source files on your device. Download any stock media you plan to use before disconnecting.",
       },
     ],
-    sourceUrl: "https://lumafusion.com/",
-    checkedAt: "2026-12-24",
+    sourceUrl: "https://apps.apple.com/us/app/lumafusion/id1062022008",
+    checkedAt: "2026-12-28",
     testStatus: "official-docs",
   },
   {
     slug: "kinemaster",
+    updatedAt: "2026-12-27",
+    detailIntro: {
+      summary:
+        "The free mobile editor supports layered video, but adds a watermark to exports. Premium removes the logo and ads and unlocks premium assets.",
+      link: {
+        href: "/categories/mobile-video-editors",
+        label: "Find mobile editors with clean free exports",
+      },
+      exportHeading: "Is KineMaster free?",
+    },
     name: "KineMaster",
     aliases: ["KineMaster - AI Video Editor", "KineMaster Pro"],
     monogram: "KM",
@@ -1870,6 +2271,11 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     alternatives: ["vn-video-editor", "inshot", "capcut"],
     faqs: [
       {
+        question: "Do I need KineMaster Premium to test a picture-in-picture edit?",
+        answer:
+          "No. Add your main clip, place a second video on a layer and resize it in the preview. Export a short sample to see where the free watermark sits.",
+      },
+      {
         question: "Can I export from KineMaster without a watermark for free?",
         answer:
           "No. Free exports include a KineMaster watermark. A Premium subscription is required for watermark-free export and the full asset library.",
@@ -1891,6 +2297,18 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "vn-video-editor",
+    updatedAt: "2026-12-28",
+    detailIntro: {
+      seoTitle: "VN Video Editor Review – Pricing and Watermarks",
+      summary:
+        "VN Video Editor is free to use and exports without a watermark. You can layer clips and music on a phone. VN Pro and credits are optional purchases.",
+      link: {
+        href: "/blog/youtube-and-shorts-editing-workflow#repurpose-shorts",
+        label: "Turn a longer edit into a vertical Short",
+      },
+      overviewHeading: "VN Video Editor review for mobile projects",
+      exportHeading: "Is VN Video Editor free?",
+    },
     name: "VN Video Editor",
     aliases: ["VN: Photo & Video Editor", "VlogNow", "VN Editor"],
     monogram: "VN",
@@ -1900,17 +2318,17 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     tagline:
       "Free, watermark-free multi-track mobile editor with keyframes, speed curves, and desktop-style color tools.",
     description:
-      "VN (VlogNow) delivers a surprisingly deep multi-track timeline on iOS and Android — keyframes, speed curves, color grading, audio denoise, and auto captions — with clean, watermark-free exports on its free tier. Premium packs are optional add-ons rather than a required subscription.",
+      "VN (VlogNow) delivers a surprisingly deep multi-track timeline on iOS and Android — keyframes, speed curves, color grading, audio denoise, and auto captions — with clean, watermark-free exports on its free tier. The US App Store lists VN Pro and credit packs as optional purchases.",
     bestFor:
       "Creators who want a free, watermark-free mobile editor with precise timeline, keyframe, and color control close to a desktop NLE.",
     notFor:
-      "Users who depend on a large library of trending one-click social templates or need a desktop/browser application.",
-    platforms: ["iOS", "Android"],
+      "Users who need to edit in a browser or prefer one-click social templates.",
+    platforms: ["iOS", "iPadOS", "Android", "macOS", "Windows"],
     categories: ["free", "beginners", "youtube", "mobile"],
     pricingModel: "Free",
     hasFreePlan: true,
     freePlanSummary:
-      "Core multi-track editing and watermark-free exports are free; optional premium effect/asset packs can be purchased separately.",
+      "Yes. You can trim clips, add another track and export without a watermark for free. Check the in-app price before buying VN Pro or credits.",
     freeExportMax: "4K",
     supports1080p: true,
     supports4k: true,
@@ -1921,7 +2339,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     aiEditing: true,
     autoCaptions: true,
     aiQuota:
-      "Auto captions and AI cutout are available; optional premium material packs are sold separately rather than gating core export.",
+      "Check the credit cost shown in the app before using an AI tool.",
     beginnerFriendly: true,
     pricingTiers: [
       {
@@ -1933,12 +2351,12 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
         notes: "Multi-track editing, keyframes, color tools, and watermark-free export.",
       },
       {
-        plan: "Optional Premium Packs",
-        price: "Varies by pack",
+        plan: "VN Pro and credits",
+        price: "Varies by option",
         currency: "USD",
-        billingCycle: "One-time / in-app",
-        region: "Global",
-        notes: "Extra templates, effects, and assets; not required to export clean videos.",
+        billingCycle: "Optional in-app purchases",
+        region: "US",
+        notes: "The US App Store lists VN Pro and several credit packs. Check the selected option and renewal terms before paying.",
       },
     ],
     keyFeatures: [
@@ -1955,8 +2373,8 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
         detail: "Generate multi-language subtitles and remove backgrounds without leaving the app.",
       },
       {
-        title: "Watermark-free free export",
-        detail: "Export clean videos without a subscription or account.",
+        title: "Free export without a watermark",
+        detail: "Export a project made with free tools without adding a VN logo.",
       },
     ],
     quickSteps: [
@@ -1971,15 +2389,33 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     ],
     cons: [
       "Smaller trending template library than CapCut",
-      "Mobile-only — no desktop or web version",
-      "Some premium effect packs cost extra",
+      "Precise keyframe adjustments can be fiddly on a small screen",
+      "VN Pro and additional credits cost extra",
     ],
     alternatives: ["capcut", "inshot", "kinemaster"],
     faqs: [
       {
-        question: "Is VN Video Editor really free without a watermark?",
+        question: "Do I need VN Pro to export without a watermark?",
         answer:
-          "Yes. Core multi-track editing and export are free with no watermark and no account required. Optional premium asset packs are available separately but not needed for clean exports.",
+          "No. You can export a standard edit without a VN watermark for free. The US App Store lists VN Pro and credits separately, so check the price of any optional tools you select.",
+        link: {
+          href: "https://apps.apple.com/us/app/vn-photo-video-editor/id1343581380",
+          label: "See VN’s US in-app purchases",
+        },
+      },
+      {
+        question: "What other mobile editor should I try for video overlays?",
+        answer:
+          "Try Splice on iPhone or iPad. Use the same short clip in both editors and compare how easily you can trim and position a second layer.",
+        link: {
+          href: "/software/splice",
+          label: "Compare Splice features and pricing",
+        },
+      },
+      {
+        question: "How can I test a VN project before editing a full episode?",
+        answer:
+          "Make a short sample with a second video layer, animated text and a music track. Export at the intended frame rate and check audio sync, text placement and storage use on your phone.",
       },
       {
         question: "How does VN compare with CapCut?",
@@ -1987,48 +2423,61 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
           "VN offers deeper free keyframe, speed-curve, and color tools with watermark-free export, while CapCut has a larger library of trending one-click templates and effects.",
       },
       {
-        question: "Does VN run on desktop or in a browser?",
+        question: "Where can I get VN for a desktop computer?",
         answer:
-          "VN Video Editor is a mobile app for iOS and Android; there is no desktop or web version.",
+          "VN offers a Mac app through the Mac App Store and a Windows editor through its website. Check that the tools you need are available on your desktop before moving a project.",
+        link: {
+          href: "https://www.vlognow.me/download/",
+          label: "Find the official VN desktop downloads",
+        },
       },
     ],
     sourceUrl: "https://vlognow.me/",
-    checkedAt: "2026-12-24",
+    checkedAt: "2026-12-28",
     testStatus: "official-docs",
   },
   {
     slug: "splice",
+    updatedAt: "2026-12-28",
+    detailIntro: {
+      seoTitle: "Splice: Pricing, Watermark & Limits",
+      summary:
+        "Splice is free to download on iPhone and iPad. You can skip the trial and edit for free. To save without subscribing, remove any Pro tools marked with a blue crown.",
+      link: { href: "/categories/mobile-video-editors", label: "Compare mobile video editors" },
+      exportHeading: "Is the Splice app free?",
+      pricingHeading: "Splice Video Editor pricing and trial terms",
+    },
     name: "Splice",
     aliases: ["Splice - Video Editor & Maker", "Splice Video Editor"],
     monogram: "SP",
     accentColor: "#7c3aed",
     officialUrl: "https://splicevideo.com/",
-    pricingUrl: "https://splicevideo.com/",
+    pricingUrl: "https://apps.apple.com/us/app/splice-video-editor-maker/id409838725",
     tagline:
       "Simple mobile video editor with a built-in music library, beat-synced cuts, and fast social exports.",
     description:
-      "Splice is a streamlined mobile video editor focused on quick trimming, music syncing, and ready-made soundtracks. It pairs an approachable timeline with a licensed music catalog and subtitle tools, with a free tier to try the workflow and paid plans for full exports and assets.",
+      "Splice is a streamlined mobile video editor focused on quick trimming, music syncing, and ready-made soundtracks. It pairs an approachable timeline with a licensed music catalog and subtitle tools, with optional Pro tools marked by a blue crown.",
     bestFor:
-      "Beginners and social creators editing short clips on iPhone who want built-in music and a minimal learning curve.",
+      "Beginners and social creators editing short clips on iPhone or iPad who want built-in music and a minimal learning curve.",
     notFor:
-      "Desktop multi-track editors, colorists, or users needing a fully free watermark-free mobile export.",
-    platforms: ["iOS"],
+      "Desktop multi-track editors, colorists, or teams that require a verified watermark-free export on a free plan.",
+    platforms: ["iOS", "iPadOS"],
     categories: ["free", "beginners", "youtube"],
     pricingModel: "Freemium",
     hasFreePlan: true,
     freePlanSummary:
-      "Free tier lets you test basic cuts and effects; a subscription unlocks the full music library, premium features, and clean exports.",
-    freeExportMax: "720p",
-    supports1080p: true,
-    supports4k: false,
-    watermark: "Conditional",
+      "Close the subscription offer with the X to edit without a trial. Saving a project with Pro features requires an active trial or subscription.",
+    freeExportMax: "Not verified",
+    supports1080p: null,
+    supports4k: null,
+    watermark: "Not verified",
     watermarkConditions:
-      "Free-tier exports may carry a watermark or resolution limits; check the current App Store listing for the exact free/paid split before relying on free export.",
+      "Splice does not specify a universal free resolution or watermark policy in its saving guide. Export a short sample and inspect the saved file.",
     accountRequired: "Optional",
     browserSupported: false,
     aiEditing: false,
     autoCaptions: true,
-    aiQuota: "Auto captions and music tools are primarily included with a Splice subscription.",
+    aiQuota: "Check for the blue crown before using a tool in a free project.",
     beginnerFriendly: true,
     pricingTiers: [
       {
@@ -2037,16 +2486,16 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
         currency: "USD",
         billingCycle: "Free",
         region: "Global",
-        notes: "Basic trimming and effects to trial the editor; export limitations apply.",
+        notes: "Skip the trial and use tools without a blue crown.",
       },
       {
         plan: "Splice Subscription",
         price: "Varies by platform",
         currency: "USD",
-        billingCycle: "Monthly / Annual",
+        billingCycle: "Auto-renewing subscription",
         region: "US / Global",
         notes:
-          "Unlocks full music library, premium effects, and higher-quality exports; check the in-app listing for current pricing.",
+          "Check the price, billing interval and trial end date in the app before subscribing.",
       },
     ],
     keyFeatures: [
@@ -2070,16 +2519,15 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     quickSteps: [
       "Start a project in Splice and select a clip or a beat-matched music track.",
       "Trim and reorder segments on the timeline, then add titles or captions.",
-      "Choose a social export preset and save (upgrade if free export limits or a watermark apply).",
+      "Tap Export and save a sample. If prompted to subscribe, remove Pro tools and try again.",
     ],
     pros: [
       "Very easy to learn for first-time mobile editors",
       "Strong built-in licensed music and beat-sync workflow",
-      "High App Store rating (4.6 / 5 with 430k+ ratings)",
+      "Basic edits are available without starting a trial",
     ],
     cons: [
-      "iOS only",
-      "Free export has limitations",
+      "Pro tools can trigger a subscription prompt when saving",
       "Fewer advanced color, keyframe, and multi-track tools than VN or LumaFusion",
     ],
     alternatives: ["vn-video-editor", "inshot", "capcut"],
@@ -2087,21 +2535,22 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       {
         question: "Is Splice free to export without a watermark?",
         answer:
-          "Splice offers a free tier to try the editor, but export limitations or a watermark may apply; a subscription unlocks the full music library and clean high-quality exports. Check the current App Store listing for exact free limits.",
+          "Splice’s saving guide does not guarantee a watermark-free file for every free project. Save a short clip without Pro tools, then check the corners and final frames before editing the rest.",
+        link: { href: "/software/vn-video-editor#export-limits", label: "Check VN’s free export limits" },
       },
       {
         question: "What is Splice best known for?",
         answer:
-          "Its built-in licensed music catalog and beat-synced cuts make it a quick, beginner-friendly choice for short social videos on iPhone.",
+          "Its built-in licensed music catalog and beat-synced cuts make it a quick, beginner-friendly choice for short social videos on iPhone and iPad.",
       },
       {
-        question: "Can I use Splice on Android or desktop?",
+        question: "Do I have to start a free trial to use Splice?",
         answer:
-          "No. Splice as listed here is an iOS app.",
+          "No. Close the offer with the X. If you accept a trial on iPhone or iPad, cancel at least 24 hours before it ends to avoid automatic renewal.",
       },
     ],
-    sourceUrl: "https://splicevideo.com/",
-    checkedAt: "2026-12-24",
+    sourceUrl: "https://support.spliceapp.com/hc/en-gb/articles/4411621741713-How-do-I-save-or-share-my-project",
+    checkedAt: "2026-12-28",
     testStatus: "official-docs",
   },
 ];

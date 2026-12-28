@@ -1,4 +1,5 @@
-import { serializeJsonLd } from "@/lib/json-ld";
+import { EditorChoices } from "@/components/directory/choice-guide";
+import { faqSchema, serializeJsonLd } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -59,8 +60,8 @@ export default async function DynamicComparePage({ params }: Props) {
     },
     {
       label: "Free export max",
-      left: left.hasFreePlan ? left.freeExportMax : "Trial only",
-      right: right.hasFreePlan ? right.freeExportMax : "Trial only",
+      left: left.freeExportMax,
+      right: right.freeExportMax,
     },
     {
       label: "Watermark rule",
@@ -110,17 +111,7 @@ export default async function DynamicComparePage({ params }: Props) {
           },
         ],
       },
-      {
-        "@type": "FAQPage",
-        mainEntity: pair.faqs.map((faq) => ({
-          "@type": "Question",
-          name: faq.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: faq.answer,
-          },
-        })),
-      },
+      faqSchema(pair.faqs),
     ],
   };
 
@@ -164,7 +155,7 @@ export default async function DynamicComparePage({ params }: Props) {
                 className="inline-flex items-center gap-1.5 font-semibold text-foreground hover:text-link"
               >
                 <ShieldCheck size={14} className="text-primary" />
-                Verified from official docs · {site.lastUpdated}
+                Updated {pair.updatedAt ?? site.lastUpdated}
               </Link>
             </div>
           </div>
@@ -292,6 +283,8 @@ export default async function DynamicComparePage({ params }: Props) {
         </section>
 
         {/* Full Spec Table */}
+        <EditorChoices guide={pair.choices} />
+
         <section className="space-y-4">
           <h2>
             Spec-by-Spec Comparison

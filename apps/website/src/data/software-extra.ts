@@ -3,6 +3,17 @@ import type { SoftwareEditor } from "./software";
 export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
   {
     slug: "obs-studio",
+    updatedAt: "2026-12-28",
+    detailIntro: {
+      seoTitle: "Is OBS Studio Free? Pricing & Recording Limits",
+      summary:
+        "OBS Studio is free, open-source recording software. It adds no watermark or plan timer. Your available storage and encoder performance limit long sessions.",
+      link: {
+        href: "/categories/screen-recorders",
+        label: "Compare local recording and link sharing",
+      },
+      exportHeading: "Is OBS Studio free for local recording?",
+    },
     name: "OBS Studio",
     aliases: ["OBS", "Open Broadcaster Software"],
     monogram: "OB",
@@ -78,7 +89,52 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
       "No built-in cloud sharing links like Loom",
     ],
     alternatives: ["loom", "camtasia", "screen-studio"],
+    requirements: {
+      heading: "OBS Studio system requirements for recording",
+      rows: [
+        [
+          "Windows",
+          "OBS supports Windows 10 and 11. Check that your GPU supports DirectX 10.1 or newer.",
+        ],
+        [
+          "Mac",
+          "The current installer requires macOS 13 or later. Choose the download that matches your Intel or Apple silicon Mac.",
+        ],
+        [
+          "Recording load",
+          "Run the Auto-Configuration Wizard from Tools. Record a minute with your actual scene, webcam and microphone. Play it back to check motion and audio sync before a long take.",
+        ],
+      ],
+      sources: [
+        {
+          label: "OBS platform downloads",
+          href: "https://obsproject.com/download",
+        },
+        {
+          label: "OBS hardware requirements",
+          href: "https://obsproject.com/kb/system-requirements/",
+        },
+        {
+          label: "OBS setup guide",
+          href: "https://obsproject.com/kb/quick-start-guide",
+        },
+      ],
+    },
     faqs: [
+      {
+        question: "How much disk space do I need for a long OBS recording?",
+        answer:
+          "Record one minute with your intended scene and encoder settings. Multiply the file size by the planned minutes and leave extra space for motion-heavy scenes. Check the recording path before starting.",
+      },
+      {
+        question: "Can my PC record with OBS while I play a game?",
+        answer:
+          "Test a demanding part of the game with OBS recording. If the video stutters, lower the output resolution or frame rate and repeat the test. Compare encoders one at a time so you can tell which change helped.",
+        link: {
+          href: "/compare/loom-vs-obs-studio",
+          label: "Compare OBS recording with Loom",
+        },
+      },
       {
         question: "Is OBS Studio really free with no watermark?",
         answer:
@@ -96,11 +152,21 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
       },
     ],
     sourceUrl: "https://obsproject.com/",
-    checkedAt: "2026-12-24",
+    checkedAt: "2026-12-28",
     testStatus: "official-docs",
   },
   {
     slug: "loom",
+    updatedAt: "2026-12-28",
+    detailIntro: {
+      summary:
+        "Loom Starter allows five minutes per screen recording and 25 videos per person. Archived videos count toward the cap. Screenshots are unlimited.",
+      link: {
+        href: "/compare/loom-vs-obs-studio",
+        label: "Compare Loom links with OBS recordings",
+      },
+      exportHeading: "Is Loom free?",
+    },
     name: "Loom",
     aliases: ["Atlassian Loom", "Loom Screen Recorder"],
     monogram: "LM",
@@ -121,7 +187,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
     pricingModel: "Freemium",
     hasFreePlan: true,
     freePlanSummary:
-      "Starter plan includes up to 25 videos per person, 5-minute max length at 720p, Loom branding, and no MP4 downloads.",
+      "Starter includes 25 videos per person and screen recordings up to five minutes at 720p. Screenshots do not use video slots.",
     freeExportMax: "720p",
     supports1080p: true,
     supports4k: true,
@@ -142,7 +208,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
         currency: "USD",
         billingCycle: "Free forever",
         region: "Global",
-        notes: "Up to 25 videos, 5-minute limit, 720p, Loom branding, no MP4 downloads.",
+        notes: "25 videos per person, including archived videos. Screen recordings are limited to five minutes each. Screenshots are unlimited.",
       },
       {
         plan: "Business",
@@ -189,16 +255,21 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
       "Strong AI cleanup tools on Business + AI",
     ],
     cons: [
-      "Free tier is capped at 5 minutes per video and 25 total videos",
+      "Starter allows five minutes per screen recording and 25 videos per person",
       "Not designed for multi-track timeline or creative B-roll editing",
       "Best AI features require the higher Business + AI tier",
     ],
     alternatives: ["obs-studio", "screen-studio", "descript"],
     faqs: [
       {
+        question: "Does archiving a Loom video free up a Starter slot?",
+        answer:
+          "No. Archived recordings still count toward the Starter limit. Review the items in your library before starting another recording.",
+      },
+      {
         question: "What is Loom's free recording limit?",
         answer:
-          "Loom's Starter free plan allows up to 25 videos per workspace with a maximum length of 5 minutes per recording.",
+          "Loom Starter allows up to 25 videos per person. Screen recordings can last up to five minutes each. Taking screenshots does not reduce the number of videos you can store.",
       },
       {
         question: "Does Loom add a watermark to downloaded videos?",
@@ -211,12 +282,22 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
           "OBS Studio has zero time limits for local 4K recording. For cloud-based editing and recording, Clipchamp and Descript are strong alternatives.",
       },
     ],
-    sourceUrl: "https://www.loom.com/pricing",
-    checkedAt: "2026-12-24",
+    sourceUrl: "https://support.atlassian.com/loom/docs/loom-starter-free-video-and-screenshot-storage-limit-explained/",
+    checkedAt: "2026-12-28",
     testStatus: "official-docs",
   },
   {
     slug: "camtasia",
+    updatedAt: "2026-12-27",
+    detailIntro: {
+      summary:
+        "Compare the full annual charge with the number of tutorials you plan to make. Essentials covers screen recording and editing. Create adds tools for scripts and narration.",
+      link: {
+        href: "/categories/screen-recorders",
+        label: "Compare screen recorders by workflow",
+      },
+      pricingHeading: "How much does Camtasia cost?",
+    },
     name: "Camtasia",
     aliases: ["TechSmith Camtasia"],
     monogram: "CM",
@@ -310,6 +391,11 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
     ],
     alternatives: ["screen-studio", "obs-studio", "descript"],
     faqs: [
+      {
+        question: "Can I pay the monthly equivalent of Camtasia Essentials each month?",
+        answer:
+          "An annual rate of $179.88 works out to $14.99 per month. With annual billing you pay the full year upfront. Check the checkout total for your region and any discounts.",
+      },
       {
         question: "Is Camtasia still a one-time purchase?",
         answer:
@@ -429,6 +515,16 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "runway",
+    updatedAt: "2026-12-27",
+    detailIntro: {
+      summary:
+        "Runway gives new free accounts 125 credits once. Free generations carry a watermark. The model and clip length determine how many attempts you get.",
+      link: {
+        href: "/compare/runway-vs-invideo-ai",
+        label: "Compare generated shots with narrated videos",
+      },
+      exportHeading: "Is Runway AI free?",
+    },
     name: "Runway",
     aliases: ["RunwayML", "Runway Gen-3", "Runway Gen-4"],
     monogram: "RW",
@@ -532,6 +628,11 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
     alternatives: ["invideo-ai", "heygen", "veed"],
     faqs: [
       {
+        question: "How much video can I make with 125 Runway credits?",
+        answer:
+          "At five credits per second, 125 credits cover 25 seconds, or five attempts of five seconds each. Check the selected model’s rate first. Regenerating a shot also spends credits.",
+      },
+      {
         question: "Do Runway free credits renew every month?",
         answer:
           "No. Runway's Free plan provides 125 one-time credits to test the platform. Monthly recurring credits start on the Standard plan.",
@@ -548,6 +649,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "opusclip",
+    updatedAt: "2026-12-28",
     name: "OpusClip",
     aliases: ["Opus Clip", "Opus.pro"],
     monogram: "OC",
@@ -642,6 +744,15 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
     ],
     alternatives: ["descript", "capcut", "veed"],
     faqs: [
+      {
+        question: "What should I check before publishing a suggested highlight?",
+        answer:
+          "Play the sentences on either side of the cut. Restore any context the viewer needs, then check the vertical crop and subtitle timing on a phone.",
+        link: {
+          href: "/blog/youtube-and-shorts-editing-workflow#repurpose-shorts",
+          label: "Finish the vertical cut",
+        },
+      },
       {
         question: "Does OpusClip have a watermark on the free plan?",
         answer:
@@ -778,6 +889,16 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "invideo-ai",
+    updatedAt: "2026-12-27",
+    detailIntro: {
+      summary:
+        "You can edit your own footage manually and export without a watermark in InVideo Editor. InVideo AI uses credits for agent work and generated media. Check the export terms for your selected workflow.",
+      link: {
+        href: "/compare/runway-vs-invideo-ai",
+        label: "Compare InVideo AI with Runway",
+      },
+      exportHeading: "Is InVideo AI free?",
+    },
     name: "InVideo AI",
     aliases: ["InVideo", "invideo AI"],
     monogram: "IV",
@@ -792,19 +913,19 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
     bestFor:
       "Faceless YouTube channels, marketers, and beginners turning ideas or blog posts into ready-to-post videos.",
     notFor:
-      "Precision frame-by-frame timeline editing or free watermark-free exports.",
+      "Editors who need a guaranteed number of AI-generated clips on a fixed budget.",
     platforms: ["Web", "iOS", "Android"],
     categories: ["ai", "ai-generator", "online", "beginners"],
     pricingModel: "Freemium",
     hasFreePlan: true,
     freePlanSummary:
-      "Free tier offers limited AI generation allowances with watermarked exports.",
+      "Manual edits in InVideo Editor can export for free. AI agent tasks and generated media use credits.",
     freeExportMax: "1080p",
     supports1080p: true,
     supports4k: true,
-    watermark: "Always on free",
+    watermark: "Conditional",
     watermarkConditions:
-      "Free exports carry an InVideo watermark; all paid subscription tiers remove the watermark.",
+      "InVideo Editor supports unbranded manual exports. Check branding on the generated video download screen before committing to a plan.",
     accountRequired: "Yes",
     browserSupported: true,
     aiEditing: true,
@@ -819,7 +940,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
         currency: "USD",
         billingCycle: "Free forever",
         region: "Global",
-        notes: "Limited weekly AI testing with InVideo watermark.",
+        notes: "Manual editing and export are free. Check the available AI credits in your account.",
       },
       {
         plan: "Basic / Starter",
@@ -866,16 +987,21 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
       "Includes iStock licensing on paid plans",
     ],
     cons: [
-      "Free exports are watermarked",
+      "Generation costs vary by model and clip length",
       "Less manual timeline control than CapCut, Clipchamp, or Resolve",
       "Generative AI scenes consume extra credits on higher workflows",
     ],
     alternatives: ["runway", "heygen", "veed"],
     faqs: [
       {
+        question: "Why check export settings before generating a full video?",
+        answer:
+          "Generation credits determine how much you can create. Export settings determine whether the file carries branding. Test a short prompt and download the result before using the rest of your allowance.",
+      },
+      {
         question: "Can I export from InVideo AI without a watermark for free?",
         answer:
-          "No. The Free tier stamps an InVideo AI watermark on exports. You need at least the Plus plan for watermark-free downloads.",
+          "Yes for manual edits in InVideo Editor. When you generate scenes or ask the agent to edit, check the credits required and the export preview for that project.",
       },
       {
         question: "Does InVideo AI work on mobile?",
@@ -889,6 +1015,21 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "kapwing",
+    updatedAt: "2026-12-28",
+    detailIntro: {
+      summary:
+        "Kapwing is free for watermarked exports up to four minutes each at 720p, with 30 minutes of exports per month. Pro removes the watermark.",
+      link: {
+        href: "#pricing",
+        label: "Compare free and paid plans",
+      },
+      exportHeading: "Is Kapwing free?",
+      exportLink: {
+        href: "/online-video-editors#no-watermark",
+        label: "Compare Kapwing alternatives for watermark-free exports",
+      },
+      pricingHeading: "Kapwing pricing per member",
+    },
     name: "Kapwing",
     aliases: ["Kapwing Studio"],
     monogram: "KP",
@@ -903,7 +1044,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
     bestFor:
       "Social media teams collaborating in the browser on captioned clips, memes, and multi-aspect exports.",
     notFor:
-      "Creators needing watermark-free free exports or offline 4K desktop editing.",
+      "Creators who need a free export without a watermark or want to edit offline.",
     platforms: ["Web"],
     categories: ["online", "ai", "beginners"],
     pricingModel: "Freemium",
@@ -936,7 +1077,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
         plan: "Pro",
         price: "$16",
         currency: "USD",
-        billingCycle: "Per month billed annually ($24 monthly)",
+        billingCycle: "Per member per month, billed annually ($24 on monthly billing)",
         region: "US",
         notes: "No watermark, 4K exports up to 2 hours, 1,000 AI credits/mo, 200 GB storage, Brand Kit.",
       },
@@ -944,7 +1085,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
         plan: "Business",
         price: "$50",
         currency: "USD",
-        billingCycle: "Per month billed annually ($64 monthly)",
+        billingCycle: "Per member per month, billed annually ($64 on monthly billing)",
         region: "US",
         notes: "4,000 AI credits/mo, 800 GB storage, custom voice clones, and lip-sync tools.",
       },
@@ -984,22 +1125,59 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
     alternatives: ["veed", "clipchamp", "canva"],
     faqs: [
       {
-        question: "Does Kapwing put a watermark on free videos?",
+        question: "How much does Kapwing Pro cost for a team?",
         answer:
-          "Yes. Free accounts export at 720p with a Kapwing watermark. Upgrading to Kapwing Pro removes the watermark and unlocks 1080p/4K exports.",
+          "Pro costs $16 per member per month billed annually, or $24 per member on monthly billing. For three members that is $576 per year upfront or $72 on each monthly invoice.",
+        link: {
+          href: "https://www.kapwing.com/help/subscription-faq-2/",
+          label: "Check Kapwing’s billing examples",
+        },
       },
       {
-        question: "Is Kapwing better than Clipchamp for free users?",
+        question: "How long can a free Kapwing video be?",
         answer:
-          "For strictly free watermark-free 1080p exports, Microsoft Clipchamp wins. Kapwing shines for paid social teams who want collaborative workspaces, Smart Cut, and multi-language subtitle styling.",
+          "Each video can run up to four minutes. For a longer project, trim the timeline or check the paid plan limits before you start editing.",
+      },
+      {
+        question: "Does Kapwing have a watermark on free exports?",
+        answer:
+          "Yes. Even a short clip made entirely from your own footage carries a watermark on the free plan. Pro and Business allow exports without it.",
+      },
+      {
+        question: "Which free Kapwing alternatives can export without a watermark?",
+        answer:
+          "For a straightforward cut, try Clipchamp with a personal Microsoft account. You can export your own footage with free assets at up to 1080p. For a layout with graphics, Canva Free can export without a watermark when you use your own media and free elements.",
+        link: {
+          href: "/software/clipchamp#export-limits",
+          label: "Check Clipchamp’s free export rules",
+        },
+      },
+      {
+        question: "Can I export a five-minute video if I have all 30 free minutes left?",
+        answer:
+          "No. Kapwing Free limits each export to four minutes at up to 720p. The monthly allowance counts the total duration across exports. To keep a five-minute edit in one file, check another editor or compare paid plans.",
+        link: {
+          href: "#pricing",
+          label: "Compare Kapwing plans",
+        },
       },
     ],
     sourceUrl: "https://www.kapwing.com/pricing",
-    checkedAt: "2026-12-24",
+    checkedAt: "2026-12-28",
     testStatus: "official-docs",
   },
   {
     slug: "openshot",
+    updatedAt: "2026-12-28",
+    detailIntro: {
+      summary:
+        "OpenShot is free on Windows, Mac and Linux. You can export a finished video, including 4K, without a watermark or an account.",
+      link: {
+        href: "/best-free-video-editing-software#no-watermark",
+        label: "Compare free editors with no watermark",
+      },
+      exportHeading: "OpenShot watermark and export limits",
+    },
     name: "OpenShot",
     aliases: ["OpenShot Video Editor"],
     monogram: "OS",
@@ -1074,24 +1252,71 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
       "Smaller effects and color grading toolset than Kdenlive or Resolve",
     ],
     alternatives: ["shotcut", "kdenlive", "clipchamp"],
+    requirements: {
+      heading: "OpenShot system requirements",
+      rows: [
+        [
+          "Processor",
+          "OpenShot 4.3 lists a 64-bit CPU with at least two cores and recommends six or more.",
+        ],
+        [
+          "Memory",
+          "The minimum is 4 GB of RAM. OpenShot recommends at least 16 GB.",
+        ],
+        [
+          "Disk space",
+          "Allow 1 GB for installation and use. The project recommends keeping at least 50 GB available for media. Check your footage size before importing.",
+        ],
+      ],
+      sources: [
+        {
+          label: "OpenShot hardware and operating system guide",
+          href: "https://www.openshot.org/files/user-guide/introduction.html",
+        },
+      ],
+    },
     faqs: [
       {
-        question: "Is OpenShot completely free without a watermark?",
+        question: "Does OpenShot have a watermark?",
         answer:
-          "Yes. OpenShot is open-source (GPLv3) and exports up to 4K with zero watermarks and no paid upgrades.",
+          "No. OpenShot exports videos for free without adding a watermark. If you see a logo, check the original clip and any image or title tracks above it.",
+        link: {
+          href: "/blog/video-editor-watermark-traps-explained#clean-4k-desktop",
+          label: "Trace a logo in an exported video",
+        },
       },
       {
-        question: "OpenShot vs Shotcut vs Kdenlive: which should I pick?",
+        question: "Can I edit HD video in OpenShot with 4 GB of RAM?",
         answer:
-          "Pick OpenShot for the simplest beginner interface on short edits, Shotcut for lightweight stability, or Kdenlive for longer multi-track YouTube projects with proxy editing.",
+          "Four gigabytes meets the memory minimum. Try a short HD clip with a title and a transition, then preview and export it. If playback stalls, compare the same clip in an editor with proxy controls.",
+        link: {
+          href: "/categories/windows-video-editors",
+          label: "Compare editors for older Windows PCs",
+        },
+      },
+      {
+        question: "OpenShot vs Shotcut: which should I try on an older laptop?",
+        answer:
+          "Start with OpenShot for a short sequence of cuts and titles. Try Shotcut if you want to reduce preview resolution and use proxy files. For a longer project, Kdenlive can generate proxies automatically.",
+        link: { href: "/software/shotcut", label: "See Shotcut preview settings" },
       },
     ],
     sourceUrl: "https://www.openshot.org/features/",
-    checkedAt: "2026-12-24",
+    checkedAt: "2026-12-28",
     testStatus: "official-docs",
   },
   {
     slug: "blender",
+    updatedAt: "2026-12-28",
+    detailIntro: {
+      summary:
+        "Blender’s Video Sequence Editor (VSE) lets you cut footage, sync sound and combine video with rendered animation. For a quick trim, a simpler timeline may be faster.",
+      link: {
+        href: "/categories/open-source-video-editors",
+        label: "Compare open-source video editors",
+      },
+      exportHeading: "Is Blender good for video editing?",
+    },
     name: "Blender (VSE)",
     aliases: ["Blender Video Sequence Editor", "Blender"],
     monogram: "BL",
@@ -1168,9 +1393,18 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
     alternatives: ["davinci-resolve", "kdenlive", "shotcut"],
     faqs: [
       {
-        question: "Can Blender be used as a regular video editor?",
+        question: "Do I need to learn 3D modeling to cut a video in Blender?",
         answer:
-          "Yes. Blender includes a built-in Video Editing workspace (VSE) that supports cutting, splicing, color grading, audio mixing, and 4K MP4 export for free.",
+          "No. Start a Video Editing project, add movie and sound strips to the Sequencer and trim them on the timeline. You can finish the cut without building a 3D scene.",
+      },
+      {
+        question: "What is the Blender VSE?",
+        answer:
+          "VSE stands for Video Sequence Editor. It is Blender’s timeline for arranging clips and sound. For example, place two shots end to end, add a sound strip and line it up with the cut.",
+        link: {
+          href: "/software/openshot#overview",
+          label: "Compare a simpler timeline in OpenShot",
+        },
       },
       {
         question: "Blender vs DaVinci Resolve: which is better for editing?",
@@ -1179,11 +1413,21 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
       },
     ],
     sourceUrl: "https://www.blender.org/features/video-editing/",
-    checkedAt: "2026-12-24",
+    checkedAt: "2026-12-28",
     testStatus: "official-docs",
   },
   {
     slug: "premiere-elements",
+    updatedAt: "2026-12-28",
+    detailIntro: {
+      summary:
+        "Premiere Elements uses a three-year license paid upfront. Compare that term with Premiere Pro’s recurring subscription before choosing an Adobe editor.",
+      link: {
+        href: "/blog/one-time-purchase-vs-subscription-video-editors",
+        label: "Compare license costs over time",
+      },
+      pricingHeading: "Adobe Premiere Elements price and license term",
+    },
     name: "Adobe Premiere Elements",
     aliases: ["Premiere Elements", "Adobe Elements"],
     monogram: "PE",
@@ -1262,9 +1506,18 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
     alternatives: ["imovie", "filmora", "davinci-resolve"],
     faqs: [
       {
+        question: "Does Premiere Elements expire after three years?",
+        answer:
+          "Yes. The license ends after three years and does not renew automatically. Export finished videos and keep copies of the original media before the term ends.",
+      },
+      {
         question: "What is the difference between Premiere Pro and Premiere Elements?",
         answer:
-          "Premiere Pro is Adobe's subscription-based professional NLE for filmmakers and studios. Premiere Elements is a simpler consumer editor with Guided Edits sold as a one-time 3-year license.",
+          "Adobe Premiere Elements offers Guided Edits for home videos. Its three-year license starts when you redeem it and ends without automatic renewal. Premiere Pro is a separate professional editor available by subscription.",
+        link: {
+          href: "/software/adobe-premiere#pricing",
+          label: "Compare Premiere Pro subscription plans",
+        },
       },
       {
         question: "Does Premiere Elements work on Mac and Windows?",
@@ -1272,8 +1525,8 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
           "Yes. Premiere Elements runs natively on both Windows and macOS (including Apple Silicon).",
       },
     ],
-    sourceUrl: "https://www.adobe.com/products/premiere-elements.html",
-    checkedAt: "2026-12-24",
+    sourceUrl: "https://www.adobe.com/products/premiere-elements/faq.html",
+    checkedAt: "2026-12-28",
     testStatus: "official-docs",
   },
 ];

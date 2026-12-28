@@ -1,10 +1,14 @@
+import type { ChoiceGuide } from "./choice-guide";
 import {
   SOFTWARE_LIST,
   getSoftware,
   type SoftwareEditor,
+  type SoftwareFaq,
 } from "./software";
 
 export interface ComparisonPairData {
+  updatedAt?: string;
+  choices?: ChoiceGuide;
   slug: string;
   leftSlug: string;
   rightSlug: string;
@@ -14,16 +18,34 @@ export interface ComparisonPairData {
   verdictSummary: string;
   leftWinsFor: string;
   rightWinsFor: string;
-  faqs: { question: string; answer: string }[];
+  faqs: SoftwareFaq[];
 }
 
 export const COMPARISON_PAIRS: ComparisonPairData[] = [
   {
     slug: "capcut-vs-davinci-resolve",
+    updatedAt: "2026-12-28",
+    choices: {
+      heading: "Which editor fits the next cut?",
+      options: [
+        {
+          href: "/software/davinci-resolve#pricing",
+          label: "Resolve Free or Studio",
+          detail:
+            "Check the effects you need for the main edit. Standard cuts and color work can stay in Free. Studio-only effects can affect the export.",
+        },
+        {
+          href: "/software/capcut#export-limits",
+          label: "CapCut for the vertical version",
+          detail:
+            "Try the chosen template with one clip. Check the final frame, captions and any paid effects before building a series of Shorts.",
+        },
+      ],
+    },
     leftSlug: "capcut",
     rightSlug: "davinci-resolve",
     seoTitle:
-      "CapCut vs DaVinci Resolve: Limits & Pricing | VideoMotif",
+      "DaVinci Resolve vs CapCut: Limits & Pricing | VideoMotif",
     seoDescription:
       "Side-by-side comparison of CapCut and DaVinci Resolve covering free 4K exports, watermarks, vertical Shorts vs YouTube workflows, and pricing.",
     intro:
@@ -35,6 +57,11 @@ export const COMPARISON_PAIRS: ComparisonPairData[] = [
     rightWinsFor:
       "Watermark-free 4K 60fps desktop exports, color grading, Fairlight audio, and zero recurring subscription.",
     faqs: [
+      {
+        question: "Can I move a DaVinci Resolve edit into CapCut for Shorts?",
+        answer:
+          "Export a clean excerpt with room around the subject. Keep captions off if you plan to add them in CapCut. The rendered clip combines your tracks, so keep the Resolve project for later revisions.",
+      },
       {
         question: "Which is better for beginners: CapCut or DaVinci Resolve?",
         answer:
@@ -49,6 +76,24 @@ export const COMPARISON_PAIRS: ComparisonPairData[] = [
   },
   {
     slug: "adobe-premiere-vs-davinci-resolve",
+    updatedAt: "2026-12-28",
+    choices: {
+      heading: "DaVinci Resolve vs Premiere Pro for an existing Resolve project",
+      options: [
+        {
+          href: "/software/davinci-resolve#requirements",
+          label: "Check Resolve GPU requirements",
+          detail:
+            "If the client only needs a final master, check the GPU and driver on the machine that will render your grade.",
+        },
+        {
+          href: "/software/adobe-premiere#requirements",
+          label: "Check Premiere Pro system requirements",
+          detail:
+            "If the team needs an editable sequence, check memory for HD or 4K on the receiving computer and test a short timeline exchange.",
+        },
+      ],
+    },
     leftSlug: "adobe-premiere",
     rightSlug: "davinci-resolve",
     seoTitle:
@@ -65,6 +110,11 @@ export const COMPARISON_PAIRS: ComparisonPairData[] = [
       "Free 4K watermark-free editing, $295 one-time Studio license, node-based color grading, and Fairlight audio.",
     faqs: [
       {
+        question: "Will my Resolve grade survive a move to Premiere Pro?",
+        answer:
+          "Do not assume a timeline interchange will reproduce color nodes. Render graded shots with extra frames for trimming, keep the original project and compare the result against a reference export.",
+      },
+      {
         question: "How much cheaper is DaVinci Resolve than Premiere Pro over 3 years?",
         answer:
           "Premiere Pro costs ~$22.99/mo (~$827 over 3 years), whereas DaVinci Resolve Free is $0 and Resolve Studio is a single $295 one-time purchase.",
@@ -78,14 +128,15 @@ export const COMPARISON_PAIRS: ComparisonPairData[] = [
   },
   {
     slug: "final-cut-pro-vs-adobe-premiere",
+    updatedAt: "2026-12-28",
     leftSlug: "final-cut-pro",
     rightSlug: "adobe-premiere",
     seoTitle:
       "Final Cut Pro vs Premiere Pro Compared | VideoMotif",
     seoDescription:
-      "Compare Final Cut Pro and Adobe Premiere Pro on Apple Silicon render speed, one-time $299.99 pricing vs subscription, and plugin ecosystems.",
+      "Compare Final Cut Pro for Mac, Apple Creator Studio and Premiere Pro by license cost, supported devices and collaboration needs.",
     intro:
-      "For Mac creators, Final Cut Pro offers blistering Apple Silicon performance and a one-time $299.99 license, while Adobe Premiere Pro wins on Windows/Mac cross-platform collaboration and Creative Cloud apps.",
+      "Mac editors can buy Final Cut Pro outright or subscribe to Apple Creator Studio for Mac and iPad. Premiere Pro suits teams sharing projects across Windows and Mac.",
     verdictSummary:
       "Solo Mac YouTubers get faster renders and lower lifetime cost with Final Cut Pro; multi-OS teams and After Effects users should stick with Premiere Pro.",
     leftWinsFor:
@@ -101,12 +152,30 @@ export const COMPARISON_PAIRS: ComparisonPairData[] = [
       {
         question: "Does Final Cut Pro require a subscription?",
         answer:
-          "On macOS, Final Cut Pro is a $299.99 one-time purchase with a 90-day free trial. Only the iPad version uses a monthly subscription.",
+          "No. You can buy Final Cut Pro for Mac outright for $299.99 in the US. Apple Creator Studio includes both Mac and iPad for $12.99 a month or $129 a year, with a 30-day trial for eligible new subscribers.",
       },
     ],
   },
   {
     slug: "capcut-vs-adobe-premiere",
+    updatedAt: "2026-12-28",
+    choices: {
+      heading: "Adobe Premiere Pro vs CapCut for a vertical cutdown",
+      options: [
+        {
+          href: "/software/adobe-premiere",
+          label: "Premiere Pro · Keep the master editable",
+          detail:
+            "Duplicate the sequence in Premiere for a vertical cut if the client still expects revisions to the original edit.",
+        },
+        {
+          href: "/software/capcut#export-limits",
+          label: "CapCut · Finish a social version",
+          detail:
+            "Export a clean excerpt and use CapCut for mobile captions. Test any template for branding before posting.",
+        },
+      ],
+    },
     leftSlug: "capcut",
     rightSlug: "adobe-premiere",
     seoTitle:
@@ -122,6 +191,15 @@ export const COMPARISON_PAIRS: ComparisonPairData[] = [
     rightWinsFor:
       "Client deliverables, multi-cam, Lumetri color, audio mastering, and After Effects integration.",
     faqs: [
+      {
+        question: "How do I avoid double captions when moving a clip to CapCut?",
+        answer:
+          "Keep the original Premiere sequence and export a copy without burned-in captions. Play it once to check for text, then add captions in CapCut and proofread names and timing. If the dialogue changes, revise the original sequence first.",
+        link: {
+          href: "/blog/youtube-and-shorts-editing-workflow#repurpose-shorts",
+          label: "Reframe a long edit for YouTube Shorts",
+        },
+      },
       {
         question: "Can CapCut replace Adobe Premiere Pro?",
         answer:
@@ -179,6 +257,7 @@ export const COMPARISON_PAIRS: ComparisonPairData[] = [
   },
   {
     slug: "imovie-vs-capcut",
+    updatedAt: "2026-12-28",
     leftSlug: "imovie",
     rightSlug: "capcut",
     seoTitle:
@@ -186,7 +265,7 @@ export const COMPARISON_PAIRS: ComparisonPairData[] = [
     seoDescription:
       "Compare Apple iMovie and CapCut on free 4K export, watermarks, vertical 9:16 Reels, and ease of use.",
     intro:
-      "Every Mac and iPhone owner starts with iMovie pre-installed for free, while CapCut dominates vertical social editing. Both are beginner-friendly but built for very different formats.",
+      "You can download iMovie free on a compatible Mac, iPhone or iPad. See how it compares with CapCut for widescreen movies and vertical social clips.",
     verdictSummary:
       "Pick iMovie for completely free, ad-free 4K horizontal videos on Apple devices; pick CapCut for vertical 9:16 TikToks, auto captions, and trendy effects.",
     leftWinsFor:
@@ -227,6 +306,7 @@ export const COMPARISON_PAIRS: ComparisonPairData[] = [
   },
   {
     slug: "loom-vs-obs-studio",
+    updatedAt: "2026-12-28",
     leftSlug: "loom",
     rightSlug: "obs-studio",
     seoTitle:
@@ -243,9 +323,18 @@ export const COMPARISON_PAIRS: ComparisonPairData[] = [
       "Unlimited 4K 60fps local capture, multi-track audio, live streaming, and 100% free forever.",
     faqs: [
       {
+        question: "Do screenshots count toward the Loom Starter video limit?",
+        answer:
+          "No. Each person can store 25 videos, including archived recordings. Screenshots are unlimited and do not take up a video slot.",
+      },
+      {
         question: "Does OBS Studio have a 5-minute limit like Loom Free?",
         answer:
           "No. OBS Studio records locally for as long as your hard drive has space, completely free.",
+        link: {
+          href: "/software/obs-studio#requirements",
+          label: "Check OBS Studio system requirements",
+        },
       },
     ],
   },
@@ -299,6 +388,24 @@ export const COMPARISON_PAIRS: ComparisonPairData[] = [
   },
   {
     slug: "opusclip-vs-descript",
+    updatedAt: "2026-12-27",
+    choices: {
+      heading: "OpusClip vs Descript for a podcast episode",
+      options: [
+        {
+          href: "/software/opusclip",
+          label: "OpusClip · Find highlights",
+          detail:
+            "Start with OpusClip if you need several candidate clips from an approved episode.",
+        },
+        {
+          href: "/software/descript",
+          label: "Descript · Edit the conversation",
+          detail:
+            "Start in Descript when you need to remove false starts or correct the transcript before selecting excerpts.",
+        },
+      ],
+    },
     leftSlug: "opusclip",
     rightSlug: "descript",
     seoTitle:
@@ -315,6 +422,11 @@ export const COMPARISON_PAIRS: ComparisonPairData[] = [
       "Full episode editing by transcript, Studio Sound audio cleanup, and multi-track control.",
     faqs: [
       {
+        question: "How do I check an AI-selected podcast highlight?",
+        answer:
+          "Listen to the sentence before and after the suggested cut. Restore missing context, confirm the speaker’s name and check captions after resizing the frame.",
+      },
+      {
         question: "Can I use Descript and OpusClip together?",
         answer:
           "Yes — many podcasters edit and clean audio for the full episode in Descript, publish to YouTube, then paste the YouTube URL into OpusClip to batch-generate Shorts.",
@@ -328,6 +440,8 @@ export function getComparisonPair(slug: string): ComparisonPairData | undefined 
 }
 
 export interface EditorialGuide {
+  choices?: ChoiceGuide;
+  faqs?: SoftwareFaq[];
   slug: string;
   title: string;
   seoTitle?: string;
@@ -349,6 +463,47 @@ export interface EditorialGuide {
 export const EDITORIAL_GUIDES: EditorialGuide[] = [
   {
     slug: "how-to-choose-video-editing-software",
+    choices: {
+      heading: "What video editing software should I use?",
+      options: [
+        {
+          href: "/software/imovie",
+          label: "Mac or iPhone · Beginner · Free",
+          detail:
+            "Use iMovie to cut a first project from camera footage without learning a complex timeline.",
+        },
+        {
+          href: "/software/clipchamp",
+          label: "Windows 11 · Beginner · Free",
+          detail:
+            "Use Clipchamp for simple 1080p videos and captions with free assets.",
+        },
+        {
+          href: "/software/kdenlive",
+          label: "Linux or Windows · Intermediate · Free",
+          detail:
+            "Use Kdenlive for multiple tracks and proxy editing on longer projects.",
+        },
+        {
+          href: "/software/davinci-resolve#pricing",
+          label: "Desktop · Experienced · Free or paid",
+          detail:
+            "Test Resolve Free first. Budget for Studio only when a specific effect or format requires it.",
+        },
+      ],
+    },
+    faqs: [
+      {
+        question: "What should I test before buying a video editor?",
+        answer:
+          "Import your hardest camera file, make a cut, add a title and export in the required format. A smooth preview alone will not reveal an export paywall.",
+      },
+      {
+        question: "When is a subscription worth paying for?",
+        answer:
+          "Compare the fee with the time a paid feature saves on actual jobs. Include any extra stock, transcription or storage costs.",
+      },
+    ],
     title: "How to Choose the Best Video Editing Software in 2026",
     seoTitle: "How to Choose Video Editing Software (2026) | VideoMotif",
     excerpt:
@@ -356,10 +511,10 @@ export const EDITORIAL_GUIDES: EditorialGuide[] = [
     category: "Buying Guide",
     readTime: "6 min read",
     publishedAt: "2026-12-10",
-    updatedAt: "2026-12-24",
+    updatedAt: "2026-12-28",
     keyFacts: [
       "Always verify free export resolution and watermark rules before editing a full project.",
-      "8 GB RAM laptops run Clipchamp, Shotcut, and CapCut far smoother than DaVinci Resolve.",
+      "Check the memory minimum for your operating system, then try a short sequence with your own footage.",
       "One-time licenses (DaVinci Resolve Studio $295, Final Cut Pro $299.99) pay for themselves in ~13 months vs monthly subscriptions.",
       "Match the tool to the format: talking-head podcasts benefit from text-based editors like Descript, while 9:16 Shorts favor CapCut or OpusClip.",
     ],
@@ -383,8 +538,8 @@ export const EDITORIAL_GUIDES: EditorialGuide[] = [
         id: "check-hardware",
         heading: "2. Check Your Computer Specs Honestly",
         paragraphs: [
-          "Professional desktop editors like DaVinci Resolve and Adobe Premiere Pro thrive on 16–32 GB RAM and a dedicated GPU (or Apple Silicon). Running them on an 8 GB ultrabook leads to dropped frames and crashes.",
-          "If your machine is older or you use a Chromebook, browser-based tools like Clipchamp and Canva or lightweight open-source editors like Shotcut and Kdenlive (with proxy clips enabled) will save you hours of frustration.",
+          "With 8 GB of memory, an Apple silicon Mac meets the basic memory minimum for Resolve 21.2.2 and Premiere 27.0 or 27.0.1. On Windows, Resolve needs at least 16 GB. Premiere accepts 8 GB on Intel or AMD PCs and requires 16 GB on Arm.",
+          "Check GPU and operating system requirements separately. Test playback with your usual effects, then enable proxies and compare audio sync before upgrading hardware.",
         ],
       },
       {
@@ -406,6 +561,41 @@ export const EDITORIAL_GUIDES: EditorialGuide[] = [
   },
   {
     slug: "video-editor-watermark-traps-explained",
+    choices: {
+      heading: "What is a video watermark?",
+      options: [
+        {
+          href: "/software/openshot#faq",
+          label: "Check OpenShot’s watermark policy",
+          detail:
+            "A video watermark is a visible mark that identifies the creator, owner or editing tool. If you see a logo in OpenShot, check whether it appears in the source clip.",
+        },
+        {
+          href: "/software/capcut#export-limits",
+          label: "CapCut · A branded ending",
+          detail:
+            "If the logo appears only at the end, check for a separate closing clip on the timeline.",
+        },
+        {
+          href: "/best-free-video-editing-software#no-watermark",
+          label: "A mark on the exported file",
+          detail:
+            "If the preview is clean but the download has a logo, compare editors with watermark-free export plans.",
+        },
+      ],
+    },
+    faqs: [
+      {
+        question: "Will changing editors remove a watermark from my footage?",
+        answer:
+          "A logo already embedded in a source clip stays in the image. Use your original recording or obtain a licensed clean copy from the owner.",
+      },
+      {
+        question: "How do I check whether a free template adds branding?",
+        answer:
+          "Export a few seconds using the template and inspect both the picture and the ending. Compare it with a plain timeline using the same source clip.",
+      },
+    ],
     title: "Video Editor Watermark Rules & Free-Trial Paywall Traps Explained",
     seoTitle: "Video Editor Watermark & Paywall Traps | VideoMotif",
     excerpt:
@@ -413,19 +603,19 @@ export const EDITORIAL_GUIDES: EditorialGuide[] = [
     category: "Policy Audit",
     readTime: "5 min read",
     publishedAt: "2026-12-12",
-    updatedAt: "2026-12-24",
+    updatedAt: "2026-12-28",
     keyFacts: [
       "Permanent 0-watermark desktop tiers: DaVinci Resolve, Kdenlive, Shotcut, OpenShot, iMovie, Blender, and OBS Studio.",
-      "Conditional watermarks (clean unless you use a Pro asset/effect): CapCut, Microsoft Clipchamp, and Canva.",
-      "Always watermarked on free or trial exports: Filmora, VEED, Kapwing, InVideo AI, OpusClip, Runway, HeyGen, and Camtasia Trial.",
+      "CapCut, Microsoft Clipchamp and Canva can export your own footage cleanly. Premium effects or stock may require an upgrade.",
+      "Always watermarked on free or trial exports: Filmora, VEED, Kapwing, OpusClip, Runway, HeyGen, and Camtasia Trial.",
     ],
-    recommendedSlugs: ["davinci-resolve", "kdenlive", "clipchamp", "imovie"],
+    recommendedSlugs: ["openshot", "davinci-resolve", "kdenlive", "clipchamp", "imovie"],
     sections: [
       {
         id: "clean-4k-desktop",
-        heading: "Desktop Editors That Export Clean 4K Forever",
+        heading: "How to trace a watermark in a desktop export",
         paragraphs: [
-          "If you want zero surprises at export, open-source and hardware-backed desktop editors are unbeatable. DaVinci Resolve exports up to 4K 60fps cleanly without a watermark; Kdenlive, Shotcut, and OpenShot are 100% GPL open-source with zero accounts or upsells; and Apple's iMovie gives Mac and iPhone users clean 4K out of the box.",
+          "Play the source clip outside the editor, then compare the same frame in the exported file. If the logo appears only in the export, try a short project with that clip alone. Add titles, overlays and templates one at a time until the mark returns.",
         ],
       },
       {
@@ -446,26 +636,69 @@ export const EDITORIAL_GUIDES: EditorialGuide[] = [
   },
   {
     slug: "one-time-purchase-vs-subscription-video-editors",
+    faqs: [
+      {
+        question: "Can I keep editing after I cancel Apple Creator Studio?",
+        answer:
+          "You can use the subscription through the end of the paid billing period. Your projects and files remain accessible. To continue editing in Final Cut Pro after access ends, you need an active plan or a compatible standalone Mac purchase.",
+        link: {
+          href: "https://support.apple.com/en-us/125029",
+          label: "Read Apple’s cancellation terms",
+        },
+      },
+      {
+        question: "Does a one-time purchase include every future upgrade?",
+        answer:
+          "It depends on the license. Filmora’s Perpetual Plan covers the version you buy and its updates. If you want a later major version, budget for an upgrade.",
+        link: {
+          href: "/software/filmora#pricing",
+          label: "Compare Filmora subscription and perpetual pricing",
+        },
+      },
+      {
+        question: "Does the Final Cut Pro student discount change the three-year cost?",
+        answer:
+          "Yes. Use the education rate for the years you qualify, then add the standard subscription price for the remaining years. Compare that total with the standalone Mac price.",
+        link: {
+          href: "/software/final-cut-pro#pricing",
+          label: "Check Final Cut Pro education pricing",
+        },
+      },
+    ],
     title: "One-Time Purchase vs Subscription Video Editors: 3-Year Cost Breakdown",
     seoTitle: "One-Time vs Subscription Video Editors | VideoMotif",
     excerpt:
-      "Tired of monthly Creative Cloud and AI SaaS bills? Here is the exact 3-year math comparing perpetual video editors against monthly subscriptions.",
+      "Compare one-time purchase video editing software with subscriptions over three years. Check which updates, assets and devices your payment covers.",
     category: "Pricing & Value",
     readTime: "5 min read",
     publishedAt: "2026-12-15",
-    updatedAt: "2026-12-24",
+    updatedAt: "2026-12-28",
     keyFacts: [
       "DaVinci Resolve Studio ($295 one-time) and Final Cut Pro ($299.99 one-time) beat Adobe Premiere Pro (~$827 over 3 years) by more than $500.",
-      "Mobile & iPad creators can buy LumaFusion once ($29.99) instead of paying $10–$20/month forever.",
+      "The LumaFusion base app is a one-time purchase. Include Creator Pass in your budget only if you plan to subscribe.",
       "Note: Screen Studio discontinued its one-time license for new buyers and now uses an annual ($9/mo) or monthly ($29/mo) plan.",
     ],
     recommendedSlugs: [
+      "premiere-elements",
       "davinci-resolve",
       "final-cut-pro",
       "lumafusion",
       "screen-studio",
     ],
     sections: [
+      {
+        id: "subscription-inclusions",
+        heading: "What does a video editing subscription include?",
+        paragraphs: [
+          "A subscription gives you access to the editor for a billing period. Check the plan for supported devices, version upgrades, cloud storage and limits on AI tools. Stock footage or music may have a separate renewal date.",
+          "For example, Apple Creator Studio includes Final Cut Pro on Mac and iPad. The standalone Mac license covers one platform. At standard US rates, three annual payments of $129 total $387, compared with $299.99 for the Mac app alone. The extra $87.01 buys access to the wider bundle during those three years.",
+        ],
+        bullets: [
+          "List the tools you use on a typical project. Check how many AI credits you get and whether they renew.",
+          "Add any stock subscriptions, extra storage and paid upgrades to the three-year cost.",
+          "Before cancelling, save your source media, project files and a finished export. Check which app you will need to reopen the timeline.",
+        ],
+      },
       {
         id: "why-subscriptions-add-up",
         heading: "Why Monthly Video Subscriptions Snowball",
@@ -481,15 +714,44 @@ export const EDITORIAL_GUIDES: EditorialGuide[] = [
         ],
         bullets: [
           "Cross-platform pro editing: DaVinci Resolve Studio ($295 one-time, free upgrades historically)",
-          "Mac pro editing: Final Cut Pro ($299.99 one-time on macOS)",
-          "iPad & Mobile pro editing: LumaFusion ($29.99 one-time)",
-          "Guided consumer editing: Adobe Premiere Elements ($99.99 3-year fixed license)",
+          "Final Cut Pro for Mac costs $299.99 outright. Apple Creator Studio includes Mac and iPad access for $129 per year in the US.",
+          "For iPad editing, LumaFusion sells the base app separately from its optional Creator Pass.",
+          "Adobe Premiere Elements is a fixed-term option. A single payment covers three years, then access to the editor expires.",
         ],
       },
     ],
   },
   {
     slug: "youtube-and-shorts-editing-workflow",
+    choices: {
+      heading: "Choose a starting point for your Shorts edit",
+      options: [
+        {
+          href: "/software/vn-video-editor",
+          label: "Edit by hand in VN",
+          detail:
+            "Start with a selected clip when the timing of a reveal or demonstration matters.",
+        },
+        {
+          href: "/compare/opusclip-vs-descript",
+          label: "Find clips in a long interview",
+          detail:
+            "Compare automatic highlight selection with editing from a transcript before you crop the result.",
+        },
+      ],
+    },
+    faqs: [
+      {
+        question: "How do I keep two speakers visible in a vertical Short?",
+        answer:
+          "Cut between separate crops as each person speaks. If their reactions matter at the same time, stack two crops in the frame and leave room for captions.",
+      },
+      {
+        question: "Should I add captions before or after cropping?",
+        answer:
+          "Finish the cuts and vertical framing first. Then adjust line breaks, check names and watch the exported file on a phone with the sound off.",
+      },
+    ],
     title: "The Fast 2026 Workflow for YouTube Long-Form + Daily Shorts",
     seoTitle: "YouTube Long-Form + Daily Shorts Workflow | VideoMotif",
     excerpt:
@@ -497,10 +759,10 @@ export const EDITORIAL_GUIDES: EditorialGuide[] = [
     category: "Workflow",
     readTime: "6 min read",
     publishedAt: "2026-12-18",
-    updatedAt: "2026-12-24",
+    updatedAt: "2026-12-28",
     keyFacts: [
-      "Record clean multi-track audio in OBS Studio or Screen Studio so you spend half the time fixing sound.",
-      "Use text-based rough cuts (Descript or Premiere Pro) to delete pauses and bad takes 3x faster than scrubbing waveforms.",
+      "Record the microphone and desktop sound separately in OBS Studio so you can adjust each level later.",
+      "Use the transcript in Descript or Premiere Pro to locate repeated takes and remove pauses.",
       "Repurpose your finished YouTube URL into 9:16 Shorts using OpusClip or CapCut rather than re-editing from scratch.",
     ],
     recommendedSlugs: ["obs-studio", "davinci-resolve", "descript", "opusclip"],
@@ -521,9 +783,11 @@ export const EDITORIAL_GUIDES: EditorialGuide[] = [
       },
       {
         id: "repurpose-shorts",
-        heading: "Step 3: Turn One Long Video Into 5–10 Vertical Shorts",
+        heading: "How to edit YouTube Shorts from a longer video",
         paragraphs: [
-          "Once your main video is live on YouTube, feed it into OpusClip to identify high-retention hooks with 9:16 reframing and animated captions, or drop key 45-second segments into CapCut for quick styling.",
+          "Start with one complete idea. For a tutorial, show the result, then keep only the steps needed to reproduce it. Duplicate the sequence so the original long-form edit stays intact.",
+          "Set the copy to a 9:16 vertical frame, such as 1080 × 1920. Reposition each shot to follow the speaker or cursor. Split the shot where the subject moves across the frame.",
+          "Trim pauses, then add captions in short phrases. Keep text clear of the bottom and right edge. Export a vertical MP4 and check the first frame, audio sync and last caption on a phone.",
         ],
       },
     ],

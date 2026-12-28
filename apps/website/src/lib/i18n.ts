@@ -7,6 +7,7 @@ export const DEFAULT_LOCALE: Locale = "en";
  * Preserves external URLs, query strings, and hash fragments.
  */
 export function localePath(path: string, locale: Locale = DEFAULT_LOCALE): string {
+  if (path.startsWith("#")) return path;
   if (!path || path === "/") {
     return locale === DEFAULT_LOCALE ? "/" : `/${locale}`;
   }

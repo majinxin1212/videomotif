@@ -1,4 +1,5 @@
-import { serializeJsonLd } from "@/lib/json-ld";
+import { EditorChoices } from "@/components/directory/choice-guide";
+import { faqSchema, serializeJsonLd } from "@/lib/json-ld";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -68,17 +69,7 @@ export function CollectionPage({
           url: canonicalUrl(`/software/${ed.slug}`),
         })),
       },
-      {
-        "@type": "FAQPage",
-        mainEntity: collection.faqs.map((faq) => ({
-          "@type": "Question",
-          name: faq.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: faq.answer,
-          },
-        })),
-      },
+      faqSchema(collection.faqs),
     ],
   };
 
@@ -129,7 +120,7 @@ export function CollectionPage({
                     className="shrink-0 text-success-text"
                     aria-hidden="true"
                   />
-                  <span>Verified from official docs · {site.lastUpdated}</span>
+                  <span>{collection.exportTest ? "Official sources and browser test" : "Official sources"} · Updated {collection.updatedAt ?? site.lastUpdated}</span>
                 </Link>
                 {collection.extraSection && (
                   <a
@@ -164,6 +155,29 @@ export function CollectionPage({
       {/* Main Workspace on Soft Surface */}
       <div className="bg-subtle">
         <div className="layout-frame mx-auto flex max-w-[1360px] flex-col gap-8 py-8">
+          <EditorChoices guide={collection.choices} />
+
+          {collection.exportTest && (
+            <section
+              id="no-sign-up"
+              className="scroll-mt-24 space-y-2 rounded-xl border bg-elevated p-5"
+            >
+              <h2>{collection.exportTest.heading}</h2>
+              <p className="max-w-3xl text-sm leading-6">{collection.exportTest.result}</p>
+              <p className="max-w-3xl text-[13px] leading-[22px] text-ink-2">
+                {collection.exportTest.scope}
+              </p>
+              <a
+                className="inline-block text-sm font-semibold text-link hover:underline"
+                href={collection.exportTest.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {collection.exportTest.label}
+              </a>
+            </section>
+          )}
+
           {/* 1. Quick Side-by-Side Comparison */}
           <section className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
@@ -345,6 +359,17 @@ export function CollectionPage({
               <p className="mt-1.5 text-[13px] leading-[22px] text-ink-2">
                 {collection.notRecommendedNote.body}
               </p>
+              {collection.notRecommendedNote.links && (
+                <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                  {collection.notRecommendedNote.links.map(({ href, label }) => (
+                    <li key={href}>
+                      <Link href={localePath(href)} className="font-semibold text-link hover:underline">
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </section>
 

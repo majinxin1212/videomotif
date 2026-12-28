@@ -1,10 +1,12 @@
+import { FaqAnswer } from "@/components/directory/faq-answer";
+import type { SoftwareFaq } from "@/data/software";
 import { ChevronDown } from "lucide-react";
 
 export function FaqAccordion({
   items,
   title = "Frequently Asked Questions",
 }: {
-  items: { question: string; answer: string }[];
+  items: SoftwareFaq[];
   title?: string;
 }) {
   return (
@@ -27,9 +29,7 @@ export function FaqAccordion({
                 className="shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
               />
             </summary>
-            <p className="max-w-3xl pb-4 text-[13px] leading-[22px] text-ink-2">
-              {faq.answer}
-            </p>
+            <FaqAnswer item={faq} className="max-w-3xl pb-4 text-[13px] leading-[22px] text-ink-2" />
           </details>
         ))}
       </div>

@@ -19,7 +19,7 @@ export function Alternatives({
 >) {
   if (!alternatives.length) return null;
   return (
-    <section id="alternatives" className={`${frame} scroll-mt-24 pt-4`}>
+    <section id="alternatives" className={`${frame} scroll-mt-32 pt-4`}>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2>Top {editor.name} Alternatives</h2>

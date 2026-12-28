@@ -1,4 +1,6 @@
-import type { SoftwareEditor } from "@/data/software";
+import Link from "next/link";
+import { localePath } from "@/lib/i18n";
+import { resolutionSupportLabel, type SoftwareEditor } from "@/data/software";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -15,7 +17,7 @@ import { Status, watermarkLabel } from "./watermark";
 export function Overview({ editor }: { editor: SoftwareEditor }) {
   return (
     <>
-      <section id="overview" className="scroll-mt-24 grid gap-4 md:grid-cols-2">
+      <section id="overview" className="scroll-mt-32 grid gap-4 md:grid-cols-2">
         {(
           [
             [
@@ -48,7 +50,7 @@ export function Overview({ editor }: { editor: SoftwareEditor }) {
         ))}
       </section>
       <article className={panel}>
-        <h2>What Is {editor.name}?</h2>
+        <h2>{editor.detailIntro?.overviewHeading ?? `What Is ${editor.name}?`}</h2>
         <p className="mt-3 text-sm/[22px] text-pretty text-ink-2">
           {editor.description}
         </p>
@@ -74,8 +76,10 @@ export function ExportLimits({ editor }: { editor: SoftwareEditor }) {
     ],
     [
       "Export Resolution",
-      `Free max: ${editor.freeExportMax}`,
-      `1080p supported: ${editor.supports1080p ? "Yes" : "No"} · 4K supported: ${editor.supports4k ? "Yes" : "No"}`,
+      editor.freeExportMax === "No free plan"
+        ? "Paid download"
+        : `Free max: ${editor.freeExportMax}`,
+      `1080p supported: ${resolutionSupportLabel(editor.supports1080p)} · 4K supported: ${resolutionSupportLabel(editor.supports4k)}`,
     ],
     [
       "AI Features & Quota",
@@ -84,9 +88,9 @@ export function ExportLimits({ editor }: { editor: SoftwareEditor }) {
     ],
   ];
   return (
-    <section id="export-limits" className={`${panel} scroll-mt-24`}>
+    <section id="export-limits" className={`${panel} scroll-mt-32`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2>Free Plan, Watermark &amp; Export Limits</h2>
+        <h2>{editor.detailIntro?.exportHeading ?? "Free Plan, Watermark & Export Limits"}</h2>
         <span className={`${mono} text-ink-muted`}>
           Verified {editor.checkedAt.slice(0, 4)}
         </span>
@@ -111,6 +115,14 @@ export function ExportLimits({ editor }: { editor: SoftwareEditor }) {
           </div>
         ))}
       </div>
+      {editor.detailIntro?.exportLink && (
+        <Link
+          href={localePath(editor.detailIntro.exportLink.href)}
+          className="mt-4 inline-block text-sm font-semibold text-link hover:underline"
+        >
+          {editor.detailIntro.exportLink.label}
+        </Link>
+      )}
     </section>
   );
 }
@@ -123,7 +135,7 @@ function featureIcon(title: string) {
 }
 export function Features({ editor }: { editor: SoftwareEditor }) {
   return (
-    <section id="features" className={`${panel} scroll-mt-24`}>
+    <section id="features" className={`${panel} scroll-mt-32`}>
       <h2>Key Features</h2>
       <div className={columns}>
         {editor.keyFeatures.map((feat) => {

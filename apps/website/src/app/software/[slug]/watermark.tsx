@@ -2,6 +2,7 @@ import type { SoftwareEditor } from "@/data/software";
 type Watermark = SoftwareEditor["watermark"];
 export function watermarkLabel(value: Watermark) {
   return {
+    "Not verified": "Watermark not verified",
     None: "No watermark",
     Conditional: "Conditional watermark",
     "Always on free": "Watermark on free",

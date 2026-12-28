@@ -5,7 +5,7 @@ import {
   COMPARISON_PAIRS,
   EDITORIAL_GUIDES,
 } from "@/data/seo-hubs";
-import { SOFTWARE_LIST, getSoftware } from "@/data/software";
+import { SOFTWARE_LIST, getSoftware, resolutionSupportLabel } from "@/data/software";
 import { canonicalUrl } from "@/lib/metadata";
 
 export async function GET() {
@@ -73,7 +73,7 @@ Specs:
 - Platforms: ${ed.platforms.join(", ")}
 - Pricing Model: ${ed.pricingModel}
 - Permanent Free Plan: ${ed.hasFreePlan ? "Yes" : "No"} (${ed.freePlanSummary})
-- Max Free Export Resolution: ${ed.freeExportMax} (1080p: ${ed.supports1080p ? "Yes" : "No"}, 4K: ${ed.supports4k ? "Yes" : "No"})
+- Max Free Export Resolution: ${ed.freeExportMax} (1080p: ${resolutionSupportLabel(ed.supports1080p)}, 4K: ${resolutionSupportLabel(ed.supports4k)})
 - Watermark Status: ${ed.watermark} — ${ed.watermarkConditions}
 - Account Required: ${ed.accountRequired}
 - Browser Version Available: ${ed.browserSupported ? "Yes" : "No"}

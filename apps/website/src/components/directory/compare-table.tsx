@@ -106,7 +106,11 @@ export function CompareTable({
                     {ed.freeExportMax}
                   </td>
                   <td className="px-4 py-3.5">
-                    <WatermarkBadge watermark={ed.watermark} />
+                    {ed.watermark === "Not verified" ? (
+                      <span className="text-muted-foreground">{ed.watermark}</span>
+                    ) : (
+                      <WatermarkBadge watermark={ed.watermark} />
+                    )}
                   </td>
                   <td className="max-w-[260px] px-4 py-3.5 leading-5 text-ink-2">
                     {ed.cons[0]}

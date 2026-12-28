@@ -5,16 +5,9 @@ import { localePath } from "@/lib/i18n";
 import { CompareToggleButton } from "@/components/directory/compare-toggle-button";
 import { ArrowUpRight, BadgeCheck, Globe } from "lucide-react";
 import { Status } from "./watermark";
-import type { RelatedContent } from "./related-content";
 import { frame, mono, pill, visit } from "./detail-styles";
 
-export function DetailHero({
-  editor,
-  sectionTabs,
-}: {
-  editor: SoftwareEditor;
-  sectionTabs: RelatedContent["sectionTabs"];
-}) {
+export function DetailHero({ editor }: { editor: SoftwareEditor }) {
   const outboundUrl = getOutboundUrl(editor.slug, editor.officialUrl);
   const outboundRel = getOutboundRel(editor.slug);
   return (
@@ -48,13 +41,28 @@ export function DetailHero({
             <div className={`${mono} flex flex-wrap gap-1.5 text-ink-2`}>
               <Status value={editor.watermark} />
               <span className={pill}>{editor.pricingModel}</span>
-              <span className={pill}>Free max: {editor.freeExportMax}</span>
+              <span className={pill}>
+                {editor.freeExportMax === "No free plan"
+                  ? "No free plan"
+                  : `Free max: ${editor.freeExportMax}`}
+              </span>
             </div>
             <h1 className="col-span-full text-balance sm:col-start-2">
               {editor.name} Features, Pricing and Export Limits
             </h1>
             <p className="col-span-full max-w-2xl text-sm/[22px] text-pretty text-ink-2 sm:col-start-2">
-              {editor.tagline}
+              {editor.detailIntro?.summary ?? editor.tagline}
+              {editor.detailIntro && (
+                <>
+                  {" "}
+                  <Link
+                    href={localePath(editor.detailIntro.link.href)}
+                    className="font-semibold text-link hover:underline"
+                  >
+                    {editor.detailIntro.link.label}
+                  </Link>
+                </>
+              )}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 lg:w-[295px] lg:shrink-0 lg:justify-end lg:pt-1">
@@ -108,23 +116,6 @@ export function DetailHero({
             Official source <ArrowUpRight size={14} />
           </a>
         </div>
-      </div>
-
-      <div className="border-y border-border/80 bg-elevated/90">
-        <nav
-          aria-label={`${editor.name} sections`}
-          className={`${frame} flex items-center gap-1 overflow-x-auto py-2`}
-        >
-          {sectionTabs.map((tab) => (
-            <a
-              key={tab.href}
-              href={tab.href}
-              className="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-ink-2 transition-colors hover:bg-subtle hover:text-ink"
-            >
-              {tab.label}
-            </a>
-          ))}
-        </nav>
       </div>
     </section>
   );

@@ -40,6 +40,10 @@ export function relatedContent(editor: SoftwareEditor) {
     { href: "#export-limits", label: "Export Limits" },
     { href: "#features", label: "Features" },
     { href: "#pricing", label: "Pricing" },
+    ...(editor.requirements
+      ? [{ href: "#requirements", label: "System Requirements" }]
+      : []),
+    { href: "#faq", label: "FAQ" },
     ...(matchingComparisons.length > 0
       ? [
           {
@@ -56,7 +60,6 @@ export function relatedContent(editor: SoftwareEditor) {
           },
         ]
       : []),
-    { href: "#faq", label: "FAQ" },
   ];
 
   const relatedGuides = editor.categories

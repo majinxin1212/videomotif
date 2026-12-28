@@ -1,3 +1,5 @@
+import type { SoftwareFaq } from "./software";
+import type { ChoiceGuide } from "./choice-guide";
 export interface PickRecommendation {
   slug: string;
   badge: string;
@@ -6,6 +8,8 @@ export interface PickRecommendation {
 }
 
 export interface CollectionPageData {
+  updatedAt?: string;
+  choices?: ChoiceGuide;
   path: string;
   navLabel: string;
   seoTitle: string;
@@ -14,8 +18,16 @@ export interface CollectionPageData {
   intro: string;
   decisionQuestion: string;
   shortlistLabel?: string;
+  exportTest?: {
+    heading: string;
+    result: string;
+    scope: string;
+    href: string;
+    label: string;
+  };
   picks: PickRecommendation[];
   notRecommendedNote: {
+    links?: { href: string; label: string }[];
     title: string;
     body: string;
   };
@@ -25,12 +37,13 @@ export interface CollectionPageData {
     intro: string;
     slugs: string[];
   };
-  faqs: { question: string; answer: string }[];
+  faqs: SoftwareFaq[];
 }
 
 export const BEST_PICK_COLLECTIONS: Record<string, CollectionPageData> = {
   "best-free-video-editing-software": {
     path: "/best-free-video-editing-software",
+    updatedAt: "2026-12-28",
     navLabel: "Best Free Editors",
     seoTitle:
       "Best Free Video Editing Software (No Watermark) | VideoMotif",
@@ -48,7 +61,7 @@ export const BEST_PICK_COLLECTIONS: Record<string, CollectionPageData> = {
         summary:
           "Exports up to 4K 60fps with zero watermark, full multi-track editing, color grading, and Fairlight audio — no subscription required.",
         skipIf:
-          "Your laptop has 8 GB RAM or an older integrated GPU, or you want quick social templates in a browser.",
+          "Your Windows PC has only 8 GB of RAM, or you prefer browser templates. On Apple silicon, 8 GB meets the basic memory minimum for Resolve 21.2.2, but Fusion needs 16 GB.",
       },
       {
         slug: "clipchamp",
@@ -70,7 +83,7 @@ export const BEST_PICK_COLLECTIONS: Record<string, CollectionPageData> = {
         slug: "imovie",
         badge: "Best free for Mac & iPhone beginners (4K)",
         summary:
-          "Pre-installed on Apple devices with clean drag-and-drop editing, 4K export, and zero watermarks or upsells.",
+          "Free to download on compatible Macs, iPhones and iPads. Trim clips and export in 4K with supported footage.",
         skipIf:
           "You use Windows/Android or primarily edit vertical 9:16 short-form videos.",
       },
@@ -84,36 +97,51 @@ export const BEST_PICK_COLLECTIONS: Record<string, CollectionPageData> = {
       },
     ],
     notRecommendedNote: {
-      title: "Excluded from our Free picks: Watermarked & trial-only apps",
-      body: "Adobe Premiere Pro (7-day trial), Final Cut Pro (90-day Mac trial), Wondershare Filmora (large watermark on every unpaid export), and VEED Free (720p with watermark) are excluded from the free recommendations above so you do not waste time editing only to hit a paywall at export.",
+      title: "Which free downloads have export restrictions?",
+      links: [
+        { href: "/software/capcut#export-limits", label: "CapCut watermark rules" },
+        { href: "/software/kapwing#export-limits", label: "Kapwing free limits" },
+        { href: "/software/filmora#pricing", label: "Filmora license options" },
+        { href: "/software/final-cut-pro#pricing", label: "Final Cut Pro pricing" },
+      ],
+      body: "A trial of Premiere Pro or Final Cut Pro expires. Free exports from Filmora, Kapwing and VEED carry a watermark. CapCut’s export rules depend on the template and effects you choose.",
     },
     extraSection: {
       id: "no-watermark",
-      heading: "Free Video Editor With No Watermark",
+      heading: "Best Free Video Editing Software With No Watermark",
       intro:
-        "If zero watermark is a hard requirement, stick to editors that never watermark standard exports: DaVinci Resolve (4K), Kdenlive (4K), Shotcut (4K), iMovie (4K on Apple), or Clipchamp (1080p using your own media and free assets).",
-      slugs: ["davinci-resolve", "kdenlive", "shotcut", "imovie", "clipchamp"],
+        "For simple desktop cuts, start with OpenShot. Choose DaVinci Resolve for color work or Kdenlive for longer projects. In a browser, Clipchamp exports at 1080p when you use your own footage and free assets.",
+      slugs: ["davinci-resolve", "kdenlive", "shotcut", "imovie", "clipchamp", "openshot"],
     },
     faqs: [
       {
         question: "Which free video editor exports 4K with no watermark?",
         answer:
-          "DaVinci Resolve, Kdenlive, Shotcut, and iMovie (Mac/iOS) all export 4K video with no watermark on their permanent free editions.",
+          "OpenShot, Shotcut and Kdenlive support watermark-free 4K exports without an account. DaVinci Resolve also supports free 4K exports with standard effects. On Apple devices, iMovie is a simple option for 4K footage.",
       },
       {
-        question: "Why isn't Filmora or CapCut top of the free list?",
+        question: "Can I export without a watermark in CapCut, Filmora or Kapwing?",
         answer:
-          "Filmora places a large watermark on all unpaid exports. CapCut offers a free tier, but frequently gates popular effects, templates, and AI captions behind CapCut Pro, making it less predictable than truly free desktop editors.",
+          "CapCut can export a standard project cleanly with free assets. Filmora and Kapwing add watermarks to free exports. Try exporting a short sample with your chosen effects before editing the full video.",
+        link: {
+          href: "/blog/video-editor-watermark-traps-explained#clean-4k-desktop",
+          label: "Check where an export watermark comes from",
+        },
       },
       {
         question: "What is the best free video editor for low-end PCs?",
         answer:
-          "Shotcut and Kdenlive (with Proxy Clips enabled) run much more smoothly on older laptops than DaVinci Resolve. Microsoft Clipchamp is also lightweight for 1080p browser edits.",
+          "Try OpenShot for free video editing without a watermark on a low-end laptop. Test a minute of your own footage with titles and check audio sync. If playback stutters, try Kdenlive with smaller proxy clips and keep the originals connected for the final render.",
+        link: {
+          href: "/categories/windows-video-editors",
+          label: "Compare Windows editors and proxy settings",
+        },
       },
     ],
   },
   "best-video-editing-software-for-beginners": {
     path: "/best-video-editing-software-for-beginners",
+    updatedAt: "2026-12-28",
     navLabel: "For Beginners",
     seoTitle: "Best Video Editing Software for Beginners | VideoMotif",
     seoDescription:
@@ -135,7 +163,7 @@ export const BEST_PICK_COLLECTIONS: Record<string, CollectionPageData> = {
         slug: "imovie",
         badge: "Best for Mac, iPhone & iPad beginners",
         summary:
-          "Zero upsells, clean drag-and-drop trimming, and free 4K export right out of the box on Apple hardware.",
+          "Download iMovie free on a compatible Mac, iPhone or iPad. Start by trimming a clip, then choose 4K export if your device and footage support it.",
         skipIf: "You edit vertical 9:16 TikToks/Shorts or use a Windows PC.",
       },
       {
@@ -163,6 +191,10 @@ export const BEST_PICK_COLLECTIONS: Record<string, CollectionPageData> = {
     ],
     notRecommendedNote: {
       title: "When to skip pro tools on day one",
+      links: [
+        { href: "/blog/how-to-choose-video-editing-software", label: "Choose an editor by device and budget" },
+        { href: "/software/premiere-elements#pricing", label: "Check the Premiere Elements three-year license" },
+      ],
       body: "DaVinci Resolve and Adobe Premiere Pro are powerful, but their dense panels and hardware requirements can slow down your first few edits. Start with Clipchamp, iMovie, or Shotcut until you actually outgrow two-track timelines.",
     },
     faqs: [
@@ -185,7 +217,28 @@ export const BEST_PICK_COLLECTIONS: Record<string, CollectionPageData> = {
   },
   "best-video-editing-software-for-youtube": {
     path: "/best-video-editing-software-for-youtube",
+    updatedAt: "2026-12-28",
     navLabel: "For YouTube",
+    choices: {
+      heading: "What makes a good YouTube video editor for your channel?",
+      options: [
+        {
+          href: "/best-video-editing-software-for-beginners",
+          label: "First video · Learn the basics",
+          detail: "Try cutting pauses, adding a title and exporting one minute before learning more tools.",
+        },
+        {
+          href: "/software/davinci-resolve",
+          label: "Long videos · Mix dialogue and music",
+          detail: "Try DaVinci Resolve’s Fairlight mixer if your voice gets lost under music or guest audio.",
+        },
+        {
+          href: "/blog/youtube-and-shorts-editing-workflow#repurpose-shorts",
+          label: "Shorts · Reuse a horizontal clip",
+          detail: "Make a vertical copy, keep the speaker in frame and check captions on a phone.",
+        },
+      ],
+    },
     seoTitle: "Best Video Editing Software for YouTube | VideoMotif",
     seoDescription:
       "Compare video editors for YouTube long-form multi-track workflows, talking-head podcasts, and vertical YouTube Shorts.",
@@ -236,13 +289,17 @@ export const BEST_PICK_COLLECTIONS: Record<string, CollectionPageData> = {
     ],
     notRecommendedNote: {
       title: "Watch out for browser upload bottlenecks on long YouTube videos",
-      body: "Cloud-only editors like VEED and Canva require uploading multi-gigabyte 4K camera files before you can edit smoothly. For 10+ minute 4K YouTube videos, a local desktop editor (DaVinci Resolve, Final Cut Pro, Premiere Pro, or Kdenlive) saves hours.",
+      links: [
+        { href: "/online-video-editors", label: "Compare browser editing workflows" },
+      ],
+      body: "Time a sample upload before committing a full episode to a browser editor. If transferring the footage takes longer than your editing window, cut locally and upload the finished video.",
     },
     faqs: [
       {
         question: "What video editing software do most YouTubers use?",
         answer:
-          "Long-form YouTubers most commonly use DaVinci Resolve, Adobe Premiere Pro, or Final Cut Pro (on Mac). Talking-head and podcast channels frequently pair or replace them with Descript, while Shorts creators often use CapCut.",
+          "We don’t have a reliable usage ranking. For a podcast, test how easily you can balance two voices in Resolve. For Shorts, try captioning a clip in CapCut. If you regularly revise full episodes, compare that workflow with keeping an editable master in Premiere Pro.",
+        link: { href: "/compare/capcut-vs-adobe-premiere", label: "Compare CapCut and Premiere Pro for YouTube" },
       },
       {
         question: "What is the best free video editor for YouTube with no watermark?",
@@ -258,6 +315,30 @@ export const BEST_PICK_COLLECTIONS: Record<string, CollectionPageData> = {
   },
   "ai-video-editors": {
     path: "/ai-video-editors",
+    updatedAt: "2026-12-27",
+    choices: {
+      heading: "Which is the best free AI video editor for recorded footage?",
+      options: [
+        {
+          href: "/software/clipchamp#export-limits",
+          label: "Clipchamp · Caption a short clip",
+          detail:
+            "Use Clipchamp for automatic captions and free 1080p exports with your own media.",
+        },
+        {
+          href: "/software/kdenlive",
+          label: "Kdenlive · Transcribe long interviews",
+          detail:
+            "Set up local Whisper transcription in Kdenlive to avoid a monthly cloud allowance.",
+        },
+        {
+          href: "/software/veed#export-limits",
+          label: "Test browser subtitles",
+          detail:
+            "Check VEED’s remaining subtitle minutes and preview its free watermark before editing a full episode.",
+        },
+      ],
+    },
     navLabel: "AI Video Editors",
     seoTitle: "Best AI Video Editors for Real Footage | VideoMotif",
     seoDescription:
@@ -313,6 +394,11 @@ export const BEST_PICK_COLLECTIONS: Record<string, CollectionPageData> = {
     },
     faqs: [
       {
+        question: "How do I compare free AI editing allowances?",
+        answer:
+          "Use the same one-minute sample in each editor. Check whether transcription, removing pauses and exporting consume separate allowances. Confirm the exported resolution and look for branding.",
+      },
+      {
         question: "Is there a free AI video editor with no watermark?",
         answer:
           "Microsoft Clipchamp includes auto captions on its free 1080p watermark-free plan. For offline unlimited AI transcription, Kdenlive and Shotcut support local Whisper subtitle models at no cost.",
@@ -331,6 +417,39 @@ export const BEST_PICK_COLLECTIONS: Record<string, CollectionPageData> = {
   },
   "online-video-editors": {
     path: "/online-video-editors",
+    updatedAt: "2026-12-28",
+    exportTest: {
+      heading: "Can a browser video editor export an MP4 with no sign-up?",
+      result:
+        "We imported a three-second MP4 into Cutline, doubled the playback speed and added a title. We saved the finished video at 1080p and 30 fps without creating an account or signing in.",
+      scope:
+        "Tested December 28, 2026. We used Chrome on macOS and a silent 640 × 360 test clip. All 90 output frames decoded, with the clip ending at 1.5 seconds as expected. Try your own footage before starting a long edit.",
+      href: "https://cutline.page/app/",
+      label: "Open Cutline in your browser",
+    },
+    choices: {
+      heading: "How to choose a free online video editor with no watermark",
+      options: [
+        {
+          href: "/software/clipchamp#export-limits",
+          label: "Clipchamp for simple cuts",
+          detail:
+            "Use your own files and free assets for 1080p output. Replace any premium music flagged at export.",
+        },
+        {
+          href: "/software/canva",
+          label: "Canva for branded layouts",
+          detail:
+            "Use your own logo and free design elements. Look for premium assets on every page before downloading.",
+        },
+        {
+          href: "/software/kapwing#export-limits",
+          label: "Kapwing for draft reviews",
+          detail:
+            "Use the free version for a review copy when a visible watermark is acceptable.",
+        },
+      ],
+    },
     navLabel: "Online Video Editors",
     seoTitle: "Best Browser & Online Video Editors | VideoMotif",
     seoDescription:
@@ -381,25 +500,41 @@ export const BEST_PICK_COLLECTIONS: Record<string, CollectionPageData> = {
     ],
     notRecommendedNote: {
       title: "Browser limits to know before starting a big project",
-      body: "Online editors rely on browser memory or cloud upload speed. For multi-gigabyte 4K camera files or 20+ minute videos, switching to a desktop editor (DaVinci Resolve, Kdenlive, or iMovie) prevents tab crashes and upload waits.",
+      body: "If you plan to edit while traveling, keep your footage on the device and check which tools need a connection. Try reopening a copy of the project and saving a short export before leaving.",
+      links: [
+        { href: "/software/capcut#faq", label: "What works offline in CapCut on iPad?" },
+        { href: "/software/kapwing#export-limits", label: "Kapwing free export limits" },
+      ],
     },
     extraSection: {
       id: "no-watermark",
       heading: "Free Online Video Editors With No Watermark",
       intro:
-        "If you need a browser-based editor that exports cleanly for free, Clipchamp (1080p, Chrome/Edge) and Canva (1080p, using own/free assets) are the clearest options. VEED's free tier always adds a watermark.",
+        "Kapwing Free adds a watermark even to a short clip. For a clean cut up to 1080p, sign in to Clipchamp with a personal Microsoft account and stick to free assets. For a graphic layout, use Canva Free with your own media and free elements. Check for paid elements on every page before downloading.",
       slugs: ["clipchamp", "canva"],
     },
     faqs: [
       {
-        question: "Which online video editor is free with no watermark?",
+        question: "How do I check an online editor before uploading all my footage?",
         answer:
-          "Microsoft Clipchamp and Canva both export 1080p MP4 videos in the browser with no watermark as long as you use your own media and free-labeled assets.",
+          "Make a ten-second project with the exact title, transition and music you plan to use. Download the file and inspect the corners and final frame for a logo.",
       },
       {
-        question: "Do online video editors require creating an account?",
+        question: "Which online video editor is free with no watermark?",
         answer:
-          "Most major browser editors (Clipchamp, Canva, CapCut Web, Descript) require signing in to save projects and export. VEED lets you test the editor before signing up, but free exports are watermarked.",
+          "Clipchamp supports free exports up to 1080p with your own media and free assets. Canva Free also allows clean exports when all elements are free or yours. VEED and Kapwing add watermarks on their free plans.",
+      },
+      {
+        question: "Which online video editor lets me export an MP4 without signing up?",
+        answer:
+          "Cutline let us import a short clip, change its speed and save an MP4 without signing in. A browser may still ask where to save the file. Check that the MP4 plays outside the editor before closing the tab.",
+        link: { href: "#no-sign-up", label: "See exactly what we tested" },
+      },
+      {
+        question: "Does a free editor let me save a project without an account?",
+        answer:
+          "It depends on where you save it. Cutline stores the editable project in the browser and offers a .cutline file for moving it to another computer. An exported MP4 is the finished video. Keep a project copy if you want to revise the timeline later.",
+        link: { href: "https://cutline.page/", label: "Read Cutline’s project storage FAQ" },
       },
       {
         question: "Which online editor doesn't make you wait for huge file uploads?",

@@ -1,3 +1,4 @@
+import { FaqAnswer } from "@/components/directory/faq-answer";
 import type { SoftwareEditor } from "@/data/software";
 import { getOutboundRel, getOutboundUrl } from "@/data/affiliates";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
@@ -7,9 +8,9 @@ export function Pricing({ editor }: { editor: SoftwareEditor }) {
   const outboundRel = getOutboundRel(editor.slug);
   const outboundPricingUrl = getOutboundUrl(editor.slug, editor.pricingUrl);
   return (
-    <section id="pricing" className={`${panel} scroll-mt-24`}>
+    <section id="pricing" className={`${panel} scroll-mt-32`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2>Pricing &amp; Plans</h2>
+        <h2>{editor.detailIntro?.pricingHeading ?? "Pricing & Plans"}</h2>
         <a
           href={outboundPricingUrl}
           target="_blank"
@@ -42,9 +43,41 @@ export function Pricing({ editor }: { editor: SoftwareEditor }) {
   );
 }
 
+export function Requirements({ editor }: { editor: SoftwareEditor }) {
+  const requirements = editor.requirements;
+  if (!requirements) return null;
+
+  return (
+    <section id="requirements" className={`${panel} scroll-mt-32`}>
+      <h2>{requirements.heading}</h2>
+      <dl className="my-4 divide-y border-y text-sm leading-6">
+        {requirements.rows.map(([label, detail]) => (
+          <div key={label} className="grid gap-1 py-3 sm:grid-cols-[1fr_2fr] sm:gap-4">
+            <dt className="font-semibold">{label}</dt>
+            <dd className="text-ink-2">{detail}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        {requirements.sources.map(({ href, label }) => (
+          <a
+            key={href}
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-link hover:underline"
+          >
+            {label} <ArrowUpRight className="inline" size={14} aria-hidden="true" />
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function Faq({ editor }: { editor: SoftwareEditor }) {
   return (
-    <section id="faq" className={`${panel} scroll-mt-24`}>
+    <section id="faq" className={`${panel} scroll-mt-32`}>
       <h2>{editor.name} Frequently Asked Questions</h2>
       <div className="mt-3 overflow-hidden rounded-2xl border">
         {editor.faqs.map((f, i) => (
@@ -56,7 +89,7 @@ export function Faq({ editor }: { editor: SoftwareEditor }) {
                 className="shrink-0 text-ink-muted transition-transform group-open:rotate-180"
               />
             </summary>
-            <p className="px-4 pb-3.5 text-ink-2">{f.answer}</p>
+            <FaqAnswer item={f} className="px-4 pb-3.5 text-ink-2" />
           </details>
         ))}
       </div>

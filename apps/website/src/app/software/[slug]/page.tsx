@@ -6,6 +6,7 @@ import { pageMetadata } from "@/lib/metadata";
 import { frame } from "./detail-styles";
 import { softwareStructuredData } from "./structured-data";
 import { relatedContent } from "./related-content";
+import { SectionNav } from "./section-nav";
 import { DetailHero } from "./detail-hero";
 import {
   Overview,
@@ -14,7 +15,7 @@ import {
   Workflow,
   Tradeoffs,
 } from "./software-overview";
-import { Pricing, Faq } from "./pricing-and-faq";
+import { Pricing, Requirements, Faq } from "./pricing-and-faq";
 import { SpecSheet } from "./spec-sheet";
 import { Comparisons } from "./comparisons";
 import { Alternatives } from "./alternatives";
@@ -32,14 +33,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const editor = getSoftware(slug);
   if (!editor) notFound();
 
-  const fullTitle = `${editor.name}: Pricing, Watermark & Limits | VideoMotif`;
+  const fullTitle = editor.detailIntro?.seoTitle
+    ? `${editor.detailIntro.seoTitle} | VideoMotif`
+    : `${editor.name}: Pricing, Watermark & Limits | VideoMotif`;
   const title =
-    fullTitle.length <= 60
+    editor.detailIntro?.seoTitle || fullTitle.length <= 60
       ? fullTitle
       : `${editor.name}: Pricing & Limits | VideoMotif`;
 
   const platformsList = editor.platforms.slice(0, 3).join(", ");
-  const rawDescription = `Check ${editor.name} free plan rules, ${editor.freeExportMax} export limits, watermark policy, pricing tiers, OS support (${platformsList}), and alternatives.`;
+  const rawDescription = editor.detailIntro?.seoTitle
+    ? editor.detailIntro.summary
+    : editor.freeExportMax === "No free plan"
+      ? `${editor.name} pricing and supported devices. ${editor.tagline}`
+      : `Check ${editor.name} free plan rules, ${editor.freeExportMax} export limits, watermark policy, pricing tiers, OS support (${platformsList}), and alternatives.`;
   const description =
     rawDescription.length <= 158
       ? rawDescription
@@ -70,7 +77,8 @@ export default async function SoftwareDetailPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
-      <DetailHero editor={editor} sectionTabs={sectionTabs} />
+      <DetailHero editor={editor} />
+      <SectionNav name={editor.name} tabs={sectionTabs} />
       <div
         className={`${frame} grid grid-cols-1 items-start gap-6 py-8 lg:grid-cols-12`}
       >
@@ -81,6 +89,7 @@ export default async function SoftwareDetailPage({ params }: Props) {
           <Workflow editor={editor} />
           <Tradeoffs editor={editor} />
           <Pricing editor={editor} />
+          <Requirements editor={editor} />
           <Faq editor={editor} />
         </div>
         <SpecSheet editor={editor} links={links} />

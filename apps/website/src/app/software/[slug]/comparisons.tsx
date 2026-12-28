@@ -14,7 +14,7 @@ export function Comparisons({
 }) {
   if (!matchingComparisons.length) return null;
   return (
-    <section id="comparisons" className={`${frame} scroll-mt-24 pt-2 pb-4`}>
+    <section id="comparisons" className={`${frame} scroll-mt-32 pt-2 pb-4`}>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2>{editor.name} Head-to-Head Comparisons</h2>

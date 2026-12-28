@@ -1,4 +1,6 @@
-import { serializeJsonLd } from "@/lib/json-ld";
+import { EditorChoices } from "@/components/directory/choice-guide";
+import { FaqAccordion } from "@/components/directory/faq-accordion";
+import { faqSchema, serializeJsonLd } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -38,6 +40,7 @@ export default async function GuideDetailPage({ params }: Props) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
+      ...(guide.faqs ? [faqSchema(guide.faqs)] : []),
       {
         "@type": "BreadcrumbList",
         itemListElement: [
@@ -98,7 +101,7 @@ export default async function GuideDetailPage({ params }: Props) {
       />
 
       <section className="hero-ambient-glow py-7">
-        <div className="layout-frame mx-auto max-w-[1240px] space-y-4">
+        <div className="layout-frame mx-auto max-w-[1360px] space-y-2">
           <nav
             aria-label="Breadcrumb"
             className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"
@@ -125,22 +128,24 @@ export default async function GuideDetailPage({ params }: Props) {
               <Clock size={12} /> {guide.readTime}
             </span>
             <span className="text-muted-foreground">
-              · Reviewed &amp; updated {guide.updatedAt}
+              · Updated {guide.updatedAt}
             </span>
           </div>
 
           <h1 className="max-w-3xl">
             {guide.title}
           </h1>
-          <p className="max-w-2xl text-sm sm:text-base leading-7 text-ink-2">
+          <p className="max-w-2xl text-sm leading-[22px] text-ink-2 text-pretty">
             {guide.excerpt}
           </p>
         </div>
       </section>
 
-      <div className="layout-frame mx-auto max-w-[1240px] pt-10">
-        <div className="grid gap-10 lg:grid-cols-[1fr_280px] lg:items-start">
+      <div className="layout-frame mx-auto max-w-[1360px] pt-8">
+        <div className="grid gap-6 lg:grid-cols-[1fr_280px] lg:items-start">
           <article className="space-y-10 min-w-0">
+            <EditorChoices guide={guide.choices} />
+
             {/* Key Facts box (AIHuntList GEO / AI-citation pattern) */}
             <div className="rounded-2xl border border-brand-200/80 bg-brand-50/40 p-6 dark:border-brand-500/30 dark:bg-brand-500/5">
               <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
@@ -197,6 +202,7 @@ export default async function GuideDetailPage({ params }: Props) {
                 </div>
               </section>
             )}
+            {guide.faqs && <FaqAccordion items={guide.faqs} />}
           </article>
 
           {/* Sticky Table of Contents & Info Sidebar */}
@@ -223,7 +229,7 @@ export default async function GuideDetailPage({ params }: Props) {
               <p className="font-bold text-foreground">Editorial Standards</p>
               <p className="leading-5 text-muted-foreground">
                 Specs, export limits, and pricing are verified against official
-                documentation. Last checked {guide.updatedAt}.
+                documentation. Article updated {guide.updatedAt}.
               </p>
               <Link
                 href={localePath("/how-we-pick")}

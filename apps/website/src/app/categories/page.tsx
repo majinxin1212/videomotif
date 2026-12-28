@@ -1,10 +1,13 @@
-import { serializeJsonLd } from "@/lib/json-ld";
+import { EditorChoices } from "@/components/directory/choice-guide";
+import { FaqAccordion } from "@/components/directory/faq-accordion";
+import { faqSchema, serializeJsonLd } from "@/lib/json-ld";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import {
   SOFTWARE_CATEGORIES,
   getEditorsForCategory,
 } from "@/data/categories";
+import { categoryChoices, categoryFaqs } from "@/data/choice-guide";
 import { SOFTWARE_LIST } from "@/data/software";
 import { localePath } from "@/lib/i18n";
 import { canonicalUrl, pageMetadata } from "@/lib/metadata";
@@ -29,6 +32,7 @@ export default function CategoriesIndexPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
+      faqSchema(categoryFaqs),
       {
         "@type": "BreadcrumbList",
         itemListElement: [
@@ -136,7 +140,9 @@ export default function CategoriesIndexPage() {
         </div>
       </section>
 
-      <div className="layout-frame mx-auto max-w-[1360px] pt-8">
+      <div className="layout-frame mx-auto max-w-[1360px] space-y-8 pt-8">
+        <EditorChoices guide={categoryChoices} />
+
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {categoriesWithTools.map(({ category, editors }) => (
             <Link
@@ -185,6 +191,7 @@ export default function CategoriesIndexPage() {
             </Link>
           ))}
         </div>
+        <FaqAccordion items={categoryFaqs} />
       </div>
     </div>
   );

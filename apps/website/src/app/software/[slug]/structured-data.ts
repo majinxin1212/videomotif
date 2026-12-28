@@ -1,3 +1,4 @@
+import { faqSchema } from "@/lib/json-ld";
 import type { SoftwareEditor } from "@/data/software";
 import { site } from "@/config/site";
 import { canonicalUrl } from "@/lib/metadata";
@@ -57,22 +58,12 @@ export function softwareStructuredData(editor: SoftwareEditor) {
         url: canonicalUrl(`/software/${editor.slug}`),
         sameAs: editor.officialUrl,
         image: new URL(`/previews/${editor.slug}.jpg`, site.url).href,
-        dateModified: editor.checkedAt,
+        dateModified: editor.updatedAt ?? editor.checkedAt,
         description: editor.description,
         featureList: editor.keyFeatures.map((f) => f.title),
         ...(schemaOffer ? { offers: schemaOffer } : {}),
       },
-      {
-        "@type": "FAQPage",
-        mainEntity: editor.faqs.map((faq) => ({
-          "@type": "Question",
-          name: faq.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: faq.answer,
-          },
-        })),
-      },
+      faqSchema(editor.faqs),
     ],
   };
 }

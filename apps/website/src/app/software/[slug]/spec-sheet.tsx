@@ -28,7 +28,7 @@ export function SpecSheet({
     ["Beginner friendly", editor.beginnerFriendly ? "Yes" : "Moderate / Pro"],
   ];
   return (
-    <aside className="space-y-4 lg:sticky lg:top-20 lg:col-span-4">
+    <aside className="space-y-4 lg:sticky lg:top-32 lg:col-span-4">
       <div className={`${card} space-y-4 p-5`}>
         <div
           className={`${mono} flex flex-wrap items-center justify-between gap-2 pb-3`}

@@ -1,6 +1,7 @@
 import { sitemapListings } from "@/lib/submissions/published";
 import type { MetadataRoute } from "next";
 import { SOFTWARE_LIST } from "@/data/software";
+import { getAlternativeGuide } from "@/data/alternatives-content";
 import { SOFTWARE_CATEGORIES } from "@/data/categories";
 import { BEST_PICK_COLLECTIONS } from "@/data/collections";
 import {
@@ -10,6 +11,7 @@ import {
 } from "@/data/seo-hubs";
 import { canonicalUrl } from "@/lib/metadata";
 import { site } from "@/config/site";
+import { directoryUpdatedAt } from "@/data/directory-dates";
 
 export const dynamic = "force-dynamic";
 async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -17,14 +19,14 @@ async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticPaths = [
     { path: "/", priority: 1.0, lastModified: defaultLastModified },
-    { path: "/categories", priority: 0.9, lastModified: defaultLastModified },
-    { path: "/software", priority: 0.85, lastModified: defaultLastModified },
+    { path: "/categories", priority: 0.9, lastModified: new Date(directoryUpdatedAt.categories) },
+    { path: "/software", priority: 0.85, lastModified: new Date(directoryUpdatedAt.software) },
     ...Object.values(BEST_PICK_COLLECTIONS).map((col) => ({
       path: col.path,
       priority: 0.9,
-      lastModified: defaultLastModified,
+      lastModified: new Date(col.updatedAt ?? site.lastUpdated),
     })),
-    { path: "/compare", priority: 0.85, lastModified: defaultLastModified },
+    { path: "/compare", priority: 0.85, lastModified: new Date(directoryUpdatedAt.compare) },
     {
       path: "/alternatives",
       priority: 0.85,
@@ -40,25 +42,25 @@ async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const categoryPaths = SOFTWARE_CATEGORIES.map((cat) => ({
     path: `/categories/${cat.slug}`,
     priority: 0.85,
-    lastModified: defaultLastModified,
+    lastModified: new Date(cat.updatedAt ?? site.lastUpdated),
   }));
 
   const softwarePaths = SOFTWARE_LIST.map((ed) => ({
     path: `/software/${ed.slug}`,
     priority: 0.8,
-    lastModified: new Date(ed.checkedAt),
+    lastModified: new Date(ed.updatedAt ?? ed.checkedAt),
   }));
 
   const alternativePaths = ALTERNATIVES_HUB_SLUGS.map((slug) => ({
     path: `/alternatives/${slug}`,
     priority: 0.8,
-    lastModified: defaultLastModified,
+    lastModified: new Date(getAlternativeGuide(slug)?.updatedAt ?? site.lastUpdated),
   }));
 
   const comparePaths = COMPARISON_PAIRS.map((pair) => ({
     path: `/compare/${pair.slug}`,
     priority: 0.8,
-    lastModified: defaultLastModified,
+    lastModified: new Date(pair.updatedAt ?? site.lastUpdated),
   }));
 
   const guidePaths = EDITORIAL_GUIDES.map((g) => ({

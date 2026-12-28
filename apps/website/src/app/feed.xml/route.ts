@@ -13,8 +13,6 @@ function escapeXml(str: string): string {
 }
 
 export async function GET() {
-  const pubDate = new Date(site.lastUpdated).toUTCString();
-
   const items = [
     ...EDITORIAL_GUIDES.map((g) => ({
       title: g.title,
@@ -23,13 +21,15 @@ export async function GET() {
       pubDate: new Date(g.updatedAt).toUTCString(),
     })),
     ...SOFTWARE_LIST.map((ed) => ({
-      title: `${ed.name} — ${ed.pricingModel} Video Software (${ed.freeExportMax})`,
+      title: `${ed.name} — ${ed.pricingModel} Video Software` +
+        (ed.freeExportMax === "Not verified" ? "" : ` (${ed.freeExportMax})`),
       link: canonicalUrl(`/software/${ed.slug}`),
       description: ed.tagline,
-      pubDate: new Date(ed.checkedAt).toUTCString(),
+      pubDate: new Date(ed.updatedAt ?? ed.checkedAt).toUTCString(),
     })),
   ];
 
+  const pubDate = new Date(Math.max(...items.map((item) => Date.parse(item.pubDate)))).toUTCString();
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>

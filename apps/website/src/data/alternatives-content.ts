@@ -1,3 +1,4 @@
+import type { ChoiceGuide } from "./choice-guide";
 export interface AlternativeScenarioPick {
   goal: string;
   slug: string;
@@ -5,6 +6,8 @@ export interface AlternativeScenarioPick {
 }
 
 export interface AlternativeGuideContent {
+  updatedAt?: string;
+  choices?: ChoiceGuide;
   slug: string;
   seoTitle: string;
   seoDescription: string;
@@ -18,6 +21,30 @@ export interface AlternativeGuideContent {
 export const ALTERNATIVE_GUIDES: Record<string, AlternativeGuideContent> = {
   capcut: {
     slug: "capcut",
+    updatedAt: "2026-12-28",
+    choices: {
+      heading: "Choose a CapCut alternative for PC",
+      options: [
+        {
+          href: "/software/shotcut",
+          label: "Shotcut · Older PC",
+          detail:
+            "Use Shotcut with proxies for local, watermark-free edits on modest hardware.",
+        },
+        {
+          href: "/software/clipchamp#export-limits",
+          label: "Clipchamp · Windows laptop",
+          detail:
+            "Choose Clipchamp for quick captions and free 1080p exports using your own media.",
+        },
+        {
+          href: "/software/davinci-resolve#pricing",
+          label: "DaVinci Resolve · Dedicated GPU",
+          detail:
+            "Move to Resolve Free for longer timelines and grading. Stick to free effects for a clean export.",
+        },
+      ],
+    },
     seoTitle:
       "Best CapCut Alternative (Free & No Watermark) | VideoMotif",
     seoDescription:
@@ -65,10 +92,15 @@ export const ALTERNATIVE_GUIDES: Record<string, AlternativeGuideContent> = {
     ],
     faqs: [
       {
+        question: "How do I move a CapCut edit to another PC editor?",
+        answer:
+          "Keep the original clips, music and captions. Export a reference video to match timing and rebuild a short sequence first. A finished MP4 will not preserve separate timeline layers.",
+      },
+      {
         question:
           "What is the best free CapCut alternative for PC with no watermark?",
         answer:
-          "DaVinci Resolve is the strongest free PC replacement if you have 16 GB RAM and want 4K 60fps exports with zero watermark. For older 8 GB laptops, Kdenlive and Shotcut run much lighter.",
+          "On Windows, Resolve 21.2.2 needs at least 16 GB of RAM. For an 8 GB Windows laptop, try Shotcut with scaled previews or Kdenlive with proxies.",
       },
       {
         question: "Which CapCut alternative still has free auto-captions?",
@@ -78,13 +110,37 @@ export const ALTERNATIVE_GUIDES: Record<string, AlternativeGuideContent> = {
       {
         question: "What is the best CapCut alternative on iPhone and Android?",
         answer:
-          "VN Video Editor is the closest free mobile timeline editor, while LumaFusion ($29.99 one-time) is the strongest non-subscription upgrade for iPad and mobile creators.",
+          "Try VN for a free mobile timeline. On iPad, you can buy the LumaFusion base editor once and skip the optional Creator Pass.",
       },
     ],
   },
 
   "adobe-premiere": {
     slug: "adobe-premiere",
+    updatedAt: "2026-12-28",
+    choices: {
+      heading: "Which free alternative to Premiere Pro fits your project?",
+      options: [
+        {
+          href: "/software/davinci-resolve#pricing",
+          label: "DaVinci Resolve · Free color and audio tools",
+          detail:
+            "Try Resolve Free with a sample sequence before paying for Studio features.",
+        },
+        {
+          href: "/software/kdenlive",
+          label: "Kdenlive · Open-source editing",
+          detail:
+            "Choose Kdenlive for a local multi-track timeline with no license fee.",
+        },
+        {
+          href: "/software/final-cut-pro#pricing",
+          label: "Final Cut Pro · Mac purchase option",
+          detail:
+            "Final Cut Pro offers a paid standalone Mac license. Include the upfront cost when comparing it with free editors.",
+        },
+      ],
+    },
     seoTitle:
       "Best Premiere Pro Alternative (No Subscription) | VideoMotif",
     seoDescription:
@@ -121,7 +177,7 @@ export const ALTERNATIVE_GUIDES: Record<string, AlternativeGuideContent> = {
         goal: "Fastest Apple Silicon Mac editing with one-time pricing",
         slug: "final-cut-pro",
         reason:
-          "Blistering ProRes and H.264/HEVC export speed on M-series Macs for a single $299.99 Mac App Store purchase and a 90-day free trial.",
+          "Buy Final Cut Pro for Mac outright or get Mac and iPad access with Apple Creator Studio. Its 30-day trial applies to the subscription.",
       },
       {
         goal: "100% open-source offline desktop editor",
@@ -131,6 +187,11 @@ export const ALTERNATIVE_GUIDES: Record<string, AlternativeGuideContent> = {
       },
     ],
     faqs: [
+      {
+        question: "Can a free Premiere Pro alternative handle a client handoff?",
+        answer:
+          "Ask what the client needs. A finished video can be delivered from many editors. If the client requires an editable Premiere project, test that handoff before switching.",
+      },
       {
         question:
           "Can I open my existing Premiere Pro timelines in DaVinci Resolve?",
@@ -153,17 +214,18 @@ export const ALTERNATIVE_GUIDES: Record<string, AlternativeGuideContent> = {
 
   "davinci-resolve": {
     slug: "davinci-resolve",
+    updatedAt: "2026-12-28",
     seoTitle:
       "Best DaVinci Resolve Alternatives (Lighter PC) | VideoMotif",
     seoDescription:
       "DaVinci Resolve lagging on 8 GB RAM or feeling too complex for quick edits? Compare lighter desktop, Mac, browser, and AI alternatives.",
     heroIntro:
-      "DaVinci Resolve has the most generous free tier in video editing, but it is a heavy studio suite. If your laptop has 8 GB RAM, integrated graphics, or you just want to cut a quick captioned video in 10 minutes without learning node trees, a lighter editor will save you hours.",
+      "Check your operating system and footage first. An 8 GB Apple silicon Mac can meet the memory minimum for basic editing in Resolve 21.2.2. An 8 GB Windows laptop falls below it.",
     whyPeopleLeave: [
       {
         title: "Heavy GPU and RAM requirements",
         detail:
-          "Resolve expects 16–32 GB RAM and a capable GPU; on older thin-and-light laptops or Chromebooks, timeline playback stutters or refuses to launch.",
+          "Resolve 21.2.2 requires 16 GB of RAM on Windows and 32 GB on Linux. For Fusion, allow 16 GB on Apple silicon and 32 GB on Windows.",
       },
       {
         title: "Overkill for quick social clips & templates",
@@ -180,10 +242,10 @@ export const ALTERNATIVE_GUIDES: Record<string, AlternativeGuideContent> = {
       "DaVinci Resolve exports standard XML/AAF timelines if you move to Premiere Pro or Final Cut Pro. If you are stepping down to a lighter editor like CapCut, Clipchamp, or Shotcut, export finished mezzanine clips (ProRes or high-bitrate MP4) instead of trying to convert project files.",
     scenarioPicks: [
       {
-        goal: "Lightweight free 4K desktop editor for 8 GB RAM laptops",
+        goal: "Free desktop editor with proxy controls",
         slug: "kdenlive",
         reason:
-          "Open-source, watermark-free 4K editor with automatic proxy clips and local Whisper auto-subtitles that runs smoothly on modest hardware.",
+          "Try editing with smaller proxy clips in Kdenlive. Test an export using the originals to check the finished image.",
       },
       {
         goal: "Fastest Mac-native pro editor without node complexity",
@@ -221,17 +283,41 @@ export const ALTERNATIVE_GUIDES: Record<string, AlternativeGuideContent> = {
 
   "final-cut-pro": {
     slug: "final-cut-pro",
+    updatedAt: "2026-12-28",
+    choices: {
+      heading: "Choosing a Final Cut Pro alternative for Windows",
+      options: [
+        {
+          href: "/software/davinci-resolve",
+          label: "DaVinci Resolve · Color-intensive work",
+          detail:
+            "Use Resolve to combine editing, grading and audio mixing in one Windows project.",
+        },
+        {
+          href: "/software/adobe-premiere",
+          label: "Premiere Pro · Shared production",
+          detail:
+            "Choose Premiere Pro if collaborators need to exchange editable Premiere sequences.",
+        },
+        {
+          href: "/software/clipchamp",
+          label: "Clipchamp · Simple Windows edits",
+          detail:
+            "Try Clipchamp for short 1080p videos when you only need basic cuts and titles.",
+        },
+      ],
+    },
     seoTitle:
       "Best Final Cut Pro Alternative (Mac & Win) | VideoMotif",
     seoDescription:
       "Need Windows compatibility, deeper color grading, or a free Mac editor? Compare the best Final Cut Pro alternatives side by side.",
     heroIntro:
-      "Final Cut Pro is unbeatable for solo Mac speed and one-time pricing, but the moment you collaborate with a Windows editor, switch machines, or want node-based color grading and built-in VFX without buying third-party plugins, you need a cross-platform alternative.",
+      "You can buy Final Cut Pro for Mac outright or subscribe to Apple Creator Studio for Mac and iPad. If a colleague needs to edit the same timeline on Windows, compare these alternatives before moving your library.",
     whyPeopleLeave: [
       {
         title: "Strict macOS / iPadOS lock-in",
         detail:
-          "Final Cut Pro does not run on Windows or Linux, making project handoffs impossible for mixed-OS agencies and remote editing teams.",
+          "A Windows teammate cannot open a Final Cut Pro library directly. Send the source media, an XML export and a reference video for comparison.",
       },
       {
         title: "Magnetic Timeline friction for traditional NLE users",
@@ -239,19 +325,19 @@ export const ALTERNATIVE_GUIDES: Record<string, AlternativeGuideContent> = {
           "Editors trained on track-based timelines (Premiere, Avid, Resolve) often prefer explicit track locking and dedicated audio buses over connected clips.",
       },
       {
-        title: "Built-in AI captions & VFX lag behind rivals",
+        title: "Caption style and delivery requirements",
         detail:
-          "Advanced object removal, audio restoration, and stylized social captions often require paid third-party FxPlug add-ons.",
+          "Final Cut Pro for Mac can generate captions from speech on supported Macs. Test a short sample in the required language and style before buying a plug-in or changing editors.",
       },
     ],
     migrationNote:
-      "Final Cut Pro exports FCPXML (.fcpxml), which DaVinci Resolve imports natively with high accuracy. If you are moving to Adobe Premiere Pro, you may need a lightweight converter (like XtoCC) for complex compound clips and roles.",
+      "Export an XML file from Final Cut Pro for Mac. Check the XML version supported by the receiving editor, then compare a short sequence against your reference video before moving the whole project.",
     scenarioPicks: [
       {
         goal: "Best cross-platform replacement with no subscription",
         slug: "davinci-resolve",
         reason:
-          "Imports FCPXML cleanly, runs on Mac, Windows, and Linux, and offers a full free 4K edition or $295 one-time Studio upgrade.",
+          "Choose Resolve for teams working across Mac, Windows and Linux. Test a representative sequence in the free edition before buying Studio.",
       },
       {
         goal: "Best choice for agency teams & After Effects workflows",
@@ -263,10 +349,15 @@ export const ALTERNATIVE_GUIDES: Record<string, AlternativeGuideContent> = {
         goal: "Best free Apple-native option for simpler projects",
         slug: "imovie",
         reason:
-          "Already free on every Mac with clean 4K exports if you do not need multi-cam or pro color tools.",
+          "Download iMovie free from the Mac App Store on a compatible Mac for simple cuts and 4K exports with supported footage.",
       },
     ],
     faqs: [
+      {
+        question: "What should I copy before leaving Final Cut Pro for Windows?",
+        answer:
+          "Collect original media and a reference export on the Mac. Save separate dialogue and music tracks when possible. Check fonts and plug-ins on Windows before rebuilding titles.",
+      },
       {
         question: "What is the closest Final Cut Pro alternative for Windows?",
         answer:
@@ -276,13 +367,13 @@ export const ALTERNATIVE_GUIDES: Record<string, AlternativeGuideContent> = {
         question:
           "Can I transfer Final Cut Pro libraries to DaVinci Resolve?",
         answer:
-          "Yes. Export an FCPXML file from Final Cut Pro and import it directly into DaVinci Resolve. Standard cuts, speed changes, and audio tracks carry over cleanly.",
+          "Use FCPXML to exchange a timeline. Keep the original library and media, then check cuts, speed changes, effects and audio against a reference export in Resolve.",
       },
       {
         question:
           "What is the best Final Cut Pro alternative on iPad without a monthly fee?",
         answer:
-          "LumaFusion ($29.99 one-time) and DaVinci Resolve for iPad (free core tier) both avoid Final Cut Pro for iPad's recurring monthly subscription.",
+          "Try the free version of DaVinci Resolve for iPad or buy the LumaFusion base app once. If you already subscribe to Apple Creator Studio, Final Cut Pro for iPad is included. The standalone Mac purchase covers only the Mac app.",
       },
     ],
   },
@@ -489,17 +580,18 @@ export const ALTERNATIVE_GUIDES: Record<string, AlternativeGuideContent> = {
 
   loom: {
     slug: "loom",
+    updatedAt: "2026-12-28",
     seoTitle:
       "Best Loom Alternatives (No 5-Min Limit) | VideoMotif",
     seoDescription:
-      "Tired of Loom's 5-minute / 25-video free limit or paying $15–$20/user/month? Compare OBS Studio, Screen Studio, Camtasia, and Descript.",
+      "Compare Loom alternatives for longer screen recordings, local video storage and tutorial editing. See how Starter counts archived videos.",
     heroIntro:
-      "Loom is hard to beat for firing off a quick 2-minute bug report link, but its Starter free tier cuts you off at 5 minutes and 25 total videos — and if you want polished product demos or long 4K tutorials without per-seat SaaS fees, dedicated recorders do far more.",
+      "Loom Starter suits short walkthroughs. Each screen recording can run up to five minutes, and each person can keep up to 25 videos, including archived ones. Screenshots do not use video slots.",
     whyPeopleLeave: [
       {
-        title: "Strict 5-minute & 25-video cap on Starter Free",
+        title: "Five minutes per screen recording on Starter",
         detail:
-          "Longer onboarding walkthroughs, lectures, and YouTube tutorials immediately hit Loom's paywall.",
+          "For longer tutorials, choose a local recorder or a plan that allows longer screen recordings. Archiving old videos does not restore a recording slot.",
       },
       {
         title: "Basic visual polish for marketing & launch videos",
@@ -507,9 +599,9 @@ export const ALTERNATIVE_GUIDES: Record<string, AlternativeGuideContent> = {
           "Loom does not add automatic smooth click-zooms, cursor motion blur, or multi-track timeline callouts needed for SaaS product launches.",
       },
       {
-        title: "Per-seat recurring cost ($15–$20/user/month)",
+        title: "Recurring costs for growing teams",
         detail:
-          "Growing teams pay thousands annually for async video hosting when local capture + one-time recorders or existing cloud drives cost a fraction.",
+          "Compare the cost of paid seats with the cost of storing and sharing recordings through services your team already uses.",
       },
     ],
     migrationNote:

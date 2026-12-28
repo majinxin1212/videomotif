@@ -1,4 +1,6 @@
-import { serializeJsonLd } from "@/lib/json-ld";
+import { comparisonFaqs } from "@/data/choice-guide";
+import { FaqAccordion } from "@/components/directory/faq-accordion";
+import { faqSchema, serializeJsonLd } from "@/lib/json-ld";
 import Link from "next/link";
 import { ArrowLeftRight, ArrowRight, ArrowRightLeft } from "lucide-react";
 import { COMPARISON_PAIRS } from "@/data/seo-hubs";
@@ -10,7 +12,7 @@ import { CompareBuilder } from "@/components/directory/compare-builder";
 import { SoftwareMonogram } from "@/components/directory/software-card";
 
 const COMPARE_TITLE =
-  "Compare Video Editing Software Side by Side | VideoMotif";
+  "Video Editing Software Comparison by Feature | VideoMotif";
 const COMPARE_DESCRIPTION =
   "Head-to-head comparisons of the most popular video editors, screen recorders, and AI video generators — export limits, watermarks, and total cost.";
 
@@ -39,6 +41,7 @@ export default function CompareHubPage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
+      faqSchema(comparisonFaqs),
       {
         "@type": "BreadcrumbList",
         itemListElement: [
@@ -210,6 +213,19 @@ export default function CompareHubPage() {
             })}
           </div>
         </section>
+        <div className="max-w-3xl space-y-4">
+          <FaqAccordion items={comparisonFaqs} />
+          <p className="text-sm leading-6 text-ink-2">
+            Find more candidates in the{" "}
+            <Link className="text-link hover:underline" href={localePath("/software")}>
+              video editing software list
+            </Link>{" "}
+            or see our{" "}
+            <Link className="text-link hover:underline" href={localePath("/blog/one-time-purchase-vs-subscription-video-editors")}>
+              three-year cost comparison
+            </Link>.
+          </p>
+        </div>
       </div>
     </div>
   );
