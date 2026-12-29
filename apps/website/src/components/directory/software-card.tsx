@@ -105,7 +105,7 @@ export function SoftwareMonogram({
       >
         <Image
           src={`/logos/${slug}.svg`}
-          alt={name ? `${name} logo` : ""}
+          alt={name ?? ""}
           width={px}
           height={px}
           unoptimized
@@ -199,7 +199,7 @@ export function SoftwareCard({
             ) : (
               <Image
                 src={`/previews/${editor.slug}.jpg`}
-                alt={`${editor.name} interface preview`}
+                alt={`${editor.name} preview`}
                 width={800}
                 height={500}
                 sizes="(min-width: 1024px) 416px, (min-width: 768px) 50vw, 100vw"
@@ -255,7 +255,7 @@ export function SoftwareCard({
                 <span>·</span>
                 <span>
                   {editor.hasFreePlan
-                    ? "FREE"
+                    ? editor.limitedFreeAccess ? "LIMITED FREE" : "FREE"
                     : editor.pricingModel.toUpperCase()}
                 </span>
               </span>
@@ -263,7 +263,7 @@ export function SoftwareCard({
               <span className="shrink-0 font-mono text-[11px] font-semibold uppercase text-ink-2 tabular-nums">
                 {editor.hasFreePlan
                   ? editor.freeExportMax === "Not verified"
-                    ? "Free plan"
+                    ? editor.limitedFreeAccess ? "Limited free" : "Free plan"
                     : `FREE ${editor.freeExportMax}`
                   : editor.pricingModel === "Not verified"
                     ? ""

@@ -230,7 +230,7 @@ export function CollectionPage({
                       >
                         <Image
                           src={`/previews/${editor.slug}.jpg`}
-                          alt={`${editor.name} interface preview`}
+                          alt={`${editor.name} preview`}
                           width={800}
                           height={500}
                           sizes="(min-width: 1024px) 540px, 100vw"

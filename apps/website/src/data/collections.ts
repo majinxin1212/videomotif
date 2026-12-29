@@ -99,6 +99,8 @@ export const BEST_PICK_COLLECTIONS: Record<string, CollectionPageData> = {
     notRecommendedNote: {
       title: "Which free downloads have export restrictions?",
       links: [
+        { href: "/software/vsdc#export-limits", label: "VSDC personal and school projects" },
+        { href: "/software/lightworks#pricing", label: "Lightworks HD and 4K plans" },
         { href: "/software/capcut#export-limits", label: "CapCut watermark rules" },
         { href: "/software/kapwing#export-limits", label: "Kapwing free limits" },
         { href: "/software/filmora#pricing", label: "Filmora license options" },
@@ -199,6 +201,12 @@ export const BEST_PICK_COLLECTIONS: Record<string, CollectionPageData> = {
     },
     faqs: [
       {
+        question: "Why does a title still show a watermark after I buy an editor?",
+        answer:
+          "Some effects have their own licenses. In Movavi, try a copy with the template removed before buying another editor license.",
+        link: { href: "/software/movavi-video-editor#export-limits", label: "Check Movavi trial and template watermarks" },
+      },
+      {
         question: "What is the easiest free video editor with no watermark?",
         answer:
           "iMovie is the easiest option on Mac and iPhone. On Windows or in a browser, Microsoft Clipchamp offers the smoothest beginner experience with free 1080p watermark-free exports.",
@@ -291,10 +299,17 @@ export const BEST_PICK_COLLECTIONS: Record<string, CollectionPageData> = {
       title: "Watch out for browser upload bottlenecks on long YouTube videos",
       links: [
         { href: "/online-video-editors", label: "Compare browser editing workflows" },
+        { href: "/software/riverside#export-limits", label: "Check Riverside podcast trial limits" },
       ],
       body: "Time a sample upload before committing a full episode to a browser editor. If transferring the footage takes longer than your editing window, cut locally and upload the finished video.",
     },
     faqs: [
+      {
+        question: "How do I budget for podcast clips?",
+        answer:
+          "Count generated suggestions as well as published Shorts. Klap charges against the number of clips generated and requires a paid plan for downloads.",
+        link: { href: "/software/klap#pricing", label: "Estimate Klap usage by episode" },
+      },
       {
         question: "What video editing software do most YouTubers use?",
         answer:
@@ -315,7 +330,7 @@ export const BEST_PICK_COLLECTIONS: Record<string, CollectionPageData> = {
   },
   "ai-video-editors": {
     path: "/ai-video-editors",
-    updatedAt: "2026-12-27",
+    updatedAt: "2026-12-28",
     choices: {
       heading: "Which is the best free AI video editor for recorded footage?",
       options: [
@@ -390,9 +405,22 @@ export const BEST_PICK_COLLECTIONS: Record<string, CollectionPageData> = {
     ],
     notRecommendedNote: {
       title: "Check AI quotas before committing your workflow",
+      links: [
+        { href: "/software/klap#pricing", label: "Klap clip allowances" },
+        { href: "/software/fotor-video-editor", label: "Fotor timeline and captions" },
+        { href: "/software/topview#pricing", label: "Topview product video credits" },
+        { href: "/software/hitpaw-vikpea#pricing", label: "HitPaw preview and export costs" },
+        { href: "/software/nero-ai-video-upscaler#export-limits", label: "Nero upscaling trial" },
+      ],
       body: "Free tiers on AI editors are usually sandboxes: Descript Free gives 1 transcription hour/month at 720p, VEED Free caps subtitle minutes and adds a watermark, and Filmora meters AI tools with AI Credits. If you want unlimited offline captions for free, Kdenlive and Shotcut support local Whisper models.",
     },
     faqs: [
+      {
+        question: "How can I change a background in one shot?",
+        answer:
+          "Trim a copy of the source, describe the replacement in Pollo AI and review the edges as the subject moves. Keep the original for the final edit.",
+        link: { href: "/software/pollo-ai", label: "Check Pollo AI video editing credits" },
+      },
       {
         question: "How do I compare free AI editing allowances?",
         answer:
@@ -411,7 +439,7 @@ export const BEST_PICK_COLLECTIONS: Record<string, CollectionPageData> = {
       {
         question: "Do these AI editors generate videos from text prompts?",
         answer:
-          "No — V1 of VideoMotif focuses exclusively on editing real recorded footage (cutting, captions, audio cleanup, reframing). Pure generative AI video tools are tracked separately.",
+          "Some tools can generate new shots. This list focuses on editing existing footage. For a product ad or an entirely new scene, compare generators separately.",
       },
     ],
   },
@@ -514,6 +542,12 @@ export const BEST_PICK_COLLECTIONS: Record<string, CollectionPageData> = {
       slugs: ["clipchamp", "canva"],
     },
     faqs: [
+      {
+        question: "Can I adjust a browser edit after an AI first pass?",
+        answer:
+          "Fotor offers a multitrack timeline for adjusting its draft. Move the B-roll over the right sentence and check the MP4 download terms before finishing.",
+        link: { href: "/software/fotor-video-editor", label: "Review Fotor export options" },
+      },
       {
         question: "How do I check an online editor before uploading all my footage?",
         answer:

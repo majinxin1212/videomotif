@@ -1,3 +1,4 @@
+import { canRenderFree4K } from "@/data/editor-limits";
 import {
   SOFTWARE_LIST,
   getSoftware,
@@ -128,7 +129,7 @@ export function getHomePageData(): HomePageData {
     if (ed.aiEditing) shortcutCounts.ai += 1;
     if (ed.beginnerFriendly) shortcutCounts.beginners += 1;
     if (ed.browserSupported) shortcutCounts.browser += 1;
-    if (ed.hasFreePlan && ed.freeExportMax === "4K") {
+    if (ed.hasFreePlan && canRenderFree4K(ed.freeExportMax)) {
       shortcutCounts.free4k += 1;
     }
   }

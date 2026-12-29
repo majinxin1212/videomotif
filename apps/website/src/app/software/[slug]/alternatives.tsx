@@ -73,7 +73,7 @@ function Alternative({ editor }: { editor: SoftwareEditor }) {
             width={800}
             height={500}
             sizes="(min-width: 768px) 33vw, 100vw"
-            alt={`${editor.name} interface preview`}
+            alt={`${editor.name} preview`}
             className="size-full object-cover"
           />
         </Link>

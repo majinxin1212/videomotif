@@ -165,7 +165,7 @@ export function HomeDirectoryGrid({
                         <WatermarkBadge watermark={ed.watermark} />
                       </td>
                       <td className="px-4 py-3 font-mono text-xs font-semibold text-foreground whitespace-nowrap">
-                        {ed.hasFreePlan ? ed.freeExportMax : "Paid only"}
+                        {ed.hasFreePlan === false ? "Paid only" : ed.freeExportMax}
                       </td>
                       <td className="px-4 py-3 text-xs text-ink-2">
                         {ed.platforms.slice(0, 3).join(", ")}

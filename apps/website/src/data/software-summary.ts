@@ -19,6 +19,7 @@ export type SoftwareCardData = Pick<
   | "platforms"
   | "categories"
   | "hasFreePlan"
+  | "limitedFreeAccess"
   | "freeExportMax"
   | "supports4k"
   | "browserSupported"
@@ -44,6 +45,7 @@ export function toSoftwareCardData(editor: SoftwareCardData): SoftwareCardData {
     categories: editor.categories,
     pricingModel: editor.pricingModel,
     hasFreePlan: editor.hasFreePlan,
+    limitedFreeAccess: editor.limitedFreeAccess,
     freeExportMax: editor.freeExportMax,
     supports4k: editor.supports4k,
     watermark: editor.watermark,
@@ -80,6 +82,7 @@ export function toComparisonEditor(editor: SoftwareEditor) {
     platforms: editor.platforms,
     pricingModel: editor.pricingModel,
     hasFreePlan: editor.hasFreePlan,
+    limitedFreeAccess: editor.limitedFreeAccess,
     freeExportMax: editor.freeExportMax,
     watermark: editor.watermark,
     watermarkConditions: editor.watermarkConditions,

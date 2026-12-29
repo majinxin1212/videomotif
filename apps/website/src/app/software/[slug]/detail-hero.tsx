@@ -44,7 +44,7 @@ export function DetailHero({ editor }: { editor: SoftwareEditor }) {
               <span className={pill}>
                 {editor.freeExportMax === "No free plan"
                   ? "No free plan"
-                  : `Free max: ${editor.freeExportMax}`}
+                  : `Free export: ${editor.freeExportMax}`}
               </span>
             </div>
             <h1 className="col-span-full text-balance sm:col-start-2">
@@ -97,7 +97,7 @@ export function DetailHero({ editor }: { editor: SoftwareEditor }) {
           >
             <BadgeCheck size={15} className="text-success-text" />
             {editor.testStatus === "official-docs"
-              ? "Verified from official documentation"
+              ? "Based on official documentation"
               : "Hands-on tested"}
           </Link>
           <span aria-hidden className="hidden text-muted-foreground md:inline">

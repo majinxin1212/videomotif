@@ -82,14 +82,14 @@ export function compareDefaultDirectoryOrder(
   a: {
     slug: string;
     name: string;
-    hasFreePlan: boolean;
+    hasFreePlan: boolean | null;
     watermark: string;
     featuredUntil?: string;
   },
   b: {
     slug: string;
     name: string;
-    hasFreePlan: boolean;
+    hasFreePlan: boolean | null;
     watermark: string;
     featuredUntil?: string;
   },

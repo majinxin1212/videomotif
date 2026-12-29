@@ -69,6 +69,9 @@ export function relatedContent(editor: SoftwareEditor) {
     .filter(Boolean);
 
   const links = [
+    ...(editor.categories.includes("ai-generator")
+      ? [{ path: "/categories/ai-video-generators", label: "AI Video Generators" }]
+      : []),
     ...relatedGuides.map((g) => ({ path: g.path, label: g.navLabel })),
     ...(hasAlternativesHub
       ? [

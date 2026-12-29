@@ -31,6 +31,7 @@ export interface SoftwareCategoryDefinition {
 export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
   {
     slug: "professional-video-editors",
+    updatedAt: "2026-12-28",
     label: "Professional NLEs",
     menuDescription: "Multi-track timeline, color & audio",
     seoTitle: "Best Professional Video Editing Software | VideoMotif",
@@ -44,6 +45,12 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
     iconKey: "film",
     matches: (e) => e.categories.includes("professional"),
     faqs: [
+      {
+        question: "Can I cut an interview for free and deliver in Full HD?",
+        answer:
+          "Lightworks Free lists 1080p export. If the client also needs a 4K master, compare the Create tier before committing to the timeline.",
+        link: { href: "/software/lightworks#pricing", label: "Compare Lightworks Free, Create and Pro" },
+      },
       {
         question:
           "Which professional video editor has a permanent free version?",
@@ -59,6 +66,27 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
   },
   {
     slug: "ai-video-generators",
+    updatedAt: "2026-12-28",
+    choices: {
+      heading: "What are you starting with?",
+      options: [
+        {
+          href: "/software/kling-ai#features",
+          label: "Kling AI · Recorded movement",
+          detail: "Pair a character image with a performance to repeat a gesture on cue.",
+        },
+        {
+          href: "/software/hailuo-ai#features",
+          label: "Hailuo AI · One still image",
+          detail: "Compare the credit cost of a longer take with a sharper six-second insert.",
+        },
+        {
+          href: "/software/vidu-ai#features",
+          label: "Vidu AI · Recurring subjects",
+          detail: "Carry a rider and helmet across different scenes using the same references.",
+        },
+      ],
+    },
     label: "AI Video Generators",
     menuDescription: "Text-to-video, avatars & auto-clips",
     seoTitle: "Best AI Video Generators Compared | VideoMotif",
@@ -68,10 +96,16 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
     intro:
       "Unlike traditional timeline editors built solely for cutting camera footage, these AI video platforms generate B-roll from prompts, synthesize talking avatars, or turn scripts and long recordings into social clips.",
     buyingTip:
-      "Almost every generative AI video tool meters usage by monthly credits and places watermarks on free-tier renders. Always verify per-minute credit burn before buying an annual plan.",
+      "Price a short test scene with two retries. Compare the total credits, reference allowance and download rights before paying for a year.",
     iconKey: "wand",
     matches: (e) => e.categories.includes("ai-generator"),
     faqs: [
+      {
+        question: "Can I start a video ad from a product page?",
+        answer:
+          "Topview can use the listing URL or product images. Check that the spoken price and displayed accessories refer to the same product variant.",
+        link: { href: "/software/topview", label: "Review Topview for product videos" },
+      },
       {
         question:
           "What is the difference between an AI Video Generator and an AI Video Editor?",
@@ -81,7 +115,13 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
       {
         question: "Do free AI video generators add a watermark?",
         answer:
-          "Yes — due to cloud GPU inference costs, free tiers on generative AI video studios almost always include a watermark and cap exports at 720p or 1080p until you upgrade.",
+          "Hailuo and Vidu add branding to free downloads. Higgsfield says a watermark may appear on free generations. Check the plan separately from the model’s resolution.",
+        link: { href: "/software/higgsfield#export-limits", label: "Check Cinema Studio output limits" },
+      },
+      {
+        question: "Which tool can plan scenes and add narration from a brief?",
+        answer: "Pexo drafts scenes, voiceover and captions. Review the script and the shots together before spending credits on revisions.",
+        link: { href: "/software/pexo-ai#features", label: "See how Pexo handles a script" },
       },
     ],
   },
@@ -211,6 +251,7 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
   },
   {
     slug: "open-source-video-editors",
+    updatedAt: "2026-12-28",
     label: "Open Source Editors",
     menuDescription: "100% free: Kdenlive, Shotcut, OBS",
     seoTitle: "Best Open Source Video Editors (Free 4K) | VideoMotif",
@@ -224,6 +265,12 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
     iconKey: "code",
     matches: (e) => e.categories.includes("open-source"),
     faqs: [
+      {
+        question: "Can I trim a recording without re-encoding it?",
+        answer:
+          "Try LosslessCut for a compatible stream. Check the first frame of the output because ordinary lossless cuts can start at an earlier keyframe.",
+        link: { href: "/software/losslesscut#export-limits", label: "Check LosslessCut cut points" },
+      },
       {
         question: "Are open-source video editors truly watermark-free in 4K?",
         answer:
@@ -275,6 +322,12 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
     iconKey: "laptop",
     matches: (e) => e.platforms.includes("macOS"),
     faqs: [
+      {
+        question: "Which free Mac editor can slow down part of an action shot?",
+        answer:
+          "VideoProc Vlogger lets you build a speed curve around a turn or jump. It uses a free code sent by email for activation.",
+        link: { href: "/software/videoproc-vlogger", label: "Explore speed ramps in VideoProc Vlogger" },
+      },
       {
         question: "Does a Mac have a built-in video editor?",
         answer:
@@ -350,6 +403,17 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
     iconKey: "cpu",
     matches: (e) => e.platforms.includes("Windows"),
     faqs: [
+      {
+        question: "Which Windows editor can cut between four cameras?",
+        answer: "Corel VideoStudio Pro 2023 and MAGIX Video deluxe 2027 Plus both handle four views. For six, compare VideoStudio Ultimate with Pinnacle Studio Ultimate.",
+        link: { href: "/software/corel-videostudio#pricing", label: "Compare VideoStudio editions" },
+      },
+      {
+        question: "Which Windows editor can export a school project in 4K without a watermark?",
+        answer:
+          "VSDC Free supports this workflow. For a paid assignment, check the commercial license before handing off the finished file.",
+        link: { href: "/software/vsdc#pricing", label: "Compare VSDC Free and Pro" },
+      },
       {
         question: "Which lightweight video editor should I try on an older Windows PC?",
         answer:

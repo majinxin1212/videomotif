@@ -1,6 +1,7 @@
+import { supportLabel } from "@/data/editor-limits";
 import Link from "next/link";
 import { localePath } from "@/lib/i18n";
-import { resolutionSupportLabel, type SoftwareEditor } from "@/data/software";
+import type { SoftwareEditor } from "@/data/software";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -62,8 +63,12 @@ export function Overview({ editor }: { editor: SoftwareEditor }) {
 export function ExportLimits({ editor }: { editor: SoftwareEditor }) {
   const limits = [
     [
-      "Permanent Free Plan",
-      editor.hasFreePlan ? "Free tier available" : "No permanent free plan",
+      editor.limitedFreeAccess ? "Free access" : "Permanent Free Plan",
+      editor.hasFreePlan === null
+        ? "Not verified"
+        : editor.limitedFreeAccess
+          ? "Limited free account"
+          : editor.hasFreePlan ? "Free tier available" : "No permanent free plan",
       editor.freePlanSummary,
     ],
     [
@@ -77,13 +82,13 @@ export function ExportLimits({ editor }: { editor: SoftwareEditor }) {
     [
       "Export Resolution",
       editor.freeExportMax === "No free plan"
-        ? "Paid download"
-        : `Free max: ${editor.freeExportMax}`,
-      `1080p supported: ${resolutionSupportLabel(editor.supports1080p)} · 4K supported: ${resolutionSupportLabel(editor.supports4k)}`,
+        ? "Paid export"
+        : `Free export: ${editor.freeExportMax}`,
+      `1080p supported: ${supportLabel(editor.supports1080p)} · 4K supported: ${supportLabel(editor.supports4k)}`,
     ],
     [
       "AI Features & Quota",
-      `AI editing: ${editor.aiEditing ? "Yes" : "No"} · Auto captions: ${editor.autoCaptions ? "Yes" : "No"}`,
+      `AI editing: ${supportLabel(editor.aiEditing)} · Auto captions: ${supportLabel(editor.autoCaptions)}`,
       editor.aiQuota,
     ],
   ];
@@ -92,7 +97,7 @@ export function ExportLimits({ editor }: { editor: SoftwareEditor }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2>{editor.detailIntro?.exportHeading ?? "Free Plan, Watermark & Export Limits"}</h2>
         <span className={`${mono} text-ink-muted`}>
-          Verified {editor.checkedAt.slice(0, 4)}
+          {editor.testStatus === "hands-on" ? "Tested" : "Sources checked"} {editor.checkedAt}
         </span>
       </div>
       <div className={columns}>

@@ -1,3 +1,4 @@
+import { canRenderFree4K } from "@/data/editor-limits";
 import type { DirectoryEditor } from "@/data/software-summary";
 import type { Platform } from "@/data/software";
 import { compareDefaultDirectoryOrder } from "@/data/featured";
@@ -35,9 +36,9 @@ export function sortDirectory(
   if (sortBy === "4k-first") {
     return list.sort((a, b) => {
       const aScore =
-        (a.freeExportMax === "4K" ? 2 : 0) + (a.supports4k ? 1 : 0);
+        (canRenderFree4K(a.freeExportMax) ? 2 : 0) + (a.supports4k ? 1 : 0);
       const bScore =
-        (b.freeExportMax === "4K" ? 2 : 0) + (b.supports4k ? 1 : 0);
+        (canRenderFree4K(b.freeExportMax) ? 2 : 0) + (b.supports4k ? 1 : 0);
       return bScore - aScore || a.name.localeCompare(b.name);
     });
   }
@@ -101,8 +102,8 @@ export function filterDirectory(
     if (platform && !ed.platforms.includes(platform as Platform)) return false;
     if (freeOnly && !ed.hasFreePlan) return false;
     if (noWatermark && ed.watermark !== "None") return false;
-    if (export4k && ed.freeExportMax !== "4K" && !ed.supports4k) return false;
-    if (export4k && freeOnly && ed.freeExportMax !== "4K") return false;
+    if (export4k && !canRenderFree4K(ed.freeExportMax) && !ed.supports4k) return false;
+    if (export4k && freeOnly && !canRenderFree4K(ed.freeExportMax)) return false;
     if (noAccount && ed.accountRequired !== "No") return false;
     if (browserOnly && !ed.browserSupported) return false;
     if (aiOnly && !ed.aiEditing) return false;
@@ -126,7 +127,7 @@ export function filterCategory(
     if (
       export4k &&
       activeCategory === "free-clean" &&
-      ed.freeExportMax !== "4K"
+      !canRenderFree4K(ed.freeExportMax)
     ) {
       return false;
     }

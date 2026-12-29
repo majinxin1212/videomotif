@@ -1,8 +1,7 @@
+import { AI_VIDEO_EDITORS } from "./ai-video-editors";
+import { REVIEWED_EDITORS } from "./reviewed-editors";
+import { ADDITIONAL_EDITORS } from "./additional-editors";
 import { EXTRA_SOFTWARE_LIST } from "./software-extra";
-
-export function resolutionSupportLabel(supported: boolean | null) {
-  return supported === null ? "Not verified" : supported ? "Yes" : "No";
-}
 
 export type Platform =
   | "Windows"
@@ -25,7 +24,7 @@ export type CategorySlug =
   | "ai-generator"
   | "mobile";
 
-export type PricingModel = "Free" | "Freemium" | "Paid" | "One-time";
+export type PricingModel = "Free" | "Freemium" | "Paid" | "One-time" | "Membership available";
 
 export type WatermarkStatus =
   | "Not verified"
@@ -34,17 +33,18 @@ export type WatermarkStatus =
   | "Always on free"
   | "Trial only";
 
-export type FreeExportMax = "4K" | "1080p" | "720p" | "Trial only" | "No free plan" | "Not verified";
+export type FreeExportMax = "4K confirmed" | "No plan cap" | "Source resolution" | "4K" | "1080p" | "720p" | "Trial only" | "No free plan" | "Not verified";
 
-export type AccountRequirement = "No" | "Optional" | "Yes";
+export type AccountRequirement = "Not verified" | "No" | "Optional" | "Yes";
 
 export interface PricingTier {
   plan: string;
   price: string;
   currency: string;
   billingCycle: string;
-  region: string;
+  region?: string;
   notes: string;
+  source?: { href: string; label: string };
 }
 
 export interface SoftwareFeature {
@@ -88,7 +88,8 @@ export interface SoftwareEditor {
   platforms: Platform[];
   categories: CategorySlug[];
   pricingModel: PricingModel;
-  hasFreePlan: boolean;
+  hasFreePlan: boolean | null;
+  limitedFreeAccess?: boolean;
   freePlanSummary: string;
   freeExportMax: FreeExportMax;
   supports1080p: boolean | null;
@@ -97,8 +98,8 @@ export interface SoftwareEditor {
   watermarkConditions: string;
   accountRequired: AccountRequirement;
   browserSupported: boolean;
-  aiEditing: boolean;
-  autoCaptions: boolean;
+  aiEditing: boolean | null;
+  autoCaptions: boolean | null;
   aiQuota: string;
   beginnerFriendly: boolean;
   pricingTiers: PricingTier[];
@@ -2558,6 +2559,9 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
 export const SOFTWARE_LIST: SoftwareEditor[] = [
   ...CORE_SOFTWARE_LIST,
   ...EXTRA_SOFTWARE_LIST,
+  ...ADDITIONAL_EDITORS,
+  ...AI_VIDEO_EDITORS,
+  ...REVIEWED_EDITORS,
 ];
 
 export const SOFTWARE_BY_SLUG: Record<string, SoftwareEditor> =

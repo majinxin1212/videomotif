@@ -1,3 +1,4 @@
+import { canRenderFree4K } from "@/data/editor-limits";
 import type { SoftwareEditor } from "@/data/software";
 import type {
   DirectoryEditor,
@@ -32,7 +33,7 @@ export const DIRECTORY_CATEGORIES: DirectoryCategoryItem[] = [
   {
     id: "free-clean",
     label: "Free · No Watermark",
-    match: (e) => e.hasFreePlan && e.watermark === "None",
+    match: (e) => e.hasFreePlan === true && e.watermark === "None",
   },
   {
     id: "ai",
@@ -132,11 +133,11 @@ export function getPreviewOverlayBadges(editor: SoftwareEditor): string[] {
 
   if (badges.length < 2 && editor.hasFreePlan) {
     badges.push(
-      editor.freeExportMax === "4K"
+      canRenderFree4K(editor.freeExportMax)
         ? "Free 4K"
         : editor.freeExportMax === "1080p"
           ? "Free 1080p"
-          : "Free Plan",
+          : editor.limitedFreeAccess ? "Limited free" : "Free Plan",
     );
   }
 
@@ -157,7 +158,7 @@ export function getCardHashtags(editor: SoftwareCardData): {
   } else if (editor.hasFreePlan) {
     tags.push(
       editor.freeExportMax === "Not verified"
-        ? "Free plan"
+        ? editor.limitedFreeAccess ? "Limited free" : "Free plan"
         : `Free ${editor.freeExportMax}`,
     );
   } else if (editor.pricingModel !== "Not verified") {

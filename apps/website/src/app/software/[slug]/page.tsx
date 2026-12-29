@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return pageMetadata(`/software/${editor.slug}`, title, description, {
     image: `/previews/${editor.slug}.jpg`,
-    imageAlt: `${editor.name} interface preview`,
+    imageAlt: `${editor.name} preview`,
   });
 }
 

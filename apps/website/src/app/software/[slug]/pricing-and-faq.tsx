@@ -25,17 +25,27 @@ export function Pricing({ editor }: { editor: SoftwareEditor }) {
           <div key={t.plan} className="space-y-2 rounded-2xl border p-4">
             <div className="flex items-center justify-between gap-2">
               <h3>{t.plan}</h3>
-              <span
-                className={`${mono} rounded bg-subtle px-2 py-0.5 text-ink-muted`}
-              >
-                {t.region}
-              </span>
+              {t.region && (
+                <span className={`${mono} rounded bg-subtle px-2 py-0.5 text-ink-muted`}>
+                  {t.region}
+                </span>
+              )}
             </div>
             <p className="text-2xl font-bold tracking-tight">{t.price}</p>
             <p className={`${mono} text-ink-muted`}>
               {t.billingCycle} · {t.currency}
             </p>
             <p className="pt-1 text-ink-2">{t.notes}</p>
+            {t.source && (
+              <a
+                href={t.source.href}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="inline-flex items-center gap-1 text-sm text-link hover:underline"
+              >
+                {t.source.label} <ArrowUpRight size={14} />
+              </a>
+            )}
           </div>
         ))}
       </div>

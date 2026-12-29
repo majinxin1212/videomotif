@@ -1,3 +1,4 @@
+import { supportLabel } from "@/data/editor-limits";
 import type { SoftwareEditor } from "@/data/software";
 import Link from "next/link";
 import { getOutboundRel, getOutboundUrl } from "@/data/affiliates";
@@ -7,7 +8,6 @@ import { ArrowUpRight, Star, ChevronRight } from "lucide-react";
 import { mono, card, visit } from "./detail-styles";
 import type { RelatedContent } from "./related-content";
 
-const yesNo = (value: boolean) => (value ? "Yes" : "No");
 export function SpecSheet({
   editor,
   links,
@@ -20,11 +20,13 @@ export function SpecSheet({
   const outboundRel = getOutboundRel(editor.slug);
   const specs = [
     ["Pricing model", editor.pricingModel],
-    ["Permanent free", yesNo(editor.hasFreePlan)],
-    ["Max free export", editor.freeExportMax],
+    editor.limitedFreeAccess
+      ? ["Free access", "Limited account"]
+      : ["Permanent free", supportLabel(editor.hasFreePlan)],
+    ["Free export", editor.freeExportMax],
     ["Watermark", editor.watermark],
     ["Account required", editor.accountRequired],
-    ["Browser version", yesNo(editor.browserSupported)],
+    ["Browser version", supportLabel(editor.browserSupported)],
     ["Beginner friendly", editor.beginnerFriendly ? "Yes" : "Moderate / Pro"],
   ];
   return (

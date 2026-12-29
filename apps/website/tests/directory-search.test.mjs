@@ -56,3 +56,13 @@ test("4K on a free category excludes a paid-only 4K upgrade", () => {
     [],
   );
 });
+
+test("free 4K means a confirmed render, not stream copy or a paid upgrade", () => {
+  const slugs = results({ freeOnly: true, export4k: true });
+  for (const slug of ["vsdc", "videoproc-vlogger"]) assert.ok(slugs.includes(slug), slug);
+  for (const slug of ["lightworks", "losslesscut", "klap"]) assert.ok(!slugs.includes(slug), slug);
+  const free = results({ freeOnly: true });
+  for (const slug of ["topview", "fotor-video-editor", "movavi-video-editor"]) {
+    assert.ok(!free.includes(slug), slug);
+  }
+});

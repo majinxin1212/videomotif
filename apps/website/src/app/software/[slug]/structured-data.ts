@@ -4,6 +4,8 @@ import { site } from "@/config/site";
 import { canonicalUrl } from "@/lib/metadata";
 
 function softwareOffer(editor: SoftwareEditor) {
+  // Signup credits alone do not establish an ongoing free offer.
+  if (editor.hasFreePlan === null) return undefined;
   const firstPaidMatch = editor.pricingTiers[0]?.price.match(/(\d+(?:\.\d+)?)/);
   return editor.hasFreePlan
     ? {

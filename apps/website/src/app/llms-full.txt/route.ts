@@ -1,3 +1,4 @@
+import { supportLabel } from "@/data/editor-limits";
 import { site } from "@/config/site";
 import { BEST_PICK_COLLECTIONS } from "@/data/collections";
 import { getBestStoreRating, formatRatingCount } from "@/data/market-ratings";
@@ -5,7 +6,7 @@ import {
   COMPARISON_PAIRS,
   EDITORIAL_GUIDES,
 } from "@/data/seo-hubs";
-import { SOFTWARE_LIST, getSoftware, resolutionSupportLabel } from "@/data/software";
+import { SOFTWARE_LIST, getSoftware } from "@/data/software";
 import { canonicalUrl } from "@/lib/metadata";
 
 export async function GET() {
@@ -55,7 +56,7 @@ ${facts}`;
     const tiers = ed.pricingTiers
       .map(
         (t) =>
-          `  - ${t.plan}: ${t.price} (${t.billingCycle}, ${t.currency}, ${t.region}) — ${t.notes}`,
+          `  - ${t.plan}: ${t.price} (${[t.billingCycle, t.currency, t.region].filter(Boolean).join(", ")}) — ${t.notes}`,
       )
       .join("\n");
     const faqs = ed.faqs
@@ -65,19 +66,19 @@ ${facts}`;
     return `### ${ed.name}
 Profile URL: ${canonicalUrl(`/software/${ed.slug}`)}
 Official URL: ${ed.officialUrl}
-Verification: ${ed.testStatus === "hands-on" ? "Hands-on tested" : "Verified from official documentation"} (Checked: ${ed.checkedAt}, Source: ${ed.sourceUrl})
+Verification: ${ed.testStatus === "hands-on" ? "Hands-on tested" : "Based on official documentation"} (Checked: ${ed.checkedAt}, Source: ${ed.sourceUrl})
 Tagline: ${ed.tagline}
 Best For: ${ed.bestFor}
 Skip If: ${ed.notFor}
 Specs:
 - Platforms: ${ed.platforms.join(", ")}
 - Pricing Model: ${ed.pricingModel}
-- Permanent Free Plan: ${ed.hasFreePlan ? "Yes" : "No"} (${ed.freePlanSummary})
-- Max Free Export Resolution: ${ed.freeExportMax} (1080p: ${resolutionSupportLabel(ed.supports1080p)}, 4K: ${resolutionSupportLabel(ed.supports4k)})
+- ${ed.limitedFreeAccess ? "Free access: Limited account" : `Permanent Free Plan: ${supportLabel(ed.hasFreePlan)}`} (${ed.freePlanSummary})
+- Max Free Export Resolution: ${ed.freeExportMax} (1080p: ${supportLabel(ed.supports1080p)}, 4K: ${supportLabel(ed.supports4k)})
 - Watermark Status: ${ed.watermark} — ${ed.watermarkConditions}
 - Account Required: ${ed.accountRequired}
 - Browser Version Available: ${ed.browserSupported ? "Yes" : "No"}
-- AI Editing & Auto Captions: AI=${ed.aiEditing ? "Yes" : "No"}, Auto-Captions=${ed.autoCaptions ? "Yes" : "No"} (${ed.aiQuota})
+- AI Editing & Auto Captions: AI=${supportLabel(ed.aiEditing)}, Auto-Captions=${supportLabel(ed.autoCaptions)} (${ed.aiQuota})
 - Store Rating: ${ratingLine}
 Pricing Tiers:
 ${tiers}
