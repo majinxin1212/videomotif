@@ -1,4 +1,4 @@
-import { supportLabel } from "@/data/editor-limits";
+import { platformLabel, supportLabel } from "@/data/editor-limits";
 import { site } from "@/config/site";
 import { SOFTWARE_CATEGORIES } from "@/data/categories";
 import { BEST_PICK_COLLECTIONS } from "@/data/collections";
@@ -47,7 +47,7 @@ export async function GET() {
 
   const softwareSection = SOFTWARE_LIST.map(
     (ed) =>
-      `- [${ed.name}](${canonicalUrl(`/software/${ed.slug}`)}): ${ed.pricingModel} | ${ed.limitedFreeAccess ? "Free access: Limited account" : `Permanent free: ${supportLabel(ed.hasFreePlan)}`} | Max free export: ${ed.freeExportMax} | Watermark: ${ed.watermark} | Platforms: ${ed.platforms.join(", ")}`,
+      `- [${ed.name}](${canonicalUrl(`/software/${ed.slug}`)}): ${ed.pricingModel} | ${ed.limitedFreeAccess ? "Free access: Limited account" : `Permanent free: ${supportLabel(ed.hasFreePlan)}`} | Free output: ${ed.freeExportMax} | Watermark: ${ed.watermark === "None" && ed.hasFreePlan === false ? "None on paid exports" : ed.watermark} | Platforms: ${ed.platforms.map(p => platformLabel(p, ed.appleSiliconOnly)).join(", ")}`,
   ).join("\n");
 
   const content = `# ${site.name} — Best Video Editing Software Directory
@@ -84,7 +84,7 @@ ${alternativesSection}
 - [All Blog Posts, Guides & Workflows](${canonicalUrl("/blog")})
 ${guidesSection}
 
-## Verified Software Profiles (${SOFTWARE_LIST.length} Tools)
+## Software Profiles (${SOFTWARE_LIST.length} Tools)
 
 ${softwareSection}
 `;

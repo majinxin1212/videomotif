@@ -4,12 +4,15 @@ export function watermarkLabel(value: Watermark) {
   return {
     "Not verified": "Watermark not verified",
     None: "No watermark",
+    "No logo in MP4 encoder": "No logo in MP4 encoder",
+    "None in sample": "No watermark in sample",
     Conditional: "Conditional watermark",
     "Always on free": "Watermark on free",
-    "Trial only": "Trial only",
+    "Trial only": "Trial watermark",
   }[value];
 }
 export function Status({ value }: { value: Watermark }) {
+  if (value === "Not verified") return null;
   const color =
     value === "None"
       ? "border-success/20 bg-success-container text-success-text"

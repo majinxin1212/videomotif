@@ -88,7 +88,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
       "Initial audio routing and encoder settings have a learning curve",
       "No built-in cloud sharing links like Loom",
     ],
-    alternatives: ["loom", "camtasia", "screen-studio"],
+    alternatives: ["restream", "loom", "camtasia", "screen-studio", "medal", "streamyard"],
     requirements: {
       heading: "OBS Studio system requirements for recording",
       rows: [
@@ -157,7 +157,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "loom",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-29",
     detailIntro: {
       summary:
         "Loom Starter allows five minutes per screen recording and 25 videos per person. Archived videos count toward the cap. Screenshots are unlimited.",
@@ -259,7 +259,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
       "Not designed for multi-track timeline or creative B-roll editing",
       "Best AI features require the higher Business + AI tier",
     ],
-    alternatives: ["obs-studio", "screen-studio", "descript"],
+    alternatives: ["screencastify", "obs-studio", "screen-studio", "descript", "screenpal", "screenity", "google-vids"],
     faqs: [
       {
         question: "Does archiving a Loom video free up a Starter slot?",
@@ -288,7 +288,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "camtasia",
-    updatedAt: "2026-12-27",
+    updatedAt: "2026-12-29",
     detailIntro: {
       summary:
         "Compare the full annual charge with the number of tutorials you plan to make. Essentials covers screen recording and editing. Create adds tools for scripts and narration.",
@@ -335,6 +335,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
       {
         plan: "Camtasia Essentials",
         price: "$179.88",
+        priceUnit: "ANN",
         currency: "USD",
         billingCycle: "Per year",
         region: "US",
@@ -389,8 +390,14 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
       "Trial exports carry a prominent watermark",
       "Less suited for cinematic color grading or heavy VFX",
     ],
-    alternatives: ["screen-studio", "obs-studio", "descript"],
+    alternatives: ["snagit", "screen-studio", "obs-studio", "descript", "screenflow"],
     faqs: [
+      {
+        question: "What if I only need to record one short tutorial?",
+        answer:
+          "Try a short ScreenPal capture and trim the pauses before buying an annual license. Each free recording can run up to 15 minutes.",
+        link: { href: "/software/screenpal#pricing", label: "Compare ScreenPal plans" },
+      },
       {
         question: "Can I pay the monthly equivalent of Camtasia Essentials each month?",
         answer:
@@ -413,6 +420,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "screen-studio",
+    updatedAt: "2026-12-29",
     name: "Screen Studio",
     aliases: ["ScreenStudio"],
     monogram: "SS",
@@ -436,9 +444,9 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
     freeExportMax: "Trial only",
     supports1080p: true,
     supports4k: true,
-    watermark: "Trial only",
+    watermark: "Not verified",
     watermarkConditions:
-      "Paid subscription exports clean 4K 60fps MP4/GIF with zero watermark.",
+      "Paid exports are clean. Confirm trial export access and branding before relying on a preview for delivery.",
     accountRequired: "Optional",
     browserSupported: false,
     aiEditing: true,
@@ -449,11 +457,12 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
     pricingTiers: [
       {
         plan: "Annual Plan",
-        price: "$9",
+        price: "$108",
+        priceUnit: "ANN",
         currency: "USD",
-        billingCycle: "Per month billed annually ($108/year)",
+        billingCycle: "Billed annually",
         region: "Global",
-        notes: "All features, continuous updates, shareable links, and 4K 60fps exports (40% off for students/educators).",
+        notes: "The annual payment works out to $9 per month. Choose the monthly plan for a single month of 4K recording and export.",
       },
       {
         plan: "Monthly Plan",
@@ -496,7 +505,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
       "Discontinued its one-time/lifetime license for new buyers",
       "No permanent free export tier",
     ],
-    alternatives: ["camtasia", "loom", "obs-studio"],
+    alternatives: ["camtasia", "loom", "obs-studio", "focusee"],
     faqs: [
       {
         question: "Is Screen Studio available on Windows?",
@@ -515,7 +524,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "runway",
-    updatedAt: "2026-12-27",
+    updatedAt: "2026-12-29",
     detailIntro: {
       summary:
         "Runway gives new free accounts 125 credits once. Free generations carry a watermark. The model and clip length determine how many attempts you get.",
@@ -625,12 +634,19 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
       "Credit burn rate can climb quickly on high-resolution iterations",
       "Not a replacement for a full multi-track NLE like Resolve or Premiere",
     ],
-    alternatives: ["invideo-ai", "heygen", "veed"],
+    alternatives: ["luma-ai", "invideo-ai", "heygen", "veed", "google-flow", "adobe-firefly"],
     faqs: [
+      {
+        question: "Why do Gen-4 Turbo estimates differ between Runway pages?",
+        answer:
+          "The Gen-4 guide lists five credits per second for Turbo. The pricing page estimates 104 seconds for 625 credits, roughly six per second. Use the quoted cost for your selected model and duration before spending credits. Free accounts may have a different selection of models.",
+        link: { href: "https://help.runwayml.com/hc/en-us/articles/37327109429011-Creating-with-Gen-4-Video", label: "Compare the Gen-4 generation rates" },
+      },
       {
         question: "How much video can I make with 125 Runway credits?",
         answer:
-          "At five credits per second, 125 credits cover 25 seconds, or five attempts of five seconds each. Check the selected model’s rate first. Regenerating a shot also spends credits.",
+          "Check the quote for a single generation in your account. At 25 credits per five-second shot, 125 buys five attempts. At 30 credits, it buys four with five credits left. If each usable shot takes two attempts, both budgets cover two finished shots.",
+        link: { href: "https://help.runwayml.com/hc/en-us/articles/50404627334547-Free-plan-details", label: "Check free model access and watermark rules" },
       },
       {
         question: "Do Runway free credits renew every month?",
@@ -742,7 +758,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
       "Works best on spoken/talking-head content rather than cinematic B-roll",
       "Credit-based minute limits require monitoring for high-volume channels",
     ],
-    alternatives: ["descript", "capcut", "veed"],
+    alternatives: ["descript", "capcut", "veed", "streamladder"],
     faqs: [
       {
         question: "What should I check before publishing a suggested highlight?",
@@ -870,7 +886,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
       "4K export requires the Team tier",
       "Not meant for editing real camera footage on a multi-track timeline",
     ],
-    alternatives: ["invideo-ai", "runway", "descript"],
+    alternatives: ["synthesia", "invideo-ai", "runway", "descript"],
     faqs: [
       {
         question: "Does HeyGen remove the watermark on the Creator plan?",
@@ -1122,7 +1138,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
       "Monthly per-seat pricing adds up for larger teams",
       "Large 4K uploads depend on internet bandwidth",
     ],
-    alternatives: ["veed", "clipchamp", "canva"],
+    alternatives: ["veed", "clipchamp", "canva", "ezgif"],
     faqs: [
       {
         question: "How much does Kapwing Pro cost for a team?",
@@ -1251,7 +1267,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
       "No built-in auto captions or AI editing tools",
       "Smaller effects and color grading toolset than Kdenlive or Resolve",
     ],
-    alternatives: ["shotcut", "kdenlive", "clipchamp"],
+    alternatives: ["vsdc", "shotcut", "kdenlive", "clipchamp"],
     requirements: {
       heading: "OpenShot system requirements",
       rows: [

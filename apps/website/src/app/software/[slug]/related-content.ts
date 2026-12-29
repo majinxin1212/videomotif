@@ -3,6 +3,7 @@ import {
   getSoftwareListBySlugs,
   type SoftwareEditor,
 } from "@/data/software";
+import { isMobileEditor } from "@/data/editor-limits";
 import { BEST_PICK_COLLECTIONS } from "@/data/collections";
 import { ALTERNATIVES_HUB_SLUGS, COMPARISON_PAIRS } from "@/data/seo-hubs";
 
@@ -71,6 +72,15 @@ export function relatedContent(editor: SoftwareEditor) {
   const links = [
     ...(editor.categories.includes("ai-generator")
       ? [{ path: "/categories/ai-video-generators", label: "AI Video Generators" }]
+      : []),
+    ...(editor.categories.includes("open-source")
+      ? [{ path: "/categories/open-source-video-editors", label: "Open Source Video Tools" }]
+      : []),
+    ...(isMobileEditor(editor)
+      ? [{ path: "/categories/mobile-video-editors", label: "Mobile Video Editors" }]
+      : []),
+    ...(editor.categories.includes("screen-recording")
+      ? [{ path: "/categories/screen-recorders", label: "Screen Recorders" }]
       : []),
     ...relatedGuides.map((g) => ({ path: g.path, label: g.navLabel })),
     ...(hasAlternativesHub

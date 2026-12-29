@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   SlidersHorizontal,
 } from "lucide-react";
+import { directoryUpdatedAt } from "@/data/directory-dates";
 import { site } from "@/config/site";
 import { SOFTWARE_LIST } from "@/data/software";
 import { localePath } from "@/lib/i18n";
@@ -17,7 +18,7 @@ import { canonicalUrl, pageMetadata } from "@/lib/metadata";
 
 const PAGE_TITLE = "How We Compare & Audit Video Editors | VideoMotif";
 const PAGE_DESCRIPTION =
-  "Learn how VideoMotif audits video editing software for permanent free export limits, watermark triggers, account walls, AI quotas, and 3-year total cost.";
+  "How VideoMotif compares free access, watermarks, video output, AI credits and subscription costs. See what we checked and how to report a change.";
 
 export const metadata = pageMetadata(
   "/how-we-pick",
@@ -27,34 +28,28 @@ export const metadata = pageMetadata(
 
 const AUDIT_CRITERIA = [
   {
-    title: "1. Permanent Free Plan vs. Expiring Trial",
-    detail:
-      "A 7-day or 90-day trial is not a free video editor. Tools only receive our Free Plan badge if you can finish and export projects indefinitely without paying.",
+    title: "1. Free access and trials",
+    detail: "A free plan can allow editing or live streaming while charging for downloads. We flag limited accounts separately and exclude expiring trials from free plan results.",
   },
   {
-    title: "2. Exact Watermark Trigger Conditions",
-    detail:
-      "Many editors advertise 'free download' or 'free export' while locking clean output behind paid templates, auto-captions, or 1080p resolution. We separate None, Conditional, Always on free, and Trial only.",
+    title: "2. Watermarks",
+    detail: "Check the output you plan to share. A local recording can be clean while a hosted copy carries branding. A premium asset can also block export entirely.",
   },
   {
-    title: "3. True Maximum Free Export Resolution",
-    detail:
-      "We verify whether unpaid users get clean 4K (3840×2160), 1080p, or capped 720p exports — and note hardware or codec caveats such as 10-bit HEVC restrictions.",
+    title: "3. Output resolution",
+    detail: "We distinguish recording, generation, upload and download limits. General 4K support can require a paid plan or specific hardware. Use the free output field for the unpaid limit.",
   },
   {
-    title: "4. Account, Cloud & Privacy Friction",
-    detail:
-      "We document whether an editor runs 100% offline with zero sign-up (e.g., DaVinci Resolve, Kdenlive, Shotcut) or requires cloud upload and mandatory account login before exporting.",
+    title: "4. Accounts and uploads",
+    detail: "We check which steps require sign-in or sending media to a server. Local capture and cloud transcription can have different requirements within one app.",
   },
   {
-    title: "5. AI Transcription & Credit Quotas",
-    detail:
-      "AI captions, filler-word removal, and generative clips often run on monthly minute or credit caps even on paid plans. We record exact free and paid quota boundaries.",
+    title: "5. AI usage",
+    detail: "We use published model rates for worked examples. A retry can consume more credits, and a change of duration or resolution can change the quote.",
   },
   {
-    title: "6. 3-Year Total Cost of Ownership (TCO)",
-    detail:
-      "We compare recurring monthly/annual SaaS subscriptions directly against one-time perpetual licenses so creators see the real multi-year cost before committing a workflow.",
+    title: "6. Billing commitments",
+    detail: "Compare the amount charged today with the total commitment. A $20 monthly installment on an annual contract means $240 over twelve months before tax.",
   },
 ];
 
@@ -84,7 +79,7 @@ export default function HowWePickPage() {
         name: "How We Compare Video Editors",
         description: PAGE_DESCRIPTION,
         url: canonicalUrl("/how-we-pick"),
-        dateModified: site.lastUpdated,
+        dateModified: directoryUpdatedAt.methodology,
         isPartOf: {
           "@type": "WebSite",
           name: site.name,
@@ -116,17 +111,17 @@ export default function HowWePickPage() {
 
           <div className="inline-flex items-center gap-1.5 rounded-full border bg-elevated px-3 py-1 text-xs font-semibold text-primary">
             <ShieldCheck size={13} />
-            Editorial Verification Protocol · Last Audit {site.lastUpdated}
+            Editorial method · Updated {directoryUpdatedAt.methodology}
           </div>
 
           <h1 className="max-w-3xl">
             How We Compare Video Editors
           </h1>
           <p className="max-w-2xl text-sm sm:text-base leading-7 text-ink-2">
-            Most software roundups rank tools by affiliate commission and call
-            every free download &ldquo;free&rdquo; — leaving creators to
-            discover export watermarks after two hours of editing. Here is how{" "}
-            {site.name} audits {SOFTWARE_LIST.length} video tools differently.
+            We compare {SOFTWARE_LIST.length} video tools by what you can make,
+            what you can save and what you pay. Each profile links to its sources
+            and shows when we checked them. Look for the limits that matter to
+            your project before starting a trial.
           </p>
         </div>
       </section>
@@ -137,7 +132,7 @@ export default function HowWePickPage() {
           <div className="flex items-center gap-2">
             <SlidersHorizontal size={18} className="text-primary" />
             <h2>
-              6 Objective Criteria Checked on Every Profile
+              Six questions we use to compare tools
             </h2>
           </div>
 
@@ -179,22 +174,50 @@ export default function HowWePickPage() {
                 <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />
                 <span>
                   <strong className="text-foreground">
-                    Verified from official documentation:
+                    Sources checked.
                   </strong>{" "}
-                  Pricing tiers, OS requirements, export caps, and AI quotas
-                  cross-checked against vendor pricing and support pages, paired
-                  with public App Store, Google Play, PCMag, and TechRadar data.
+                  We start with vendor help, store listings and plan tables. We use
+                  AI to help research and draft profiles. Calculations and illustrated
+                  summaries are examples. Where a limit remains unclear, we mark it
+                  as unverified. A check of a menu or command is described on the
+                  relevant page.
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />
                 <span>
-                  <strong className="text-foreground">Hands-on tested:</strong>{" "}
-                  Evaluated using our standardized 60-second 4K 60fps H.264
-                  multi-track + 9:16 talking-head caption workflow, recording
-                  installer friction, real export render time, and actual output
-                  frames. We never publish fabricated speed scores or review
-                  stars on unbenchmarked tools.
+                  <strong className="text-foreground">Official and third-party sources.</strong>{" "}
+                  We link to outside reviews when official guidance leaves a question open.
+                  We identify price estimates and distinguish reported results from
+                  our own tests. Common export settings alone cannot establish a free plan’s maximum.
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />
+                <span>
+                  <strong className="text-foreground">No watermark in sample.</strong>{" "}
+                  We downloaded an export and checked the frames for visible branding.
+                  The profile links to the source and result so you can compare them.
+                  This finding applies only to that workflow. We keep these tools out
+                  of the general no-watermark filter.
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />
+                <span>
+                  <strong className="text-foreground">No logo in MP4 encoder.</strong>{" "}
+                  We inspected the linked source code for the MP4 export step. This
+                  does not verify a hosted build or other export formats. The general
+                  no-watermark filter excludes code-only findings.
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />
+                <span>
+                  <strong className="text-foreground">Hands-on tested.</strong>{" "}
+                  We reserve this label for a completed benchmark using a
+                  60-second 4K project and a vertical captioning task. Store ratings,
+                  when shown, come from the linked marketplace.
                 </span>
               </li>
             </ul>
@@ -209,9 +232,8 @@ export default function HowWePickPage() {
               How {site.name} Makes Money
             </h2>
             <p className="text-sm leading-6 text-ink-2">
-              {site.name} is funded through clearly labeled directory
-              sponsorships and affiliate partnerships with select software
-              vendors. To keep our shortlists trustworthy:
+              {site.name} can earn revenue from directory sponsorships and affiliate links.
+              These are our editorial safeguards.
             </p>
             <ul className="space-y-2 text-xs sm:text-sm leading-6 text-ink-2">
               <li className="flex items-start gap-2">
@@ -268,10 +290,9 @@ export default function HowWePickPage() {
               Spot an Outdated Export Limit or Pricing Change?
             </h2>
             <p className="max-w-2xl text-sm leading-6 text-ink-2">
-              Video software vendors change free export rules and AI caption
-              quotas frequently. We re-verify core specs monthly — if you spot a
-              discrepancy, send us the official link or screenshot and we will
-              update the profile within 48 hours.
+              Plans change by region, platform and date. Send the product name,
+              plan, device and a public source link so we can check the relevant
+              detail. Remove private information from any screenshots.
             </p>
           </div>
 

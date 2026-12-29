@@ -1,3 +1,4 @@
+import { freeExportBadge } from "@/data/editor-limits";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight, Star } from "lucide-react";
@@ -41,29 +42,25 @@ export function FeaturedBadge({
   );
 }
 
+function watermarkPill(value: SoftwareCardData["watermark"]) {
+  switch (value) {
+    case "None": return { styles: "bg-success-container text-success-text", label: "No watermark" };
+    case "No logo in MP4 encoder": return { styles: "bg-subtle text-ink-2", label: value };
+    case "None in sample": return { styles: "bg-subtle text-ink-2", label: "No watermark in sample" };
+    case "Conditional": return { styles: "bg-warning-container text-warning-text", label: "Conditional watermark" };
+    case "Always on free": return { styles: "border border-danger/30 bg-subtle text-danger-text", label: "Watermark on free" };
+    case "Trial only": return { styles: "bg-danger-container text-danger-text", label: "Trial watermark" };
+    case "Not verified": return { styles: "", label: "" };
+  }
+}
+
 export function WatermarkBadge({
   watermark,
 }: {
   watermark: SoftwareCardData["watermark"];
 }) {
   if (watermark === "Not verified") return null;
-  const styles =
-    watermark === "None"
-      ? "bg-success-container text-success-text"
-      : watermark === "Conditional"
-        ? "bg-warning-container text-warning-text"
-        : watermark === "Always on free"
-          ? "border border-danger/30 bg-subtle text-danger-text"
-          : "bg-danger-container text-danger-text";
-
-  const label =
-    watermark === "None"
-      ? "No watermark"
-      : watermark === "Conditional"
-        ? "Conditional watermark"
-        : watermark === "Always on free"
-          ? "Watermark on free"
-          : "Trial only";
+  const { styles, label } = watermarkPill(watermark);
 
   return (
     <span
@@ -148,23 +145,9 @@ export function SoftwareCard({
   const rating = getBestStoreRating(editor.slug);
   const { visible: hashtags, extraCount } = getCardHashtags(editor);
 
-  const watermarkPillClass =
-    editor.watermark === "None"
-      ? "bg-success-container text-success-text"
-      : editor.watermark === "Conditional"
-        ? "bg-warning-container text-warning-text"
-        : "bg-danger-container text-danger-text";
+  const { styles: watermarkPillClass, label: watermarkLabel } = watermarkPill(editor.watermark);
 
-  const watermarkLabel =
-    editor.watermark === "None"
-      ? "No watermark"
-      : editor.watermark === "Conditional"
-        ? "Conditional"
-        : editor.watermark === "Always on free"
-          ? "Free watermark"
-          : "Trial only";
-
-  const isOpenSource = editor.categories.includes("open-source");
+  const isOpenSource = editor.pricingModel === "Free" && editor.categories.includes("open-source");
 
   const outboundHref =
     showWebLaunch && editor.webAppUrl
@@ -260,11 +243,9 @@ export function SoftwareCard({
                 </span>
               </span>
             ) : (
-              <span className="shrink-0 font-mono text-[11px] font-semibold uppercase text-ink-2 tabular-nums">
+              <span className="max-w-[48%] text-right font-mono text-[11px] font-semibold uppercase text-ink-2 tabular-nums">
                 {editor.hasFreePlan
-                  ? editor.freeExportMax === "Not verified"
-                    ? editor.limitedFreeAccess ? "Limited free" : "Free plan"
-                    : `FREE ${editor.freeExportMax}`
+                  ? freeExportBadge(editor.freeExportMax, editor.limitedFreeAccess)
                   : editor.pricingModel === "Not verified"
                     ? ""
                     : editor.pricingModel}

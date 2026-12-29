@@ -1,3 +1,11 @@
+import { ANIMATION_AND_CAPTURE } from "./animation-and-capture";
+import { MOTION_TOOLS } from "./motion-tools";
+import { PRODUCTION_TOOLS } from "./production-tools";
+import { WEB_VIDEO_TOOLS } from "./web-video-tools";
+import { EDITING_TOOLS } from "./editing-tools";
+import { WORKFLOW_SOFTWARE } from "./workflow-software";
+import { CAPTURE_EDITORS } from "./capture-editors";
+import { CREATOR_EDITORS } from "./creator-editors";
 import { AI_VIDEO_EDITORS } from "./ai-video-editors";
 import { REVIEWED_EDITORS } from "./reviewed-editors";
 import { ADDITIONAL_EDITORS } from "./additional-editors";
@@ -27,27 +35,34 @@ export type CategorySlug =
 export type PricingModel = "Free" | "Freemium" | "Paid" | "One-time" | "Membership available";
 
 export type WatermarkStatus =
+  | "None in sample"
+  | "No logo in MP4 encoder"
   | "Not verified"
   | "None"
   | "Conditional"
   | "Always on free"
   | "Trial only";
 
-export type FreeExportMax = "4K confirmed" | "No plan cap" | "Source resolution" | "4K" | "1080p" | "720p" | "Trial only" | "No free plan" | "Not verified";
+export type FreeExportMax = "Project dimensions" | "4K excluded" | "No Studio download" | "4K recording" | "1080p recording" | "540p generation" | "720p generation" | "Tool dependent" | "No download" | "1080p upload" | "720p (no download)" | "480p" | "4K confirmed" | "No plan cap" | "Source resolution" | "4K" | "1080p" | "720p" | "Trial only" | "No free plan" | "Not verified";
 
-export type AccountRequirement = "Not verified" | "No" | "Optional" | "Yes";
+export type AccountRequirement = "Not needed in sample" | "Not verified" | "No" | "Optional" | "Yes";
 
 export interface PricingTier {
   plan: string;
   price: string;
   currency: string;
   billingCycle: string;
+  /** Identifies a documented subscription even when free access is unknown. */
+  paidOffer?: boolean;
+  /** UN/CEFACT unit for the displayed installment, independent of contract length. */
+  priceUnit?: "MON" | "ANN" | "WEE";
   region?: string;
   notes: string;
   source?: { href: string; label: string };
 }
 
 export interface SoftwareFeature {
+  command?: string;
   title: string;
   detail: string;
 }
@@ -71,6 +86,8 @@ export interface SoftwareEditor {
   accentColor: string;
   officialUrl: string;
   pricingUrl: string;
+  pricingLinkLabel?: string;
+  androidUrl?: string;
   webAppUrl?: string;
   tagline: string;
   detailIntro?: {
@@ -86,12 +103,16 @@ export interface SoftwareEditor {
   bestFor: string;
   notFor: string;
   platforms: Platform[];
+  appleSiliconOnly?: boolean;
   categories: CategorySlug[];
   pricingModel: PricingModel;
   hasFreePlan: boolean | null;
   limitedFreeAccess?: boolean;
   freePlanSummary: string;
   freeExportMax: FreeExportMax;
+  outputNote?: string;
+  outputSources?: { href: string; label: string }[];
+  watermarkSources?: { href: string; label: string }[];
   supports1080p: boolean | null;
   supports4k: boolean | null;
   watermark: WatermarkStatus;
@@ -113,7 +134,15 @@ export interface SoftwareEditor {
   sourceUrl: string;
   checkedAt: string;
   updatedAt?: string;
-  testStatus: "official-docs" | "hands-on";
+  testStatus: "official-docs" | "mixed-sources" | "hands-on";
+  verificationNote?: string;
+  sampleExport?: {
+    environment: string;
+    date: string;
+    workflow: string;
+    result: string;
+    files: { name: string; label: string }[];
+  };
   /** Inclusive YYYY-MM-DD UTC date for 30-day Featured directory badge & pinning */
   featuredUntil?: string;
 }
@@ -121,7 +150,7 @@ export interface SoftwareEditor {
 export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
   {
     slug: "davinci-resolve",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-29",
     detailIntro: {
       summary:
         "Start with Free for editing, color and audio up to Ultra HD at 60 fps. Studio adds noise reduction, automatic transcription and higher frame rates.",
@@ -140,13 +169,13 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     tagline:
       "Multi-track editing, color grading, VFX, and audio post-production with a full-featured free desktop edition.",
     description:
-      "DaVinci Resolve combines non-linear editing (Cut and Edit pages), Fusion visual effects, Fairlight audio mixing, and industry-standard color grading in a single desktop application. Its free version exports up to 4K 60fps without a watermark.",
+      "DaVinci Resolve combines non-linear editing (Cut and Edit pages), Fusion visual effects, Fairlight audio mixing, and industry-standard color grading in a single desktop application. Free covers UHD (3840 × 2160) at up to 60 fps for supported formats. For a 4096 × 2160 cinema master, check Studio before committing to a project.",
     bestFor:
       "YouTubers, filmmakers, and creators who want pro multi-track editing and color grading with no subscription.",
     notFor:
       "Older low-RAM laptops or anyone looking for quick browser-based social templates.",
     platforms: ["Windows", "macOS", "Linux", "iPadOS"],
-    categories: ["free", "youtube", "professional"],
+    categories: ["mobile", "free", "youtube", "professional"],
     pricingModel: "Freemium",
     hasFreePlan: true,
     freePlanSummary:
@@ -257,6 +286,12 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     },
     faqs: [
       {
+        question: "Why does Resolve Free open one MP4 but reject another?",
+        answer:
+          "MP4 is a container. Compare the codec and bit depth of the two recordings. Blackmagic lists most 8-bit formats for Free. If your camera records 10-bit HEVC, import a sample on the target computer, check picture and sound, then render a graded shot. Keep the camera originals if you test a converted copy.",
+        link: { href: "https://www.blackmagicdesign.com/products/davinciresolve", label: "Check Blackmagic’s Free and Studio specifications" },
+      },
+      {
         question: "Do I need Resolve Studio for a 4K YouTube video?",
         answer:
           "No. For a 3840 × 2160 project at up to 60 fps, test your camera files in Free first. Check playback and export a short graded scene before paying for Studio.",
@@ -292,7 +327,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "capcut",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-29",
     detailIntro: {
       summary:
         "You can export a standard CapCut project without a watermark using your own clips and free assets. Check the ending clip and any Pro effects before exporting.",
@@ -318,7 +353,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     notFor:
       "Creators who need predictable offline-only free exports without encountering Pro-gated assets or frequent plan changes.",
     platforms: ["Windows", "macOS", "Web", "iOS", "iPadOS", "Android"],
-    categories: ["beginners", "youtube", "online", "ai"],
+    categories: ["mobile", "beginners", "youtube", "online", "ai"],
     pricingModel: "Freemium",
     hasFreePlan: true,
     freePlanSummary:
@@ -393,7 +428,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Pricing and free export limits differ by region and platform",
       "Less suited for complex long-form color grading or offline archival projects",
     ],
-    alternatives: ["davinci-resolve", "clipchamp", "kdenlive"],
+    alternatives: ["davinci-resolve", "clipchamp", "kdenlive", "instagram-edits", "alight-motion"],
     compareHref: "/compare/capcut-vs-davinci-resolve",
     faqs: [
       {
@@ -445,7 +480,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "adobe-premiere",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-29",
     detailIntro: {
       seoTitle: "Adobe Premiere Pro Pricing and Plan Options",
       summary:
@@ -479,7 +514,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     freeExportMax: "Trial only",
     supports1080p: true,
     supports4k: true,
-    watermark: "Trial only",
+    watermark: "None",
     watermarkConditions:
       "Exports during the 7-day trial and paid subscription have no watermark, but editing stops when the trial or subscription ends.",
     accountRequired: "Yes",
@@ -492,6 +527,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     pricingTiers: [
       {
         plan: "Premiere Pro Single App",
+        priceUnit: "MON",
         price: "$22.99/mo",
         currency: "USD",
         billingCycle: "Annual, billed monthly",
@@ -546,7 +582,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Early cancellation fees apply on annual-billed-monthly plans",
       "Heavy system requirements for complex 4K multi-track timelines",
     ],
-    alternatives: ["davinci-resolve", "final-cut-pro", "descript"],
+    alternatives: ["adobe-after-effects", "davinci-resolve", "final-cut-pro", "descript", "adobe-express", "avid-media-composer", "adobe-firefly"],
     requirements: {
       heading: "Adobe Premiere Pro system requirements",
       rows: [
@@ -624,7 +660,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "final-cut-pro",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-29",
     detailIntro: {
       summary:
         "Final Cut Pro costs $299.99 for a standalone Mac license in the US. Apple Creator Studio covers Mac and iPad for $12.99 a month or $129 a year.",
@@ -649,15 +685,15 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     notFor:
       "Windows or Linux users, or teams that need cross-platform project sharing.",
     platforms: ["macOS", "iPadOS"],
-    categories: ["youtube", "professional"],
+    categories: ["mobile", "youtube", "professional"],
     pricingModel: "One-time",
     hasFreePlan: false,
     freePlanSummary:
-      "No permanent free plan, but Apple Creator Studio includes a 30-day free trial with Final Cut Pro.",
+      "No permanent free plan, but Apple Creator Studio includes a one-month free trial with Final Cut Pro.",
     freeExportMax: "Trial only",
     supports1080p: true,
     supports4k: true,
-    watermark: "Trial only",
+    watermark: "None",
     watermarkConditions:
       "No watermark during the Apple Creator Studio free trial or after purchase.",
     accountRequired: "Yes",
@@ -665,7 +701,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     aiEditing: true,
     autoCaptions: true,
     aiQuota:
-      "Built-in Magnetic Mask, Transcribe to Captions, and Smart Conform run locally on Apple Silicon without usage caps.",
+      "Check the hardware requirements for Magnetic Mask and Transcribe to Captions. Image Generation requires Apple Creator Studio.",
     beginnerFriendly: false,
     pricingTiers: [
       {
@@ -681,7 +717,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
         plan: "Apple Creator Studio (Mac + iPad)",
         price: "$12.99/mo or $129/yr",
         currency: "USD",
-        billingCycle: "Subscription (30-day trial for eligible new subscribers)",
+        billingCycle: "Subscription (one-month trial for eligible new subscribers)",
         region: "US",
         notes:
           "Includes Final Cut Pro on Mac and iPad. Eligible US college students and educators can choose the education plan for $2.99 a month or $29.99 a year.",
@@ -717,7 +753,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     pros: [
       "One-time $299.99 Mac license, or included in Apple Creator Studio ($12.99/mo)",
       "Very fast playback and rendering on M-series Macs",
-      "No watermark and local on-device AI tools without credit limits",
+      "Watermark-free exports and Magnetic Mask for isolating subjects",
     ],
     cons: [
       "Exclusive to macOS and iPadOS — no Windows or Linux version",
@@ -782,7 +818,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       {
         question: "How long is the Final Cut Pro free trial?",
         answer:
-          "Apple offers a 30-day free trial of Apple Creator Studio (which includes Final Cut Pro for Mac and iPad) with no export watermark.",
+          "Apple offers a one-month free trial of Apple Creator Studio (which includes Final Cut Pro for Mac and iPad) with no export watermark.",
       },
       {
         question: "Can I run Final Cut Pro on Windows?",
@@ -796,7 +832,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "imovie",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-29",
     detailIntro: {
       seoTitle: "Is iMovie Free? Pricing, Devices and 4K Export",
       summary:
@@ -822,11 +858,11 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     notFor:
       "Windows/Android users, or creators who need native 9:16 vertical editing, multi-track overlays, or automatic captions.",
     platforms: ["macOS", "iOS", "iPadOS"],
-    categories: ["free", "beginners"],
+    categories: ["mobile", "free", "beginners"],
     pricingModel: "Free",
     hasFreePlan: true,
     freePlanSummary:
-      "100% free on macOS, iOS, and iPadOS with no paid tiers, no upsells, and no watermarks.",
+      "Free on Mac, iPhone and iPad. Apple specifies 3840 × 2160 at 30 fps for 4K sharing. Check the delivery frame rate before editing sports footage.",
     freeExportMax: "4K",
     supports1080p: true,
     supports4k: true,
@@ -885,8 +921,14 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Mac version is locked to 16:9 widescreen (awkward for vertical 9:16 Shorts)",
       "No built-in auto captions and limited to two video tracks",
     ],
-    alternatives: ["clipchamp", "davinci-resolve", "capcut"],
+    alternatives: ["clipchamp", "davinci-resolve", "capcut", "gopro-quik"],
     faqs: [
+      {
+        question: "Why is 4K missing after I added a 1080p intro on Mac?",
+        answer:
+          "The first clip sets the movie format on Mac. Create a new movie, add your 4K camera shot first, then move the HD intro ahead of it. Check the resolution under Share File before rebuilding the rest of the edit.",
+        link: { href: "https://support.apple.com/en-us/102276", label: "Apple’s 4K and frame rate instructions" },
+      },
       {
         question: "Do I need to pay for iMovie to export in 4K?",
         answer:
@@ -905,7 +947,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       {
         question: "Does iMovie have a watermark or time limit?",
         answer:
-          "No. iMovie is completely free with no watermarks, export limits, or subscription prompts.",
+          "Apple adds no watermark or subscription timer. Available storage and the project format still affect what you can export.",
       },
     ],
     sourceUrl: "https://support.apple.com/en-us/102276",
@@ -914,7 +956,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "clipchamp",
-    updatedAt: "2026-12-27",
+    updatedAt: "2026-12-29",
     detailIntro: {
       summary:
         "Free personal accounts can export at up to 1080p without a watermark. Use your own footage and free stock, then remove premium items if export asks for an upgrade.",
@@ -940,7 +982,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     notFor:
       "Creators who need free 4K exports, offline Linux/macOS native apps, or advanced color grading.",
     platforms: ["Web", "Windows", "iOS"],
-    categories: ["free", "beginners", "online"],
+    categories: ["mobile", "free", "beginners", "online"],
     pricingModel: "Freemium",
     hasFreePlan: true,
     freePlanSummary:
@@ -950,7 +992,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     supports4k: true,
     watermark: "Conditional",
     watermarkConditions:
-      "No watermark on 1080p exports using your own media and free assets. Using premium stock assets on the free plan triggers upgrade prompts or watermarks.",
+      "No watermark on 1080p exports using your own media and free assets. If you see an upgrade prompt, replace premium assets and check that the export is set to 1080p or below.",
     accountRequired: "Yes",
     browserSupported: true,
     aiEditing: true,
@@ -1015,8 +1057,32 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Free tier caps exports at 1080p (4K requires Premium / Microsoft 365)",
       "Best browser experience is limited to Chromium browsers (Chrome / Edge)",
     ],
-    alternatives: ["canva", "capcut", "shotcut"],
+    alternatives: ["canva", "capcut", "shotcut", "google-vids"],
     faqs: [
+      {
+        question: "Does Clipchamp upload my original videos?",
+        answer:
+          "Personal projects normally read local originals unless you enable Content Backup. Work and school accounts store media in OneDrive or SharePoint. Check the active account and whether the source folder syncs before importing client footage.",
+        link: { href: "https://support.microsoft.com/en-us/clipchamp/how-clipchamp-stores-and-processes-media-files-in-editing-projects", label: "Microsoft’s media storage rules" },
+      },
+      {
+        question: "Is it safe to transcribe a confidential interview locally in Clipchamp?",
+        answer:
+          "Clipchamp sends audio to Azure Cognitive Services for autocaptions. Turning off Content Backup does not disable this processing. If the client requires offline transcription, skip autocaptions and use an approved local tool.",
+        link: { href: "/software/kdenlive#faq", label: "See Kdenlive’s local speech recognition setup" },
+      },
+      {
+        question: "Can I save a subtitle file without burning captions into the picture?",
+        answer:
+          "Download the corrected captions as an SRT file. Turn on Hide captions in video, export the movie and play it without the SRT to check for visible text. Upload the matching SRT separately if viewers should be able to toggle captions.",
+        link: { href: "https://support.microsoft.com/en-us/clipchamp/how-to-use-autocaptions-in-clipchamp", label: "Microsoft’s SRT download steps" },
+      },
+      {
+        question: "What if my school sends a WeVideo invitation?",
+        answer:
+          "Use the assigned school account before uploading footage. Check its publishing allowance and branding rules with the teacher.",
+        link: { href: "/software/wevideo#pricing", label: "Compare with personal WeVideo limits" },
+      },
       {
         question: "Why does Clipchamp ask me to pay at export?",
         answer:
@@ -1044,7 +1110,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "canva",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-29",
     detailIntro: {
       seoTitle: "Is Canva Good for Video Editing? Pricing & Uses",
       summary:
@@ -1071,7 +1137,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     notFor:
       "Long-form multi-track YouTube editing, audio mixing, or complex timeline cuts.",
     platforms: ["Web", "Windows", "macOS", "iOS", "Android"],
-    categories: ["online", "beginners", "free"],
+    categories: ["mobile", "online", "beginners", "free"],
     pricingModel: "Freemium",
     hasFreePlan: true,
     freePlanSummary:
@@ -1146,8 +1212,14 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Many attractive templates and stock assets are Pro-only",
       "Requires uploading footage to Canva's cloud and logging into an account",
     ],
-    alternatives: ["clipchamp", "veed", "capcut"],
+    alternatives: ["clipchamp", "veed", "capcut", "animoto"],
     faqs: [
+      {
+        question: "What else can I use to caption a short product video?",
+        answer:
+          "Try Adobe Express with the same clip and free design elements. Check captions against the product label and download a sample MP4.",
+        link: { href: "/software/adobe-express#features", label: "See Adobe Express video tools" },
+      },
       {
         question: "How can I check a Canva video template before paying?",
         answer:
@@ -1201,7 +1273,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     notFor:
       "Creators looking for a watermark-free free online editor or local offline 4K editing.",
     platforms: ["Web", "iOS"],
-    categories: ["online", "ai"],
+    categories: ["mobile", "online", "ai"],
     pricingModel: "Freemium",
     hasFreePlan: true,
     freePlanSummary:
@@ -1285,7 +1357,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Paid tiers are relatively expensive compared to desktop one-time editors",
       "Requires uploading footage to the cloud before exporting",
     ],
-    alternatives: ["clipchamp", "descript", "canva"],
+    alternatives: ["clipchamp", "descript", "canva", "flexclip"],
     faqs: [
       {
         question: "Can I use VEED Free for a long interview?",
@@ -1463,7 +1535,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     notFor:
       "Creators who want a watermark-free free editor or want to avoid separate AI credit and creative asset add-on subscriptions.",
     platforms: ["Windows", "macOS", "iOS", "Android", "iPadOS"],
-    categories: ["beginners", "ai", "youtube"],
+    categories: ["mobile", "beginners", "ai", "youtube"],
     pricingModel: "Freemium",
     hasFreePlan: false,
     freePlanSummary:
@@ -1538,7 +1610,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "AI Credits and Creative Assets add-ons can make true cost confusing",
       "Perpetual license only covers the current major version on one OS",
     ],
-    alternatives: ["davinci-resolve", "capcut", "clipchamp"],
+    alternatives: ["premiere-elements", "davinci-resolve", "capcut", "clipchamp"],
     faqs: [
       {
         question: "Is Filmora a one-time purchase?",
@@ -1571,7 +1643,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "kdenlive",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-29",
     detailIntro: {
       seoTitle: "Kdenlive Review – Pricing, Proxies and 4K",
       summary:
@@ -1661,12 +1733,19 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Setting up local Whisper subtitles takes extra initial steps",
       "No built-in social templates or mobile companion app",
     ],
-    alternatives: ["shotcut", "davinci-resolve", "clipchamp"],
+    alternatives: ["lightworks", "shotcut", "davinci-resolve", "clipchamp"],
     faqs: [
+      {
+        question: "Why did Kdenlive subtitle only part of my interview?",
+        answer:
+          "Check the timeline zone and whether you selected a single clip. Set the in and out points with I and O, then open the subtitle track and run speech recognition for the intended range. For offline work, install Whisper or Vosk and its language model first. Test a short section before transcribing the whole interview.",
+        link: { href: "https://docs.kdenlive.org/en/effects_and_filters/speech_to_text.html", label: "Kdenlive’s speech recognition controls" },
+      },
       {
         question: "Do Kdenlive proxies lower final video quality?",
         answer:
-          "Proxies are smaller working copies. Keep the originals connected and render from the source media for full quality. Check a short export with fine details before rendering a long sequence.",
+          "Kdenlive normally replaces proxies with originals at render time. Reconnect the camera drive, render ten seconds with fine text and inspect the saved file at full size. If it looks soft, check both the project dimensions and the render settings.",
+        link: { href: "https://docs.kdenlive.org/en/project_and_asset_management/project_settings/proxy_settings.html", label: "Read the proxy settings manual" },
       },
       {
         question: "Is Kdenlive completely free without a watermark?",
@@ -1780,7 +1859,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Fewer built-in animated titles and templates than CapCut or Canva",
       "Complex multi-track projects are smoother in Kdenlive or DaVinci Resolve",
     ],
-    alternatives: ["kdenlive", "clipchamp", "imovie"],
+    alternatives: ["kdenlive", "clipchamp", "imovie", "handbrake"],
     faqs: [
       {
         question: "Why does the Shotcut preview look softer than my source?",
@@ -1835,7 +1914,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     notFor:
       "Users who need a permanently watermark-free free editor or a Linux/browser-only workflow.",
     platforms: ["Windows", "macOS", "iOS", "Android"],
-    categories: ["beginners", "ai", "youtube", "professional"],
+    categories: ["mobile", "beginners", "ai", "youtube", "professional"],
     pricingModel: "Freemium",
     hasFreePlan: true,
     freePlanSummary:
@@ -1910,7 +1989,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Generative AI features rely on a separate AI Credit allowance",
       "Feature set can feel overwhelming at first",
     ],
-    alternatives: ["davinci-resolve", "filmora", "adobe-premiere"],
+    alternatives: ["davinci-resolve", "filmora", "adobe-premiere", "vegas-pro"],
     faqs: [
       {
         question: "Why can’t I export my PowerDirector Essential project?",
@@ -1940,7 +2019,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "inshot",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-29",
     detailIntro: {
       summary:
         "On iPhone and Android, you can trim clips, resize the canvas and add music for free. Check the watermark options in your app before buying Pro.",
@@ -1965,7 +2044,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     notFor:
       "Editors who need a desktop multi-track timeline, advanced color grading, or a watermark-free free export.",
     platforms: ["iOS", "Android"],
-    categories: ["free", "beginners", "youtube"],
+    categories: ["mobile", "free", "beginners", "youtube"],
     pricingModel: "Freemium",
     hasFreePlan: true,
     freePlanSummary:
@@ -2035,8 +2114,14 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Advanced AI tools and effects require Pro",
       "Mobile-only — no desktop or browser editor",
     ],
-    alternatives: ["capcut", "vn-video-editor", "kinemaster"],
+    alternatives: ["funimate", "capcut", "vn-video-editor", "kinemaster"],
     faqs: [
+      {
+        question: "Which alternative connects editing with Reels insights?",
+        answer:
+          "Consider Edits by Instagram if you want to review skip rates after posting and adjust the next opening shot.",
+        link: { href: "/software/instagram-edits#features", label: "Explore Edits for Reels" },
+      },
       {
         question: "How can I keep a demonstration visible over a talking head?",
         answer:
@@ -2089,7 +2174,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     notFor:
       "Windows, Linux, or browser users, or creators who rely on trending social templates and one-click AI captions.",
     platforms: ["iPadOS", "iOS", "macOS", "Android"],
-    categories: ["professional", "youtube"],
+    categories: ["mobile", "professional", "youtube"],
     pricingModel: "One-time",
     hasFreePlan: false,
     freePlanSummary:
@@ -2199,7 +2284,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     notFor:
       "Anyone needing a watermark-free free export or a desktop/browser editing environment.",
     platforms: ["iOS", "Android"],
-    categories: ["free", "beginners", "youtube"],
+    categories: ["mobile", "free", "beginners", "youtube"],
     pricingModel: "Freemium",
     hasFreePlan: true,
     freePlanSummary:
@@ -2269,7 +2354,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Many assets and AI tools require Premium",
       "Mobile-only with no desktop companion editor",
     ],
-    alternatives: ["vn-video-editor", "inshot", "capcut"],
+    alternatives: ["lumafusion", "vn-video-editor", "inshot", "capcut"],
     faqs: [
       {
         question: "Do I need KineMaster Premium to test a picture-in-picture edit?",
@@ -2393,7 +2478,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Precise keyframe adjustments can be fiddly on a small screen",
       "VN Pro and additional credits cost extra",
     ],
-    alternatives: ["capcut", "inshot", "kinemaster"],
+    alternatives: ["splice", "capcut", "inshot", "kinemaster"],
     faqs: [
       {
         question: "Do I need VN Pro to export without a watermark?",
@@ -2463,7 +2548,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     notFor:
       "Desktop multi-track editors, colorists, or teams that require a verified watermark-free export on a free plan.",
     platforms: ["iOS", "iPadOS"],
-    categories: ["free", "beginners", "youtube"],
+    categories: ["mobile", "free", "beginners", "youtube"],
     pricingModel: "Freemium",
     hasFreePlan: true,
     freePlanSummary:
@@ -2561,6 +2646,14 @@ export const SOFTWARE_LIST: SoftwareEditor[] = [
   ...EXTRA_SOFTWARE_LIST,
   ...ADDITIONAL_EDITORS,
   ...AI_VIDEO_EDITORS,
+  ...CREATOR_EDITORS,
+  ...CAPTURE_EDITORS,
+  ...WORKFLOW_SOFTWARE,
+  ...EDITING_TOOLS,
+  ...WEB_VIDEO_TOOLS,
+  ...PRODUCTION_TOOLS,
+  ...MOTION_TOOLS,
+  ...ANIMATION_AND_CAPTURE,
   ...REVIEWED_EDITORS,
 ];
 

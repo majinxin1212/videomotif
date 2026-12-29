@@ -1,3 +1,4 @@
+import { platformLabel } from "@/data/editor-limits";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getSoftware, SOFTWARE_LIST } from "@/data/software";
@@ -41,12 +42,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? fullTitle
       : `${editor.name}: Pricing & Limits | VideoMotif`;
 
-  const platformsList = editor.platforms.slice(0, 3).join(", ");
+  const platformsList = editor.platforms.slice(0, 3).map(p => platformLabel(p, editor.appleSiliconOnly)).join(", ");
   const rawDescription = editor.detailIntro?.seoTitle
     ? editor.detailIntro.summary
     : editor.freeExportMax === "No free plan"
       ? `${editor.name} pricing and supported devices. ${editor.tagline}`
-      : `Check ${editor.name} free plan rules, ${editor.freeExportMax} export limits, watermark policy, pricing tiers, OS support (${platformsList}), and alternatives.`;
+      : `Compare ${editor.name} plans on ${platformsList}. Check free access, output limits, watermarks and alternatives before you edit.`;
   const description =
     rawDescription.length <= 158
       ? rawDescription

@@ -1,5 +1,6 @@
 "use client";
 
+import { platformLabel } from "@/data/editor-limits";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -118,7 +119,7 @@ export function HomeDirectoryGrid({
                   <th className="px-4 py-3">Software</th>
                   <th className="px-4 py-3">Pricing</th>
                   <th className="px-4 py-3">Watermark</th>
-                  <th className="px-4 py-3">Free Export</th>
+                  <th className="px-4 py-3">Free Output</th>
                   <th className="px-4 py-3">Platforms</th>
                   <th className="px-4 py-3">Rating</th>
                   <th className="px-4 py-3 text-right">Actions</th>
@@ -168,7 +169,7 @@ export function HomeDirectoryGrid({
                         {ed.hasFreePlan === false ? "Paid only" : ed.freeExportMax}
                       </td>
                       <td className="px-4 py-3 text-xs text-ink-2">
-                        {ed.platforms.slice(0, 3).join(", ")}
+                        {ed.platforms.slice(0, 3).map(p => platformLabel(p, ed.appleSiliconOnly)).join(", ")}
                         {ed.platforms.length > 3
                           ? ` +${ed.platforms.length - 3}`
                           : ""}

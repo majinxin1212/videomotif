@@ -47,7 +47,7 @@ export function DirectoryResults({
           <h2>No editors match all selected filters</h2>
           <p className="mx-auto max-w-md text-sm text-ink-2">
             {freeOnly
-              ? "Try relaxing secondary filters like 4K export, browser-only, or no-signup while keeping your Free plan requirement."
+              ? "Try relaxing secondary filters like 4K support, browser-only, or no-signup while keeping your Free plan requirement."
               : "Try clearing one or two filters to broaden your matches."}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">

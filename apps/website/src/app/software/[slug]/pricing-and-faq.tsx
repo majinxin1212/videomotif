@@ -1,24 +1,28 @@
 import { FaqAnswer } from "@/components/directory/faq-answer";
 import type { SoftwareEditor } from "@/data/software";
-import { getOutboundRel, getOutboundUrl } from "@/data/affiliates";
+import { pricingLinksFor } from "@/data/editor-limits";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { panel, columns, mono } from "./detail-styles";
 
 export function Pricing({ editor }: { editor: SoftwareEditor }) {
-  const outboundRel = getOutboundRel(editor.slug);
-  const outboundPricingUrl = getOutboundUrl(editor.slug, editor.pricingUrl);
+  const pricingLinks = pricingLinksFor(editor);
   return (
     <section id="pricing" className={`${panel} scroll-mt-32`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2>{editor.detailIntro?.pricingHeading ?? "Pricing & Plans"}</h2>
-        <a
-          href={outboundPricingUrl}
-          target="_blank"
-          rel={outboundRel}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-link hover:underline"
-        >
-          Check live pricing <ArrowUpRight size={14} />
-        </a>
+        <div className="flex flex-wrap gap-4">
+          {pricingLinks.map(({ href, label }) => (
+            <a
+              key={href}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-link hover:underline"
+            >
+              {label} <ArrowUpRight size={14} />
+            </a>
+          ))}
+        </div>
       </div>
       <div className={columns}>
         {editor.pricingTiers.map((t) => (

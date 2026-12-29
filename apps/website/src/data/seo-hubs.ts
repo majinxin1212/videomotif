@@ -16,6 +16,7 @@ export interface ComparisonPairData {
   seoDescription: string;
   intro: string;
   verdictSummary: string;
+  pricingComparison?: { left: string; right: string };
   leftWinsFor: string;
   rightWinsFor: string;
   faqs: SoftwareFaq[];
@@ -252,6 +253,73 @@ export const COMPARISON_PAIRS: ComparisonPairData[] = [
         question: "Which is better for video podcasts: Descript or VEED?",
         answer:
           "Descript is purpose-built for multi-speaker podcasts with automatic speaker detection, filler-word removal, and Studio Sound.",
+      },
+    ],
+  },
+  {
+    slug: "imovie-vs-final-cut-pro",
+    updatedAt: "2026-12-29",
+    leftSlug: "imovie",
+    rightSlug: "final-cut-pro",
+    seoTitle: "iMovie vs Final Cut Pro: When to Upgrade | VideoMotif",
+    seoDescription:
+      "Compare iMovie and Final Cut Pro for Mac. See when multicam editing justifies the cost, compare US prices and move an editable iMovie project.",
+    intro:
+      "Keep iMovie for a single-camera tutorial, even if the delivery file needs to be 4K. Consider Final Cut Pro when you regularly switch between synchronized camera angles or need more control over a complex timeline.",
+    verdictSummary:
+      "Compare a free Mac edit with a multicamera workflow and see what transfers when you upgrade.",
+    pricingComparison: {
+      left: "Free",
+      right: "US Mac purchase $299.99 or Apple Creator Studio for Mac and iPad at $12.99/month or $129/year.",
+    },
+    leftWinsFor:
+      "A cooking demo filmed from one angle. Trim the pauses, add step titles and record a voiceover. With compatible footage, iMovie can already deliver a 4K movie.",
+    rightWinsFor:
+      "A cooking series with an overhead camera and a presenter camera. Sync both recordings into a multicam clip, then switch pictures while keeping the presenter’s microphone as the main audio.",
+    choices: {
+      heading: "Which Mac editing setup is worth paying for?",
+      options: [
+        {
+          href: "/software/imovie#export-limits",
+          label: "Finish the current project for free",
+          detail: "Check the source resolution and export a sample from iMovie before spending money on a higher-resolution workflow.",
+        },
+        {
+          href: "/software/final-cut-pro#pricing",
+          label: "Compare two and three paid years",
+          detail: "At US list prices, two annual Creator Studio payments total $258. Three total $387, above the $299.99 standalone Mac price. This excludes trials, discounts and taxes. The subscription also includes iPad access and other apps.",
+        },
+        {
+          href: "/categories/mac-video-editors",
+          label: "Check other Mac editors",
+          detail: "If the main constraint is budget, compare free Mac timelines with the same footage before switching.",
+        },
+      ],
+    },
+    faqs: [
+      {
+        question: "How do I transfer an iMovie project to Final Cut Pro on Mac?",
+        answer: "In iMovie, select the movie and choose File > Send Movie To Final Cut Pro. Apple copies the project and its used media into a Final Cut Pro library. Convert a trailer into a movie first. Keep the original until you have checked the copy.",
+        link: { href: "https://support.apple.com/guide/imovie/send-projects-to-final-cut-pro-movcbf7e2a3f/mac", label: "Follow Apple’s Mac transfer steps" },
+      },
+      {
+        question: "Will titles, effects and audio survive the move?",
+        answer: "Apple documents one conversion: the setting that lowers other clips during speech becomes a Gain filter. Compare a reference export against the new timeline at each title, transition and voiceover. Check any captions separately before delivery.",
+      },
+      {
+        question: "Is Final Cut Pro worth it for YouTube beginners?",
+        answer: "For one camera and a voiceover, finish a full episode in iMovie first. If matching two angles by hand slows every episode, try cutting the same section with Final Cut Pro’s multicam tools.",
+        link: { href: "https://support.apple.com/guide/final-cut-pro/ver23c76439/mac", label: "See Apple’s multicam workflow" },
+      },
+      {
+        question: "Is there a Final Cut Pro student discount in the US?",
+        answer: "Eligible college students and educators can subscribe to Apple Creator Studio for $2.99 a month or $29.99 a year after verification. The education rate applies to the subscription. The standalone Mac purchase has separate pricing.",
+        link: { href: "https://creatorstudio.apple.com/en-us/info/student", label: "Check Apple education eligibility" },
+      },
+      {
+        question: "Can I buy Final Cut Pro once instead of subscribing?",
+        answer: "Yes. The standalone purchase covers the Mac app. Apple Creator Studio adds iPad access and subscriber features including the Content Hub, MotionVFX content and Image Generation. Apple offers new subscribers a one-month trial.",
+        link: { href: "https://www.apple.com/newsroom/2026/06/apple-creator-studio-gets-smarter-faster-and-more-connected/", label: "Check Apple’s US pricing and trial terms" },
       },
     ],
   },
@@ -586,6 +654,12 @@ export const EDITORIAL_GUIDES: EditorialGuide[] = [
     },
     faqs: [
       {
+        question: "Will a second editor remove branding from an animated intro?",
+        answer:
+          "A rendered intro carries its existing watermark into the next timeline. For Alight Motion, export the original project with an active membership before assembling the final cut.",
+        link: { href: "/software/alight-motion#pricing", label: "Review Alight Motion membership terms" },
+      },
+      {
         question: "Will changing editors remove a watermark from my footage?",
         answer:
           "A logo already embedded in a source clip stays in the image. Use your original recording or obtain a licensed clean copy from the owner.",
@@ -603,7 +677,7 @@ export const EDITORIAL_GUIDES: EditorialGuide[] = [
     category: "Policy Audit",
     readTime: "5 min read",
     publishedAt: "2026-12-12",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-29",
     keyFacts: [
       "Permanent 0-watermark desktop tiers: DaVinci Resolve, Kdenlive, Shotcut, OpenShot, iMovie, Blender, and OBS Studio.",
       "CapCut, Microsoft Clipchamp and Canva can export your own footage cleanly. Premium effects or stock may require an upgrade.",
@@ -742,6 +816,12 @@ export const EDITORIAL_GUIDES: EditorialGuide[] = [
     },
     faqs: [
       {
+        question: "Can I save a Short before publishing it?",
+        answer:
+          "Export from YouTube Create to your phone. Replay the file once with sound off to check caption timing and again with headphones to check the voiceover.",
+        link: { href: "/software/youtube-create#export-limits", label: "Check YouTube Create export options" },
+      },
+      {
         question: "How do I keep two speakers visible in a vertical Short?",
         answer:
           "Cut between separate crops as each person speaks. If their reactions matter at the same time, stack two crops in the frame and leave room for captions.",
@@ -759,7 +839,7 @@ export const EDITORIAL_GUIDES: EditorialGuide[] = [
     category: "Workflow",
     readTime: "6 min read",
     publishedAt: "2026-12-18",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-29",
     keyFacts: [
       "Record the microphone and desktop sound separately in OBS Studio so you can adjust each level later.",
       "Use the transcript in Descript or Premiere Pro to locate repeated takes and remove pauses.",

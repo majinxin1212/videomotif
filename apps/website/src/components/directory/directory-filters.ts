@@ -36,9 +36,9 @@ export function sortDirectory(
   if (sortBy === "4k-first") {
     return list.sort((a, b) => {
       const aScore =
-        (canRenderFree4K(a.freeExportMax) ? 2 : 0) + (a.supports4k ? 1 : 0);
+        (canRenderFree4K(a.freeExportMax, a.supports4k) ? 2 : 0) + (a.supports4k ? 1 : 0);
       const bScore =
-        (canRenderFree4K(b.freeExportMax) ? 2 : 0) + (b.supports4k ? 1 : 0);
+        (canRenderFree4K(b.freeExportMax, b.supports4k) ? 2 : 0) + (b.supports4k ? 1 : 0);
       return bScore - aScore || a.name.localeCompare(b.name);
     });
   }
@@ -102,8 +102,8 @@ export function filterDirectory(
     if (platform && !ed.platforms.includes(platform as Platform)) return false;
     if (freeOnly && !ed.hasFreePlan) return false;
     if (noWatermark && ed.watermark !== "None") return false;
-    if (export4k && !canRenderFree4K(ed.freeExportMax) && !ed.supports4k) return false;
-    if (export4k && freeOnly && !canRenderFree4K(ed.freeExportMax)) return false;
+    if (export4k && !canRenderFree4K(ed.freeExportMax, ed.supports4k) && !ed.supports4k) return false;
+    if (export4k && freeOnly && !canRenderFree4K(ed.freeExportMax, ed.supports4k)) return false;
     if (noAccount && ed.accountRequired !== "No") return false;
     if (browserOnly && !ed.browserSupported) return false;
     if (aiOnly && !ed.aiEditing) return false;
@@ -127,7 +127,7 @@ export function filterCategory(
     if (
       export4k &&
       activeCategory === "free-clean" &&
-      !canRenderFree4K(ed.freeExportMax)
+      !canRenderFree4K(ed.freeExportMax, ed.supports4k)
     ) {
       return false;
     }
@@ -148,7 +148,7 @@ export const FILTER_PILLS: {
 }[] = [
   { field: "freeOnly", label: "Free plan", category: "free-clean" },
   { field: "noWatermark", label: "No watermark", category: "free-clean" },
-  { field: "export4k", label: "4K export" },
+  { field: "export4k", label: "4K support" },
   { field: "noAccount", label: "No signup" },
   { field: "browserOnly", label: "Browser / Online", category: "online" },
   { field: "aiOnly", label: "AI editing", category: "ai" },

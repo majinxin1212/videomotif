@@ -232,7 +232,8 @@ export const REVIEWED_EDITORS: SoftwareEditor[] = [
     alternatives: [
       "powerdirector",
       "corel-videostudio",
-      "pinnacle-studio"
+      "pinnacle-studio",
+      "vegas-pro"
     ],
     faqs: [
       {
@@ -618,7 +619,8 @@ export const REVIEWED_EDITORS: SoftwareEditor[] = [
     alternatives: [
       "nero-ai-video-upscaler",
       "davinci-resolve",
-      "filmora"
+      "filmora",
+      "topaz-video"
     ],
     faqs: [
       {

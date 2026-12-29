@@ -1,9 +1,10 @@
+import { outputSummary } from "@/data/editor-limits";
 import type { SoftwareEditor } from "@/data/software";
 import Link from "next/link";
 import { getOutboundRel, getOutboundUrl } from "@/data/affiliates";
 import { localePath } from "@/lib/i18n";
 import { CompareToggleButton } from "@/components/directory/compare-toggle-button";
-import { ArrowUpRight, BadgeCheck, Globe } from "lucide-react";
+import { ArrowUpRight, Globe } from "lucide-react";
 import { Status } from "./watermark";
 import { frame, mono, pill, visit } from "./detail-styles";
 
@@ -41,11 +42,9 @@ export function DetailHero({ editor }: { editor: SoftwareEditor }) {
             <div className={`${mono} flex flex-wrap gap-1.5 text-ink-2`}>
               <Status value={editor.watermark} />
               <span className={pill}>{editor.pricingModel}</span>
-              <span className={pill}>
-                {editor.freeExportMax === "No free plan"
-                  ? "No free plan"
-                  : `Free export: ${editor.freeExportMax}`}
-              </span>
+              {editor.freeExportMax !== "Not verified" && (
+                <span className={pill}>{outputSummary(editor.freeExportMax)}</span>
+              )}
             </div>
             <h1 className="col-span-full text-balance sm:col-start-2">
               {editor.name} Features, Pricing and Export Limits
@@ -75,7 +74,7 @@ export function DetailHero({ editor }: { editor: SoftwareEditor }) {
               Visit website <ArrowUpRight size={16} />
             </a>
             <CompareToggleButton slug={editor.slug} />
-            {editor.webAppUrl && (
+            {editor.webAppUrl && editor.webAppUrl.replace(/\/$/, "") !== editor.officialUrl.replace(/\/$/, "") && editor.webAppUrl !== outboundUrl && (
               <a
                 href={editor.webAppUrl}
                 target="_blank"
@@ -88,32 +87,15 @@ export function DetailHero({ editor }: { editor: SoftwareEditor }) {
             )}
           </div>
         </div>
-        <div
-          className={`${mono} flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-3 text-ink-2`}
-        >
-          <Link
-            href={localePath("/how-we-pick")}
-            className="inline-flex items-center gap-1.5 text-ink hover:text-link"
-          >
-            <BadgeCheck size={15} className="text-success-text" />
-            {editor.testStatus === "official-docs"
-              ? "Based on official documentation"
-              : "Hands-on tested"}
-          </Link>
-          <span aria-hidden className="hidden text-muted-foreground md:inline">
-            ·
-          </span>
-          <span>Last checked: {editor.checkedAt}</span>
-          <span aria-hidden className="hidden text-muted-foreground md:inline">
-            ·
-          </span>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted sm:pl-20">
+          <span>Last checked <time dateTime={editor.checkedAt}>{editor.checkedAt}</time></span>
           <a
             href={editor.sourceUrl}
             target="_blank"
             rel="noopener noreferrer nofollow"
-            className="inline-flex items-center gap-1 text-link hover:underline"
+            className="inline-flex items-center gap-1 hover:text-link hover:underline"
           >
-            Official source <ArrowUpRight size={14} />
+            Official source <ArrowUpRight size={13} />
           </a>
         </div>
       </div>

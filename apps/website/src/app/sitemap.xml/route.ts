@@ -33,7 +33,7 @@ async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: defaultLastModified,
     },
     { path: "/blog", priority: 0.85, lastModified: defaultLastModified },
-    { path: "/how-we-pick", priority: 0.7, lastModified: defaultLastModified },
+    { path: "/how-we-pick", priority: 0.7, lastModified: new Date(directoryUpdatedAt.methodology) },
     { path: "/pricing", priority: 0.6, lastModified: defaultLastModified },
     { path: "/submit", priority: 0.6, lastModified: defaultLastModified },
     // /advertise is noindex (sponsor sales page) — intentionally excluded.

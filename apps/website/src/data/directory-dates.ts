@@ -11,6 +11,7 @@ function latest(copyDate: string, entries: { updatedAt?: string }[]) {
 }
 
 export const directoryUpdatedAt = {
+  methodology: "2026-12-29",
   categories: latest("2026-12-27", SOFTWARE_CATEGORIES),
   software: latest("2026-12-28", SOFTWARE_LIST),
   compare: latest("2026-12-28", COMPARISON_PAIRS),

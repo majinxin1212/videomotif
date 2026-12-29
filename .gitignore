@@ -44,6 +44,16 @@ pnpm-debug.log*
 /docs/prelaunch-acceptance-*.md
 /docs/test-acceptance-checklist.md
 
+# Local keyword research and batch notes
+/docs/seo-*.csv
+/docs/seo-ai-video-5.md
+/docs/seo-content-expansion.md
+/docs/seo-editor-opportunities.md
+/docs/seo-motion-tools.md
+/docs/seo-next-editors.md
+/docs/seo-six-video-tools.md
+/docs/seo-video-expansion.md
+
 # OS, editors & local AI scratch dirs
 .DS_Store
 .idea/

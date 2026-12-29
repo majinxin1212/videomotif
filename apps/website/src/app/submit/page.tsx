@@ -1,3 +1,4 @@
+import { SOFTWARE_LIST } from "@/data/software";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { DirectoryFormPage } from "@/components/directory/directory-form-page";
 import { Zap } from "lucide-react";
@@ -44,7 +45,7 @@ export default function SubmitPage() {
         <>
           <span>
             <i className="size-1.5 rounded-full bg-success" />
-            30+ Verified Tools
+            {SOFTWARE_LIST.length} Software Profiles
           </span>
           <span>
             <Zap size={12} className="text-brand-500" />

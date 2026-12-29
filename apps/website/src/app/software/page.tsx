@@ -25,7 +25,7 @@ import { SoftwareDirectoryClient } from "@/components/directory/software-directo
 import { directoryListings } from "./directory-listings";
 
 const DIRECTORY_TITLE = "Video Editing Software List by Platform | VideoMotif";
-const DIRECTORY_DESCRIPTION = `Search and filter video editing software profiles by platform, free plan, watermark rules, 4K export, browser support, AI editing, and auto captions.`;
+const DIRECTORY_DESCRIPTION = `Search and filter video editing software profiles by platform, free plan, watermark rules, 4K support, browser support, AI editing, and auto captions.`;
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

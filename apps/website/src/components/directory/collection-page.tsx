@@ -1,3 +1,4 @@
+import { platformLabel } from "@/data/editor-limits";
 import { EditorChoices } from "@/components/directory/choice-guide";
 import { faqSchema, serializeJsonLd } from "@/lib/json-ld";
 import Link from "next/link";
@@ -264,7 +265,7 @@ export function CollectionPage({
                         <div className="flex flex-wrap items-center gap-2">
                           <WatermarkBadge watermark={editor.watermark} />
                           <span className="rounded-full border border-border bg-elevated px-2.5 py-0.5 font-mono text-xs font-semibold text-foreground tabular-nums">
-                            Free max: {editor.freeExportMax}
+                            Free output: {editor.freeExportMax}
                           </span>
                         </div>
                       </div>
@@ -296,7 +297,7 @@ export function CollectionPage({
                             <strong className="font-semibold text-foreground">
                               Platforms:
                             </strong>{" "}
-                            {editor.platforms.join(", ")}
+                            {editor.platforms.map(p => platformLabel(p, editor.appleSiliconOnly)).join(", ")}
                           </span>
                           <span>
                             <strong className="font-semibold text-foreground">

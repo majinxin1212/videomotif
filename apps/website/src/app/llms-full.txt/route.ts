@@ -1,4 +1,4 @@
-import { supportLabel } from "@/data/editor-limits";
+import { platformLabel, supportLabel, verificationLabel } from "@/data/editor-limits";
 import { site } from "@/config/site";
 import { BEST_PICK_COLLECTIONS } from "@/data/collections";
 import { getBestStoreRating, formatRatingCount } from "@/data/market-ratings";
@@ -52,11 +52,20 @@ ${facts}`;
     const rating = getBestStoreRating(ed.slug);
     const ratingLine = rating
       ? `${rating.rating.toFixed(1)}/5 (${formatRatingCount(rating.ratingCount)} ratings on ${rating.store === "app-store" ? "App Store" : "Google Play"})`
-      : "Desktop / Web primary (no mobile app store rating)";
+      : "No store rating recorded";
+    const sample = ed.sampleExport;
+    const sampleText = sample
+      ? [`Sample export (${sample.date}, ${sample.environment}): ${sample.workflow}. ${sample.result}`,
+          ...sample.files.map(file => `[${file.label}](${canonicalUrl("/export-tests/" + file.name)})`),
+        ].join("\n")
+      : "";
+    const evidence = [...(ed.watermarkSources ?? []), ...(ed.outputSources ?? [])]
+      .map(({ href, label }) => `  - [${label}](${href})`)
+      .join("\n");
     const tiers = ed.pricingTiers
       .map(
         (t) =>
-          `  - ${t.plan}: ${t.price} (${[t.billingCycle, t.currency, t.region].filter(Boolean).join(", ")}) — ${t.notes}`,
+          `  - ${t.plan}: ${t.price} (${[t.billingCycle, t.currency, t.region].filter(Boolean).join(", ")}) — ${t.notes}${t.source ? " [" + t.source.label + "](" + t.source.href + ")" : ""}`,
       )
       .join("\n");
     const faqs = ed.faqs
@@ -66,16 +75,17 @@ ${facts}`;
     return `### ${ed.name}
 Profile URL: ${canonicalUrl(`/software/${ed.slug}`)}
 Official URL: ${ed.officialUrl}
-Verification: ${ed.testStatus === "hands-on" ? "Hands-on tested" : "Based on official documentation"} (Checked: ${ed.checkedAt}, Source: ${ed.sourceUrl})
-Tagline: ${ed.tagline}
+Verification: ${verificationLabel(ed.testStatus)} (Checked: ${ed.checkedAt}, Source: ${ed.sourceUrl})${ed.verificationNote ? " " + ed.verificationNote : ""}
+${sampleText ? sampleText + "\n" : ""}Tagline: ${ed.tagline}
 Best For: ${ed.bestFor}
 Skip If: ${ed.notFor}
 Specs:
-- Platforms: ${ed.platforms.join(", ")}
+- Platforms: ${ed.platforms.map(p => platformLabel(p, ed.appleSiliconOnly)).join(", ")}
 - Pricing Model: ${ed.pricingModel}
 - ${ed.limitedFreeAccess ? "Free access: Limited account" : `Permanent Free Plan: ${supportLabel(ed.hasFreePlan)}`} (${ed.freePlanSummary})
-- Max Free Export Resolution: ${ed.freeExportMax} (1080p: ${supportLabel(ed.supports1080p)}, 4K: ${supportLabel(ed.supports4k)})
-- Watermark Status: ${ed.watermark} — ${ed.watermarkConditions}
+- Free output: ${ed.freeExportMax}${ed.outputNote ? " — " + ed.outputNote : ""}
+- Across all plans and modes (1080p: ${supportLabel(ed.supports1080p)}, 4K: ${supportLabel(ed.supports4k)})
+- Watermark Status: ${ed.watermark} — ${ed.watermarkConditions}${evidence ? "\n- Output and watermark sources\n" + evidence : ""}
 - Account Required: ${ed.accountRequired}
 - Browser Version Available: ${ed.browserSupported ? "Yes" : "No"}
 - AI Editing & Auto Captions: AI=${supportLabel(ed.aiEditing)}, Auto-Captions=${supportLabel(ed.autoCaptions)} (${ed.aiQuota})
@@ -90,8 +100,8 @@ ${faqs}`;
 
   const content = `# ${site.name} — Complete Video Software Specification Reference (llms-full.txt)
 
-> Generated from verified editorial data at ${site.url.origin} (Last updated: ${site.lastUpdated}).
-> Editorial Rule: Time-limited free trials and watermarked-only unpaid exports never qualify as a "Free plan". Every recommendation pairs a clear best-fit workflow with an explicit reason to skip it.
+> Generated from editorial records at ${site.url.origin} (Last updated: ${site.lastUpdated}).
+> Editorial Rule: A time-limited trial does not count as a free plan. Free access can include watermarks or restrictions on downloads. Every recommendation pairs a clear best-fit workflow with an explicit reason to skip it.
 
 ## 1. Curated Use-Case Shortlists
 

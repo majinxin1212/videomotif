@@ -129,7 +129,7 @@ export function getHomePageData(): HomePageData {
     if (ed.aiEditing) shortcutCounts.ai += 1;
     if (ed.beginnerFriendly) shortcutCounts.beginners += 1;
     if (ed.browserSupported) shortcutCounts.browser += 1;
-    if (ed.hasFreePlan && canRenderFree4K(ed.freeExportMax)) {
+    if (ed.hasFreePlan && canRenderFree4K(ed.freeExportMax, ed.supports4k)) {
       shortcutCounts.free4k += 1;
     }
   }

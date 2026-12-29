@@ -1,4 +1,4 @@
-import { supportLabel } from "@/data/editor-limits";
+import { platformLabel, supportLabel } from "@/data/editor-limits";
 import type { SoftwareEditor } from "@/data/software";
 import Link from "next/link";
 import { getOutboundRel, getOutboundUrl } from "@/data/affiliates";
@@ -22,24 +22,26 @@ export function SpecSheet({
     ["Pricing model", editor.pricingModel],
     editor.limitedFreeAccess
       ? ["Free access", "Limited account"]
-      : ["Permanent free", supportLabel(editor.hasFreePlan)],
-    ["Free export", editor.freeExportMax],
+      : ["Permanent free plan", supportLabel(editor.hasFreePlan)],
+    ["Free output", editor.freeExportMax],
     ["Watermark", editor.watermark],
     ["Account required", editor.accountRequired],
     ["Browser version", supportLabel(editor.browserSupported)],
     ["Beginner friendly", editor.beginnerFriendly ? "Yes" : "Moderate / Pro"],
   ];
+  const unconfirmed = specs
+    .filter(([, value]) => value === "Not verified")
+    .map(([key]) => key.toLowerCase());
+  if (editor.supports1080p === null) unconfirmed.push("1080p support");
+  if (editor.supports4k === null) unconfirmed.push("4K support");
+  if (editor.aiEditing === null) unconfirmed.push("AI editing");
+  if (editor.autoCaptions === null) unconfirmed.push("auto captions");
   return (
     <aside className="space-y-4 lg:sticky lg:top-32 lg:col-span-4">
       <div className={`${card} space-y-4 p-5`}>
-        <div
-          className={`${mono} flex flex-wrap items-center justify-between gap-2 pb-3`}
-        >
-          <h2>At a Glance</h2>
-          <span className="text-ink-muted">Spec Sheet</span>
-        </div>
+        <h2>At a Glance</h2>
         <dl>
-          {specs.map(([key, value]) => (
+          {specs.filter(([, value]) => value !== "Not verified").map(([key, value]) => (
             <div
               key={key}
               className="flex items-center justify-between gap-3 py-2.5"
@@ -68,12 +70,20 @@ export function SpecSheet({
             </div>
           )}
         </dl>
+        {unconfirmed.length > 0 && (
+          <details className="text-sm text-ink-muted">
+            <summary className="cursor-pointer hover:text-link">Unconfirmed details ({unconfirmed.length})</summary>
+            <ul className="mt-2 list-inside list-disc">
+              {unconfirmed.map(key => <li key={key}>{key}</li>)}
+            </ul>
+          </details>
+        )}
         <div className={`${mono} pt-1`}>
           <h3 className="text-ink-muted">Platforms</h3>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {editor.platforms.map((p) => (
               <span key={p} className="rounded border bg-subtle px-2.5 py-1">
-                {p}
+                {platformLabel(p, editor.appleSiliconOnly)}
               </span>
             ))}
           </div>

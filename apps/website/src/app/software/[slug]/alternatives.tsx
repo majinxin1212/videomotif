@@ -1,3 +1,4 @@
+import { freeExportBadge, platformLabel } from "@/data/editor-limits";
 import type { SoftwareEditor } from "@/data/software";
 import Link from "next/link";
 import { getOutboundRel, getOutboundUrl } from "@/data/affiliates";
@@ -53,11 +54,10 @@ export function Alternatives({
 function Alternative({ editor }: { editor: SoftwareEditor }) {
   const href = localePath(`/software/${editor.slug}`);
   const tags = [
-    editor.watermark === "None" && "No Watermark",
+    editor.hasFreePlan && editor.watermark === "None" && "No Watermark",
     editor.browserSupported && "Browser",
     editor.aiEditing && "AI Editing",
-    editor.supports4k && "4K Export",
-    ...editor.platforms,
+    ...editor.platforms.map(p => platformLabel(p, editor.appleSiliconOnly)),
   ]
     .filter(Boolean)
     .slice(0, 2);
@@ -89,10 +89,10 @@ function Alternative({ editor }: { editor: SoftwareEditor }) {
             <Link href={href}>{editor.name}</Link>
           </h3>
           <span
-            className={`${mono} text-right uppercase ${editor.hasFreePlan ? "text-success-text" : "text-ink-muted"}`}
+            className={`${mono} text-right uppercase text-ink-muted`}
           >
-            {editor.hasFreePlan && /^\d/.test(editor.freeExportMax)
-              ? `Free ${editor.freeExportMax}`
+            {editor.hasFreePlan
+              ? freeExportBadge(editor.freeExportMax, editor.limitedFreeAccess)
               : editor.pricingModel}
           </span>
         </div>

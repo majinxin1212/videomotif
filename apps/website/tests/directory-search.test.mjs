@@ -66,3 +66,14 @@ test("free 4K means a confirmed render, not stream copy or a paid upgrade", () =
     assert.ok(!free.includes(slug), slug);
   }
 });
+
+test("sample exports alone do not qualify for the no-watermark filter", () => {
+  const samples = editors.filter(e => e.watermark === "None in sample");
+  assert.ok(samples.length >= 3);
+  const codeOnly = editors.filter(e => e.watermark === "No logo in MP4 encoder");
+  assert.ok(codeOnly.some(e => e.slug === "wick-editor"));
+  assert.deepEqual(results({ noWatermark: true }, codeOnly), []);
+  assert.deepEqual(results({ activeCategory: "free-clean" }, codeOnly), []);
+  assert.deepEqual(results({ noWatermark: true }, samples), []);
+  assert.deepEqual(results({ activeCategory: "free-clean" }, samples), []);
+});

@@ -1,4 +1,4 @@
-import { supportLabel } from "@/data/editor-limits";
+import { platformLabel, supportLabel } from "@/data/editor-limits";
 import type { ComparisonEditor } from "@/data/software-summary";
 
 export function selectedEditors(options: ComparisonEditor[], slugs: string[]) {
@@ -13,7 +13,7 @@ export const COMPARE_ROWS: {
 }[] = [
   { label: "Best for", render: (ed) => ed.bestFor },
   { label: "Skip if", render: (ed) => ed.notFor },
-  { label: "Platforms", render: (ed) => ed.platforms.join(", ") },
+  { label: "Platforms", render: (ed) => ed.platforms.map(p => platformLabel(p, ed.appleSiliconOnly)).join(", ") },
   { label: "Pricing model", render: (ed) => ed.pricingModel },
   {
     label: "Permanent free plan",
@@ -22,7 +22,7 @@ export const COMPARE_ROWS: {
         ? "Limited free account"
         : ed.hasFreePlan === false ? "No (trial / paid)" : supportLabel(ed.hasFreePlan),
   },
-  { label: "Free export max", render: (ed) => ed.freeExportMax },
+  { label: "Free output", render: (ed) => ed.freeExportMax },
   {
     label: "Watermark",
     render: (ed) => `${ed.watermark} — ${ed.watermarkConditions}`,

@@ -1,3 +1,4 @@
+import { platformLabel } from "@/data/editor-limits";
 import { EditorChoices } from "@/components/directory/choice-guide";
 import { faqSchema, serializeJsonLd } from "@/lib/json-ld";
 import type { Metadata } from "next";
@@ -50,16 +51,16 @@ export default async function DynamicComparePage({ params }: Props) {
     { label: "Best for", left: left.bestFor, right: right.bestFor },
     {
       label: "Platforms",
-      left: left.platforms.join(", "),
-      right: right.platforms.join(", "),
+      left: left.platforms.map(p => platformLabel(p, left.appleSiliconOnly)).join(", "),
+      right: right.platforms.map(p => platformLabel(p, right.appleSiliconOnly)).join(", "),
     },
     {
       label: "Pricing model",
-      left: left.pricingModel,
-      right: right.pricingModel,
+      left: pair.pricingComparison?.left ?? left.pricingModel,
+      right: pair.pricingComparison?.right ?? right.pricingModel,
     },
     {
-      label: "Free export max",
+      label: "Free output",
       left: left.freeExportMax,
       right: right.freeExportMax,
     },

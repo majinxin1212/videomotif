@@ -1,3 +1,4 @@
+import { isMobileEditor } from "./editor-limits";
 import type { ChoiceGuide } from "./choice-guide";
 import { compareDefaultDirectoryOrder } from "./featured";
 import { SOFTWARE_LIST, type SoftwareEditor, type SoftwareFaq } from "./software";
@@ -31,15 +32,15 @@ export interface SoftwareCategoryDefinition {
 export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
   {
     slug: "professional-video-editors",
-    updatedAt: "2026-12-28",
-    label: "Professional NLEs",
+    updatedAt: "2026-12-29",
+    label: "Professional video tools",
     menuDescription: "Multi-track timeline, color & audio",
     seoTitle: "Best Professional Video Editing Software | VideoMotif",
     seoDescription:
-      "Compare professional non-linear video editors (NLEs) by multi-track timeline depth, color grading, one-time vs subscription cost, and free tiers.",
-    h1: "Best Professional Video Editing Software (NLEs)",
+      "Compare professional timelines, motion graphics and animation tools by workflow, pricing, platform and trial limits.",
+    h1: "Professional Video Editing and Animation Software",
     intro:
-      "Built for long-form YouTube, client commercial work, documentaries, and narrative film. Compare desktop non-linear editors with full multi-track audio/video routing, keyframe control, proxy workflows, and color grading.",
+      "Choose a timeline editor to assemble long programs and mix audio. For individual shots, compare compositing and animation tools by the artwork, keyframes and delivery format you need.",
     buyingTip:
       "Check 3-year license cost before committing: DaVinci Resolve Studio ($295) and Final Cut Pro ($299.99) are one-time purchases, while Adobe Premiere Pro requires an ongoing monthly subscription.",
     iconKey: "film",
@@ -127,7 +128,7 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
   },
   {
     slug: "screen-recorders",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-29",
     choices: {
       heading: "Which is the best screen recorder for Mac?",
       options: [
@@ -165,6 +166,12 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
     matches: (e) => e.categories.includes("screen-recording"),
     faqs: [
       {
+        question: "Can I trim a screen recording without recording it again?",
+        answer:
+          "Import the existing clip into ScreenPal and cut the mistake. The free recorder’s 15-minute cap applies to each capture.",
+        link: { href: "/software/screenpal#export-limits", label: "Check ScreenPal recording and export limits" },
+      },
+      {
         question: "What should I check before recording a Mac tutorial?",
         answer:
           "Record a short test with the exact display, microphone and app you will use. Play it back to check system audio, cursor visibility and text size before recording the full lesson.",
@@ -184,7 +191,7 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
   },
   {
     slug: "mobile-video-editors",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-29",
     choices: {
       heading: "Which is the best free video editing app for iPhone?",
       options: [
@@ -225,12 +232,20 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
     buyingTip:
       "Many mobile editors advertise 'free' in the App Store or Google Play while locking clean exports behind weekly subscriptions. iMovie (iOS/iPadOS) and VN / DaVinci Resolve for iPad export watermark-free on their base tiers.",
     iconKey: "smartphone",
-    matches: (e) =>
-      e.categories.includes("mobile") ||
-      e.platforms.includes("iOS") ||
-      e.platforms.includes("Android") ||
-      e.platforms.includes("iPadOS"),
+    matches: isMobileEditor,
     faqs: [
+      {
+        question: "How can I save a clean Reel on Android?",
+        answer:
+          "With an Instagram login, Edits can export without an added watermark. Leave room for a second copy and review the saved video before posting.",
+        link: { href: "/software/instagram-edits#export-limits", label: "Review Instagram Edits exports" },
+      },
+      {
+        question: "Which Android video editing app works for animated titles?",
+        answer:
+          "Use Alight Motion for keyframed text and layered graphics. Budget for a membership if the final animation must be watermark-free.",
+        link: { href: "/software/alight-motion#features", label: "Plan a keyframe animation" },
+      },
       {
         question: "How can I check a vertical edit before posting from my phone?",
         answer:
@@ -251,17 +266,17 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
   },
   {
     slug: "open-source-video-editors",
-    updatedAt: "2026-12-28",
-    label: "Open Source Editors",
-    menuDescription: "100% free: Kdenlive, Shotcut, OBS",
-    seoTitle: "Best Open Source Video Editors (Free 4K) | VideoMotif",
+    updatedAt: "2026-12-29",
+    label: "Open Source Video Tools",
+    menuDescription: "Editing, capture and local processing",
+    seoTitle: "Open Source Video Editors and Tools | VideoMotif",
     seoDescription:
-      "Compare the best open-source video editors for Windows, macOS, and Linux — 100% free 4K exports, zero watermarks, and no forced cloud accounts.",
-    h1: "Best Open-Source Video Editors",
+      "Compare open-source software for editing, recording and processing video. Check platform support, local output options and cloud costs.",
+    h1: "Open-Source Video Editors, Recorders and Processing Tools",
     intro:
-      "Every tool in this category is free and open-source software (FOSS): no watermarks, no expiring trials, no forced cloud logins, and full local ownership of your project files across Windows, macOS, and Linux.",
+      "These tools offer open-source workflows for editing, recording or generating video. Check whether the part you need runs locally. Hosted services, plug-ins and individual models can have separate charges and output rules.",
     buyingTip:
-      "Kdenlive is the strongest all-around open-source multi-track editor (with proxy editing and local Whisper subtitles), while Shotcut is lighter for older PCs and OBS Studio dominates screen/stream capture.",
+      "For a multitrack edit, try a short Kdenlive project with proxies. For a screen tutorial, record in OBS Studio first. If the only change you need is a smaller file, open it directly in HandBrake.",
     iconKey: "code",
     matches: (e) => e.categories.includes("open-source"),
     faqs: [
@@ -274,7 +289,7 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
       {
         question: "Are open-source video editors truly watermark-free in 4K?",
         answer:
-          "Yes. Kdenlive, Shotcut, OpenShot, Blender, and OBS Studio are licensed under open-source licenses (such as GPL) with zero paid tiers, watermarks, or resolution paywalls.",
+          "Kdenlive and Shotcut can export a local 4K project without adding a watermark. Match your project and export dimensions, then inspect a short render. An open-source license alone tells you little about the limits of a hosted service.",
       },
       {
         question: "Which open-source video editor works best on Linux?",
@@ -285,7 +300,7 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
   },
   {
     slug: "mac-video-editors",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-29",
     choices: {
       heading: "Best free video editing software for Mac by project",
       options: [
@@ -310,18 +325,24 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
       ],
     },
     label: "Mac & Apple Silicon",
-    menuDescription: "Native macOS & M-series editors",
+    menuDescription: "Mac editors and compatible iPad apps",
     seoTitle: "Best Video Editing Software for Mac | VideoMotif",
     seoDescription:
-      "Compare native macOS video editing software for Apple Silicon by export speed, ProRes support, free tiers, and one-time vs monthly pricing.",
+      "Compare Mac video editors for Apple silicon by export options, ProRes support and price. Check which mobile apps run on M-series Macs.",
     h1: "Best Video Editing Software for Mac",
     intro:
-      "Trim a single recording in QuickTime Player or combine clips and music in iMovie. For longer projects, compare Final Cut Pro, DaVinci Resolve and Premiere Pro on your Mac.",
+      "Trim a single recording in QuickTime Player or combine clips and music in iMovie. For longer projects, compare Final Cut Pro, DaVinci Resolve and Premiere Pro on your Mac. For short animations, check the app’s Mac requirements. Some iPad apps require Apple silicon even when the operating system also runs on Intel.",
     buyingTip:
       "Mac creators have standout subscription-free options: iMovie ($0), DaVinci Resolve Free ($0) / Studio ($295 once), and Final Cut Pro ($299.99 once on the Mac App Store).",
     iconKey: "laptop",
     matches: (e) => e.platforms.includes("macOS"),
     faqs: [
+      {
+        question: "When should I move from iMovie to Final Cut Pro?",
+        answer:
+          "Keep iMovie for straightforward 4K cuts. If a second camera adds hours of manual syncing and switching, compare the multicam workflow and the cost of upgrading.",
+        link: { href: "/compare/imovie-vs-final-cut-pro", label: "Compare iMovie and Final Cut Pro" },
+      },
       {
         question: "Which free Mac editor can slow down part of an action shot?",
         answer:

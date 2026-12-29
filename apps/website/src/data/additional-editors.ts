@@ -1005,7 +1005,8 @@ export const ADDITIONAL_EDITORS: SoftwareEditor[] = [
     alternatives: [
       "shotcut",
       "kdenlive",
-      "movavi-video-editor"
+      "movavi-video-editor",
+      "gopro-quik"
     ],
     faqs: [
       {
@@ -1134,7 +1135,10 @@ export const ADDITIONAL_EDITORS: SoftwareEditor[] = [
     alternatives: [
       "shotcut",
       "kdenlive",
-      "openshot"
+      "openshot",
+      "handbrake",
+      "avidemux",
+      "shutter-encoder"
     ],
     faqs: [
       {

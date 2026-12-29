@@ -1,4 +1,4 @@
-import { canRenderFree4K } from "@/data/editor-limits";
+import { canRenderFree4K, freeExportBadge, isMobileEditor } from "@/data/editor-limits";
 import type { SoftwareEditor } from "@/data/software";
 import type {
   DirectoryEditor,
@@ -73,11 +73,7 @@ export const DIRECTORY_CATEGORIES: DirectoryCategoryItem[] = [
   {
     id: "mobile",
     label: "Mobile & iPad",
-    match: (e) =>
-      e.categories.includes("mobile") ||
-      e.platforms.includes("iOS") ||
-      e.platforms.includes("Android") ||
-      e.platforms.includes("iPadOS"),
+    match: isMobileEditor,
   },
   {
     id: "open-source",
@@ -90,7 +86,7 @@ const CATEGORY_OVERLAY_LABELS: Record<string, string> = {
   "ai-generator": "AI Generator",
   ai: "AI Editing",
   "screen-recording": "Screen Recorder",
-  professional: "Pro NLE",
+  professional: "Professional",
   online: "Browser Editor",
   "open-source": "Open Source",
   mobile: "Mobile Editor",
@@ -132,13 +128,8 @@ export function getPreviewOverlayBadges(editor: SoftwareEditor): string[] {
   }
 
   if (badges.length < 2 && editor.hasFreePlan) {
-    badges.push(
-      canRenderFree4K(editor.freeExportMax)
-        ? "Free 4K"
-        : editor.freeExportMax === "1080p"
-          ? "Free 1080p"
-          : editor.limitedFreeAccess ? "Limited free" : "Free Plan",
-    );
+    const label = freeExportBadge(editor.freeExportMax, editor.limitedFreeAccess);
+    if (!badges.includes(label)) badges.push(label);
   }
 
   return badges.slice(0, 2);
@@ -156,17 +147,15 @@ export function getCardHashtags(editor: SoftwareCardData): {
   if (editor.hasFreePlan && editor.watermark === "None") {
     tags.push("No Watermark");
   } else if (editor.hasFreePlan) {
-    tags.push(
-      editor.freeExportMax === "Not verified"
-        ? editor.limitedFreeAccess ? "Limited free" : "Free plan"
-        : `Free ${editor.freeExportMax}`,
-    );
+    tags.push(freeExportBadge(editor.freeExportMax, editor.limitedFreeAccess));
   } else if (editor.pricingModel !== "Not verified") {
     tags.push(editor.pricingModel);
   }
 
-  if (editor.supports4k) {
-    tags.push("4K Export");
+  // General 4K support can mean paid recording, streaming or generation.
+  if (editor.supports4k && editor.hasFreePlan && editor.watermark === "None" &&
+      canRenderFree4K(editor.freeExportMax, editor.supports4k)) {
+    tags.push("Free 4K export");
   }
   if (editor.autoCaptions) {
     tags.push("Auto Captions");
@@ -178,7 +167,13 @@ export function getCardHashtags(editor: SoftwareCardData): {
     tags.push("No Signup");
   }
 
+  if (editor.appleSiliconOnly) {
+    // The watermark pill already carries the clean-export claim.
+    if (tags[0] === "No Watermark" && tags[1] === "Free 4K export") tags.shift();
+    tags.splice(1, 0, "Mac M1+");
+  }
   for (const p of editor.platforms) {
+    if (p === "macOS" && editor.appleSiliconOnly) continue;
     if (p !== "Web" && !tags.includes(p)) {
       tags.push(p);
     }

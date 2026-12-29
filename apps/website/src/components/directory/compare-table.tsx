@@ -1,5 +1,6 @@
 "use client";
 
+import { platformLabel } from "@/data/editor-limits";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import type { SoftwareEditor } from "@/data/software";
@@ -57,7 +58,7 @@ export function CompareTable({
                 Software
               </th>
               <th className="px-4 py-3 font-medium">Platforms</th>
-              <th className="px-4 py-3 font-medium">Free Export</th>
+              <th className="px-4 py-3 font-medium">Free Output</th>
               <th className="px-4 py-3 font-medium">Watermark</th>
               <th className="px-4 py-3 font-medium">Main Trade-off</th>
               <th className="px-4 py-3 text-right font-medium">Actions</th>
@@ -100,7 +101,7 @@ export function CompareTable({
                     </div>
                   </td>
                   <td className="px-4 py-3.5 text-ink-2">
-                    {ed.platforms.join(", ")}
+                    {ed.platforms.map(p => platformLabel(p, ed.appleSiliconOnly)).join(", ")}
                   </td>
                   <td className="px-4 py-3.5 font-mono text-sm font-semibold text-foreground tabular-nums">
                     {ed.freeExportMax}
