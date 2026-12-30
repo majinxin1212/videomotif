@@ -1,4 +1,4 @@
-import { freeExportBadge } from "@/data/editor-limits";
+import { cardPriceLabel } from "@/data/editor-limits";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight, Star } from "lucide-react";
@@ -42,14 +42,25 @@ export function FeaturedBadge({
   );
 }
 
-function watermarkPill(value: SoftwareCardData["watermark"]) {
+export function watermarkPill(value: SoftwareCardData["watermark"]) {
   switch (value) {
     case "None": return { styles: "bg-success-container text-success-text", label: "No watermark" };
+    case "Watermark reported on slideshows":
+    case "B-roll preview watermark":
+    case "Watermark reported": return { styles: "bg-warning-container text-warning-text", label: value };
+    case "No watermark on Android":
+    case "No logo on templates":
+    case "No logo in reviewed path":
+    case "Reported clean":
+    case "Trial reported clean":
+    case "No watermark in trial":
+    case "No watermark on paid plans":
     case "No logo in MP4 encoder": return { styles: "bg-subtle text-ink-2", label: value };
     case "None in sample": return { styles: "bg-subtle text-ink-2", label: "No watermark in sample" };
     case "Conditional": return { styles: "bg-warning-container text-warning-text", label: "Conditional watermark" };
     case "Always on free": return { styles: "border border-danger/30 bg-subtle text-danger-text", label: "Watermark on free" };
     case "Trial only": return { styles: "bg-danger-container text-danger-text", label: "Trial watermark" };
+    case "Not applicable":
     case "Not verified": return { styles: "", label: "" };
   }
 }
@@ -59,7 +70,7 @@ export function WatermarkBadge({
 }: {
   watermark: SoftwareCardData["watermark"];
 }) {
-  if (watermark === "Not verified") return null;
+  if (watermark === "Not verified" || watermark === "Not applicable") return null;
   const { styles, label } = watermarkPill(watermark);
 
   return (
@@ -143,6 +154,7 @@ export function SoftwareCard({
 }) {
   const featured = isFeatured ?? isEditorFeatured(editor);
   const rating = getBestStoreRating(editor.slug);
+  const priceLabel = cardPriceLabel(editor, Boolean(rating));
   const { visible: hashtags, extraCount } = getCardHashtags(editor);
 
   const { styles: watermarkPillClass, label: watermarkLabel } = watermarkPill(editor.watermark);
@@ -195,7 +207,7 @@ export function SoftwareCard({
           {featured && <FeaturedBadge variant="ribbon" />}
 
           {/* Top-right soft status pill */}
-          {editor.watermark !== "Not verified" && (
+          {editor.watermark !== "Not verified" && editor.watermark !== "Not applicable" && (
             <span
               className={`pointer-events-none absolute right-3 top-3 rounded-full px-2.5 py-1 text-xs font-semibold shadow-2xs backdrop-blur-sm ${watermarkPillClass}`}
             >
@@ -230,25 +242,16 @@ export function SoftwareCard({
               </span>
             ) : rating ? (
               <span
-                className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-semibold text-ink-2 tabular-nums"
+                className="inline-flex max-w-[55%] shrink-0 items-center gap-1 text-right font-mono text-[11px] font-semibold text-ink-2 tabular-nums"
                 title={`${rating.rating.toFixed(1)} (${formatRatingCount(rating.ratingCount)} ratings)`}
               >
                 <span>{rating.rating.toFixed(1)}</span>
                 <Star size={11} className="fill-amber-400 text-amber-400" />
-                <span>·</span>
-                <span>
-                  {editor.hasFreePlan
-                    ? editor.limitedFreeAccess ? "LIMITED FREE" : "FREE"
-                    : editor.pricingModel.toUpperCase()}
-                </span>
+                {priceLabel && <span className="uppercase">· {priceLabel}</span>}
               </span>
-            ) : (
+            ) : priceLabel && (
               <span className="max-w-[48%] text-right font-mono text-[11px] font-semibold uppercase text-ink-2 tabular-nums">
-                {editor.hasFreePlan
-                  ? freeExportBadge(editor.freeExportMax, editor.limitedFreeAccess)
-                  : editor.pricingModel === "Not verified"
-                    ? ""
-                    : editor.pricingModel}
+                {priceLabel}
               </span>
             )}
           </div>

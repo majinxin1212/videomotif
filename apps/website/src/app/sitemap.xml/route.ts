@@ -1,4 +1,4 @@
-import { sitemapListings } from "@/lib/submissions/published";
+import { isListingSlug, sitemapListings } from "@/lib/submissions/published";
 import type { MetadataRoute } from "next";
 import { SOFTWARE_LIST } from "@/data/software";
 import { getAlternativeGuide } from "@/data/alternatives-content";
@@ -51,6 +51,18 @@ async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: new Date(ed.updatedAt ?? ed.checkedAt),
   }));
 
+  // Match the beforeFiles rewrite. Built-in pages own their URLs.
+  const seen = new Set(SOFTWARE_LIST.map(editor => editor.slug));
+  for (const { slug, published_at } of await sitemapListings()) {
+    if (!isListingSlug(slug) || seen.has(slug)) continue;
+    seen.add(slug);
+    softwarePaths.push({
+      path: `/software/${slug}`,
+      priority: 0.8,
+      lastModified: new Date(published_at),
+    });
+  }
+
   const alternativePaths = ALTERNATIVES_HUB_SLUGS.map((slug) => ({
     path: `/alternatives/${slug}`,
     priority: 0.8,
@@ -73,11 +85,6 @@ async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...staticPaths,
     ...categoryPaths,
     ...softwarePaths,
-    ...(await sitemapListings()).map((row) => ({
-      path: "/software/" + row.slug,
-      priority: 0.8,
-      lastModified: new Date(row.published_at),
-    })),
     ...alternativePaths,
     ...comparePaths,
     ...guidePaths,

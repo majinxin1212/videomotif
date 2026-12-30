@@ -1,6 +1,6 @@
 import { platformLabel } from "@/data/editor-limits";
 import { faqSchema } from "@/lib/json-ld";
-import type { SoftwareEditor } from "@/data/software";
+import { INFO_CARD_SLUGS, type SoftwareEditor } from "@/data/software";
 import { site } from "@/config/site";
 import { canonicalUrl } from "@/lib/metadata";
 
@@ -78,7 +78,9 @@ export function softwareStructuredData(editor: SoftwareEditor) {
         operatingSystem: editor.platforms.map(p => platformLabel(p, editor.appleSiliconOnly)).join(", "),
         url: canonicalUrl(`/software/${editor.slug}`),
         sameAs: editor.officialUrl,
-        image: new URL(`/previews/${editor.slug}.jpg`, site.url).href,
+        ...(!INFO_CARD_SLUGS.has(editor.slug) && {
+          image: new URL(`/previews/${editor.slug}.jpg`, site.url).href,
+        }),
         dateModified: editor.updatedAt ?? editor.checkedAt,
         description: editor.description,
         featureList: editor.keyFeatures.map((f) => f.title),

@@ -39,6 +39,7 @@ export const ADDITIONAL_EDITORS: SoftwareEditor[] = [
     hasFreePlan: false,
     freePlanSummary: "The pricing page requires a subscription to download or post. Budget for clips generated, including drafts you discard.",
     freeExportMax: "No free plan",
+    outputNote: "Choose a download plan before making a batch of clips. A playable preview alone cannot serve as a local master.",
     supports1080p: null,
     supports4k: null,
     watermark: "None",
@@ -299,6 +300,7 @@ export const ADDITIONAL_EDITORS: SoftwareEditor[] = [
     hasFreePlan: true,
     freePlanSummary: "Pollo lists a Free plan. The available credits and model access determine which edits you can run.",
     freeExportMax: "Not verified",
+    outputNote: "Select a generation model before you choose the aspect ratio. Read the credit quote for that specific size and duration.",
     supports1080p: null,
     supports4k: null,
     watermark: "Not verified",
@@ -432,6 +434,7 @@ export const ADDITIONAL_EDITORS: SoftwareEditor[] = [
     hasFreePlan: null,
     freePlanSummary: "Topview says free credits and export options depend on the current plan and workspace. A permanent free allowance is unconfirmed.",
     freeExportMax: "Not verified",
+    outputNote: "Check the final export screen for avatar and resolution charges before producing more product variations.",
     supports1080p: null,
     supports4k: null,
     watermark: "Conditional",
@@ -1133,6 +1136,8 @@ export const ADDITIONAL_EDITORS: SoftwareEditor[] = [
       "Format and codec compatibility matters"
     ],
     alternatives: [
+      "smart-media-cutter",
+      "vidcutter",
       "shotcut",
       "kdenlive",
       "openshot",

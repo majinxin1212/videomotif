@@ -109,6 +109,7 @@ export const CREATOR_EDITORS: SoftwareEditor[] = [
     ],
     alternatives: [
       "obs-studio",
+      "vmaker",
       "loom",
       "camtasia"
     ],
@@ -273,6 +274,10 @@ export const CREATOR_EDITORS: SoftwareEditor[] = [
       "Layered projects take time to set up."
     ],
     alternatives: [
+      "node-video",
+      "cute-cut",
+      "motion-ninja",
+      "vivacut",
       "flipaclip",
       "capcut",
       "instagram-edits",

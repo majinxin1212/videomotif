@@ -81,7 +81,7 @@ export const ANIMATION_AND_CAPTURE: SoftwareEditor[] = [
     ],
     pros: ["Masks and keyframes work in the same mobile edit.", "A short test reveals premium effects early.", "Available on both major phone platforms."],
     cons: ["Free exports include branding.", "Weekly billing adds up across longer projects.", "Mask edges can need extra attention on fast movement."],
-    alternatives: ["alight-motion", "inshot", "capcut", "vn-video-editor"],
+    alternatives: ["video-star", "alight-motion", "inshot", "capcut", "vn-video-editor"],
     faqs: [
       { question: "Will Funimate run on an Intel Mac?", answer: "The US App Store lists macOS 12 or later and an Apple M1 chip or newer. An Intel Mac fails the chip requirement even if it runs a recent macOS version. For a client project, verify the effects and export settings on the intended device first.", link: { href: funimateIOS, label: "Check Funimate compatibility" } },
       { question: "Where can I download Funimate for Android or iPhone?", answer: "On Android, look for Funimate Video Editor & Maker on Google Play. The US iPhone and iPad listing uses Funimate Video & Motion Editor. Both store links appear in the pricing section.", link: { href: funimateIOS, label: "Open the US Apple listing" } },
@@ -155,7 +155,7 @@ export const ANIMATION_AND_CAPTURE: SoftwareEditor[] = [
       "Open Export and choose Animation or Interactive. Open the result separately, then reopen the .wick master to verify that revisions are possible.",
     ],
     pros: ["No account needed to start drawing.", "HTML can preserve user interaction.", "The editable source can travel between computers."],
-    cons: ["Video export is marked beta.", "GIF cannot carry audio.", "Interactive projects need a separate plan for video playback."],
+    cons: ["Video export is marked beta.", "Wick GIFs lose the soundtrack during animation export.", "Interactive projects need a separate plan for video playback."],
     alternatives: ["adobe-animate", "flipaclip", "blender", "ezgif"],
     faqs: [
       { question: "Is Wick Editor still available online?", answer: "The official web editor opened as version 1.19.3 during this check. The homepage also offers a beta download. Check the release notes separately if your project depends on a recent fix.", link: { href: wickSource + "/releases", label: "Check published releases" } },
@@ -219,7 +219,7 @@ export const ANIMATION_AND_CAPTURE: SoftwareEditor[] = [
     ],
     pros: ["One symbol edit can update many instances.", "Graphic loops can follow the main timeline.", "HTML5 Canvas supports browser interaction."],
     cons: ["Adobe plans no new features.", "A video render cannot retain clickable controls.", "Older scripted projects can need manual conversion."],
-    alternatives: ["wick-editor", "adobe-after-effects", "flipaclip", "blender"],
+    alternatives: ["adobe-character-animator", "opentoonz", "moho", "wick-editor", "adobe-after-effects", "flipaclip", "blender"],
     faqs: [
       { question: "Can new users still download Adobe Animate?", answer: "Yes. Adobe's status update covers new and existing customers. Sign in with the Adobe account that holds the trial or subscription and look for Animate in Creative Cloud.", link: { href: maintenance, label: "Read Adobe's status update" } },
       { question: "Why did Animate give me a MOV instead of MP4?", answer: "The export workflow can produce an intermediate QuickTime movie. Select conversion through Adobe Media Encoder, verify the H.264 output path and run the queue. Keep the MOV until the MP4 plays correctly.", link: { href: "https://helpx.adobe.com/animate/desktop/exporting-and-publishing/exporting.html", label: "Check Adobe's movie export settings" } },

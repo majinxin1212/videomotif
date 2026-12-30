@@ -28,7 +28,9 @@ export function relatedContent(editor: SoftwareEditor) {
       return {
         slug: pair.slug,
         label: `${left.name} vs ${right.name}`,
-        verdictSummary: pair.verdictSummary,
+        verdictSummary: pair.leftSlug === editor.slug
+          ? `${right.name} — ${pair.rightWinsFor}`
+          : `${left.name} — ${pair.leftWinsFor}`,
       };
     })
     .filter(

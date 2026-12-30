@@ -1,4 +1,4 @@
-import { canRenderFree4K, freeExportBadge, isMobileEditor } from "@/data/editor-limits";
+import { canRenderFree4K, hasCleanExport, freeAccessBadge, isMobileEditor } from "@/data/editor-limits";
 import type { SoftwareEditor } from "@/data/software";
 import type {
   DirectoryEditor,
@@ -21,7 +21,7 @@ export type DirectoryCategoryId =
 export interface DirectoryCategoryItem {
   id: DirectoryCategoryId;
   label: string;
-  match: (editor: DirectoryEditor) => boolean;
+  match: (editor: DirectoryEditor, platform?: string) => boolean;
 }
 
 export const DIRECTORY_CATEGORIES: DirectoryCategoryItem[] = [
@@ -33,7 +33,9 @@ export const DIRECTORY_CATEGORIES: DirectoryCategoryItem[] = [
   {
     id: "free-clean",
     label: "Free · No Watermark",
-    match: (e) => e.hasFreePlan === true && e.watermark === "None",
+    match: (e, platform) => e.hasFreePlan === true &&
+      (!platform || !e.freePlatforms || e.freePlatforms.some((p) => p === platform)) &&
+      hasCleanExport(e.watermark, platform),
   },
   {
     id: "ai",
@@ -128,7 +130,7 @@ export function getPreviewOverlayBadges(editor: SoftwareEditor): string[] {
   }
 
   if (badges.length < 2 && editor.hasFreePlan) {
-    const label = freeExportBadge(editor.freeExportMax, editor.limitedFreeAccess);
+    const label = freeAccessBadge(editor);
     if (!badges.includes(label)) badges.push(label);
   }
 
@@ -145,9 +147,10 @@ export function getCardHashtags(editor: SoftwareCardData): {
   const tags: string[] = [];
 
   if (editor.hasFreePlan && editor.watermark === "None") {
+    if (editor.freePlatforms?.length) tags.push(freeAccessBadge(editor));
     tags.push("No Watermark");
   } else if (editor.hasFreePlan) {
-    tags.push(freeExportBadge(editor.freeExportMax, editor.limitedFreeAccess));
+    tags.push(freeAccessBadge(editor));
   } else if (editor.pricingModel !== "Not verified") {
     tags.push(editor.pricingModel);
   }

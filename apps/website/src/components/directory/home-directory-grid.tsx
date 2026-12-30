@@ -1,6 +1,6 @@
 "use client";
 
-import { platformLabel } from "@/data/editor-limits";
+import { freePlatformLabel, platformLabel } from "@/data/editor-limits";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -166,7 +166,14 @@ export function HomeDirectoryGrid({
                         <WatermarkBadge watermark={ed.watermark} />
                       </td>
                       <td className="px-4 py-3 font-mono text-xs font-semibold text-foreground whitespace-nowrap">
-                        {ed.hasFreePlan === false ? "Paid only" : ed.freeExportMax}
+                        {ed.hasFreePlan === false ? "Paid only" : (
+                          <>
+                            {ed.freeExportMax === "Not verified" ? "See export notes" : ed.freeExportMax}
+                            {ed.freePlatforms?.length ? (
+                              <span className="block text-ink-2">{freePlatformLabel(ed)}</span>
+                            ) : null}
+                          </>
+                        )}
                       </td>
                       <td className="px-4 py-3 text-xs text-ink-2">
                         {ed.platforms.slice(0, 3).map(p => platformLabel(p, ed.appleSiliconOnly)).join(", ")}

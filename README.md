@@ -11,7 +11,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-打开 [本地网站](http://localhost:3000/)。首次访问默认浅色主题。无需配置支付即可浏览内置目录。要查看用户发布的收录、广告和完整站点地图，请先配置 Supabase。
+`pnpm dev` 默认监听本机 6001 端口。打开 [http://127.0.0.1:6001/](http://127.0.0.1:6001/) 即可浏览。首次访问默认浅色主题。无需配置支付即可浏览内置目录。要查看用户发布的收录、广告和完整站点地图，请先配置 Supabase。
 
 | 检查 | 命令 |
 | --- | --- |
@@ -19,7 +19,7 @@ pnpm dev
 | 运行 Node 测试 | `pnpm test` |
 | 在内存数据库中运行全部迁移、SQL 测试和业务回归 | `pnpm --dir apps/website test:journey` |
 | 生成 Next.js 路由类型并检查 TypeScript | `pnpm typecheck` |
-| 构建并预览生产版本 | `pnpm build`，然后运行 `pnpm start`。若开发服务已占用 3000 端口，可用 `PORT=3001 pnpm start`。 |
+| 构建并预览生产版本 | `pnpm build`，然后运行 `pnpm start`。生产服务读取环境变量 `PORT`，默认端口为 3000。本机预览可用 `PORT=6002 pnpm start --hostname 127.0.0.1`。 |
 
 `test:journey` 使用 PGlite 和模拟账号、支付及邮件服务。单独执行 [SQL 测试](supabase/tests/) 时也应使用隔离数据库。未指定 Vercel 环境或支付模式时，本地 `pnpm start` 默认使用正式支付模式。测试收银台前请确认[支付环境](#支付与对账)为 `test`。
 
@@ -29,13 +29,13 @@ pnpm dev
 
 | 用途 | 配置 |
 | --- | --- |
-| 网站地址 | `NEXT_PUBLIC_SITE_URL` 默认 `https://videomotif.com`。它决定 canonical、登录回调和支付返回地址。本地支付联调时设为 `http://localhost:3000`，预览环境填实际预览域名。 |
+| 网站地址 | `NEXT_PUBLIC_SITE_URL` 默认 `https://videomotif.com`。它决定 canonical、登录回调和支付返回地址。本地支付联调时设为 `http://127.0.0.1:6001`，预览环境填实际预览域名。 |
 | 联系方式与法律文本 | `NEXT_PUBLIC_CONTACT_EMAIL` 默认 `support@videomotif.com`，`NEXT_PUBLIC_LEGAL_ENTITY` 默认 `VideoMotif`。见 [隐私政策与服务条款文案](apps/website/src/content/legal/)。 |
 | Supabase Auth | `NEXT_PUBLIC_SUPABASE_URL`、`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`。启用 Google 和邮箱登录，注册确认、邮件登录模板均保留六位验证码 `{{ .Token }}`。 |
 | 服务端数据访问 | `SUPABASE_SERVICE_ROLE_KEY` 必须与上述 URL 属于同一项目。订单、提交、审核和动态收录依赖此密钥。提交失败时不会写入本地文件。 |
 | 搜索验证 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` 可填 Google Search Console 提供的 HTML 标签验证值。 |
 
-在 Supabase Auth 中允许各环境的 `/auth/callback`，例如 `http://localhost:3000/auth/callback`、`https://test.videomotif.com/auth/callback` 和 `https://videomotif.com/auth/callback`。开发时，登录会优先使用当前 localhost 或 127.0.0.1 的 HTTP 来源。Google OAuth 客户端使用 Supabase 提供的回调地址 `https://<project-ref>.supabase.co/auth/v1/callback`。
+在 Supabase Auth 中允许各环境的 `/auth/callback`，例如 `http://127.0.0.1:6001/auth/callback`、`https://test.videomotif.com/auth/callback` 和 `https://videomotif.com/auth/callback`。如果也使用 localhost，另将 `http://localhost:6001/auth/callback` 加入允许列表。开发时，登录会优先使用当前 localhost 或 127.0.0.1 的 HTTP 来源。Google OAuth 客户端使用 Supabase 提供的回调地址 `https://<project-ref>.supabase.co/auth/v1/callback`。
 
 `/login` 支持 Google、邮箱验证码和密码登录。首次设置或重置密码时，需在同一次请求中验证邮件验证码并提交至少 8 位的新密码。服务端只接受邮箱已验证的非匿名账号。访客提交表单收到 401 时，网页会在当前浏览器暂存一小时的草稿，登录返回后可恢复并再次提交。
 

@@ -1,4 +1,4 @@
-import { outputSummary } from "@/data/editor-limits";
+import { freePlatformLabel, outputSummary } from "@/data/editor-limits";
 import type { SoftwareEditor } from "@/data/software";
 import Link from "next/link";
 import { getOutboundRel, getOutboundUrl } from "@/data/affiliates";
@@ -42,6 +42,7 @@ export function DetailHero({ editor }: { editor: SoftwareEditor }) {
             <div className={`${mono} flex flex-wrap gap-1.5 text-ink-2`}>
               <Status value={editor.watermark} />
               <span className={pill}>{editor.pricingModel}</span>
+              {editor.freePlatforms?.length ? <span className={pill}>{freePlatformLabel(editor)}</span> : null}
               {editor.freeExportMax !== "Not verified" && (
                 <span className={pill}>{outputSummary(editor.freeExportMax)}</span>
               )}

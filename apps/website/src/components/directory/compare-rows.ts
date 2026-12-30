@@ -1,4 +1,4 @@
-import { platformLabel, supportLabel } from "@/data/editor-limits";
+import { freePlatformLabel, platformLabel, supportLabel } from "@/data/editor-limits";
 import type { ComparisonEditor } from "@/data/software-summary";
 
 export function selectedEditors(options: ComparisonEditor[], slugs: string[]) {
@@ -20,7 +20,7 @@ export const COMPARE_ROWS: {
     render: (ed) =>
       ed.limitedFreeAccess
         ? "Limited free account"
-        : ed.hasFreePlan === false ? "No (trial / paid)" : supportLabel(ed.hasFreePlan),
+        : ed.hasFreePlan === false ? "No (trial / paid)" : freePlatformLabel(ed) ?? supportLabel(ed.hasFreePlan),
   },
   { label: "Free output", render: (ed) => ed.freeExportMax },
   {
@@ -40,7 +40,7 @@ export const COMPARE_ROWS: {
     label: "Auto captions",
     render: (ed) => supportLabel(ed.autoCaptions),
   },
-  { label: "AI quota / limits", render: (ed) => ed.aiQuota },
+  { label: "AI and workflow notes", render: (ed) => ed.aiQuota === "Not specified" ? "—" : ed.aiQuota },
   {
     label: "Beginner friendly",
     render: (ed) => (ed.beginnerFriendly ? "Yes" : "Moderate / Pro"),

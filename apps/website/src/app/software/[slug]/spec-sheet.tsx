@@ -1,4 +1,4 @@
-import { platformLabel, supportLabel } from "@/data/editor-limits";
+import { freePlatformLabel, platformLabel, supportLabel } from "@/data/editor-limits";
 import type { SoftwareEditor } from "@/data/software";
 import Link from "next/link";
 import { getOutboundRel, getOutboundUrl } from "@/data/affiliates";
@@ -22,7 +22,7 @@ export function SpecSheet({
     ["Pricing model", editor.pricingModel],
     editor.limitedFreeAccess
       ? ["Free access", "Limited account"]
-      : ["Permanent free plan", supportLabel(editor.hasFreePlan)],
+      : ["Permanent free plan", freePlatformLabel(editor) ?? supportLabel(editor.hasFreePlan)],
     ["Free output", editor.freeExportMax],
     ["Watermark", editor.watermark],
     ["Account required", editor.accountRequired],
@@ -32,7 +32,7 @@ export function SpecSheet({
   const unconfirmed = specs
     .filter(([, value]) => value === "Not verified")
     .map(([key]) => key.toLowerCase());
-  if (editor.supports1080p === null) unconfirmed.push("1080p support");
+  if (editor.supports1080p === null && editor.supports4k !== true) unconfirmed.push("1080p support");
   if (editor.supports4k === null) unconfirmed.push("4K support");
   if (editor.aiEditing === null) unconfirmed.push("AI editing");
   if (editor.autoCaptions === null) unconfirmed.push("auto captions");

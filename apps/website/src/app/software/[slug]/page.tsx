@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? editor.detailIntro.summary
     : editor.freeExportMax === "No free plan"
       ? `${editor.name} pricing and supported devices. ${editor.tagline}`
-      : `Compare ${editor.name} plans on ${platformsList}. Check free access, output limits, watermarks and alternatives before you edit.`;
+      : `${editor.name} on ${platformsList}. ${editor.tagline}`;
   const description =
     rawDescription.length <= 158
       ? rawDescription

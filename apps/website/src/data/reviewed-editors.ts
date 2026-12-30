@@ -361,6 +361,7 @@ export const REVIEWED_EDITORS: SoftwareEditor[] = [
     ],
     alternatives: [
       "pinnacle-studio",
+      "ashampoo-movie-studio-pro-3",
       "magix-video-deluxe",
       "powerdirector"
     ],
@@ -490,6 +491,7 @@ export const REVIEWED_EDITORS: SoftwareEditor[] = [
     ],
     alternatives: [
       "corel-videostudio",
+      "nero-video",
       "powerdirector",
       "davinci-resolve"
     ],

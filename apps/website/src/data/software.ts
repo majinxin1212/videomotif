@@ -1,3 +1,20 @@
+import { REPLAY_AND_TRANSCRIPT_EDITORS } from "./replay-and-transcript-editors";
+import { PUBLISHING_VIDEO_EDITORS } from "./publishing-video-editors";
+import { DIALOGUE_AND_CLIP_EDITORS } from "./dialogue-and-clip-editors";
+import { PHONE_TIMELINE_EDITORS } from "./phone-timeline-editors";
+import { DESKTOP_TIMELINE_EDITORS } from "./desktop-timeline-editors";
+import { BROWSER_TIMELINE_EDITORS } from "./browser-timeline-editors";
+import { MOBILE_VIDEO_EDITORS } from "./mobile-video-editors";
+import { TIMELINE_AND_MOBILE_EDITORS } from "./timeline-and-mobile-editors";
+import { VIDEO_SHARING_TOOLS } from "./video-sharing-tools";
+import { AI_VIDEO_WORKFLOWS } from "./ai-video-workflows";
+import { ONLINE_VIDEO_MAKERS } from "./online-video-makers";
+import { MOTION_AND_VFX } from "./motion-and-vfx";
+import { ANIMATION_WORKFLOWS } from "./animation-workflows";
+import { TIMELINE_TOOLS } from "./timeline-tools";
+import { CONVERSION_TOOLS } from "./conversion-tools";
+import { CAPTION_EDITORS } from "./caption-editors";
+import { DESKTOP_RECORDERS } from "./desktop-recorders";
 import { ANIMATION_AND_CAPTURE } from "./animation-and-capture";
 import { MOTION_TOOLS } from "./motion-tools";
 import { PRODUCTION_TOOLS } from "./production-tools";
@@ -35,7 +52,18 @@ export type CategorySlug =
 export type PricingModel = "Free" | "Freemium" | "Paid" | "One-time" | "Membership available";
 
 export type WatermarkStatus =
+  | "Not applicable"
+  | "No watermark on Android"
+  | "No logo on templates"
+  | "B-roll preview watermark"
+  | "Trial reported clean"
+  | "No watermark in trial"
+  | "No watermark on paid plans"
+  | "Watermark reported on slideshows"
   | "None in sample"
+  | "No logo in reviewed path"
+  | "Reported clean"
+  | "Watermark reported"
   | "No logo in MP4 encoder"
   | "Not verified"
   | "None"
@@ -43,7 +71,55 @@ export type WatermarkStatus =
   | "Always on free"
   | "Trial only";
 
-export type FreeExportMax = "Project dimensions" | "4K excluded" | "No Studio download" | "4K recording" | "1080p recording" | "540p generation" | "720p generation" | "Tool dependent" | "No download" | "1080p upload" | "720p (no download)" | "480p" | "4K confirmed" | "No plan cap" | "Source resolution" | "4K" | "1080p" | "720p" | "Trial only" | "No free plan" | "Not verified";
+export type FreeExportMax =
+  | "1080p available"
+  | "540p preview"
+  | "Reported 360p preview"
+  | "720p regional offer"
+  | "1080p up to 10 min"
+  | "Reported 4K"
+  | "Reported 4K excluded"
+  | "Reported 720p generation"
+  | "Reported 4K One-Tap"
+  | "HD excluded"
+  | "Encoder dependent"
+  | "Reported 480p"
+  | "Reported 480p on Android"
+  | "HD recording excluded"
+  | "HD (unspecified)"
+  | "Reported 720p"
+  | "Reported 1080p on Android"
+  | "Reported 720p for slideshows"
+  | "Reported 720p in tutorial"
+  | "Reported 1080p"
+  | "Subtitle file"
+  | "Project dimensions"
+  | "4K excluded"
+  | "No Studio download"
+  | "4K recording"
+  | "2K recording"
+  | "1080p recording"
+  | "720p recording"
+  | "540p generation"
+  | "720p generation"
+  | "Credit packs"
+  | "Tool dependent"
+  | "No download"
+  | "1080p upload"
+  | "720p (no download)"
+  | "576p"
+  | "480p"
+  | "4K in sample"
+  | "4K confirmed"
+  | "4K on compatible devices"
+  | "No plan cap"
+  | "Source resolution"
+  | "4K"
+  | "1080p"
+  | "720p"
+  | "Trial only"
+  | "No free plan"
+  | "Not verified";
 
 export type AccountRequirement = "Not needed in sample" | "Not verified" | "No" | "Optional" | "Yes";
 
@@ -93,6 +169,7 @@ export interface SoftwareEditor {
   detailIntro?: {
     seoTitle?: string;
     overviewHeading?: string;
+    editingTip?: string;
     summary: string;
     link: { href: string; label: string };
     pricingHeading?: string;
@@ -103,6 +180,7 @@ export interface SoftwareEditor {
   bestFor: string;
   notFor: string;
   platforms: Platform[];
+  freePlatforms?: Platform[];
   appleSiliconOnly?: boolean;
   categories: CategorySlug[];
   pricingModel: PricingModel;
@@ -428,7 +506,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Pricing and free export limits differ by region and platform",
       "Less suited for complex long-form color grading or offline archival projects",
     ],
-    alternatives: ["davinci-resolve", "clipchamp", "kdenlive", "instagram-edits", "alight-motion"],
+    alternatives: ["davinci-resolve", "vlog-star", "vidma-cut", "media-io", "clipchamp", "kdenlive", "instagram-edits", "alight-motion"],
     compareHref: "/compare/capcut-vs-davinci-resolve",
     faqs: [
       {
@@ -582,7 +660,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Early cancellation fees apply on annual-billed-monthly plans",
       "Heavy system requirements for complex 4K multi-track timelines",
     ],
-    alternatives: ["adobe-after-effects", "davinci-resolve", "final-cut-pro", "descript", "adobe-express", "avid-media-composer", "adobe-firefly"],
+    alternatives: ["adobe-after-effects", "autopod", "firecut", "davinci-resolve", "final-cut-pro", "descript", "adobe-express", "avid-media-composer", "adobe-media-encoder", "adobe-firefly"],
     requirements: {
       heading: "Adobe Premiere Pro system requirements",
       rows: [
@@ -867,7 +945,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     supports1080p: true,
     supports4k: true,
     watermark: "None",
-    watermarkConditions: "Never adds a watermark.",
+    watermarkConditions: "iMovie leaves its logo off shared movies. A title or theme graphic visible in the timeline will still appear in the file.",
     accountRequired: "No",
     browserSupported: false,
     aiEditing: false,
@@ -921,7 +999,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Mac version is locked to 16:9 widescreen (awkward for vertical 9:16 Shorts)",
       "No built-in auto captions and limited to two video tracks",
     ],
-    alternatives: ["clipchamp", "davinci-resolve", "capcut", "gopro-quik"],
+    alternatives: ["clipchamp", "perfect-video", "vixer", "videorama", "videoshop", "davinci-resolve", "capcut", "gopro-quik"],
     faqs: [
       {
         question: "Why is 4K missing after I added a 1080p intro on Mac?",
@@ -1057,7 +1135,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Free tier caps exports at 1080p (4K requires Premium / Microsoft 365)",
       "Best browser experience is limited to Chromium browsers (Chrome / Edge)",
     ],
-    alternatives: ["canva", "capcut", "shotcut", "google-vids"],
+    alternatives: ["canva", "vimeo-video-editor", "mastershot-studio", "flixier", "capcut", "shotcut", "google-vids"],
     faqs: [
       {
         question: "Does Clipchamp upload my original videos?",
@@ -1212,7 +1290,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Many attractive templates and stock assets are Pro-only",
       "Requires uploading footage to Canva's cloud and logging into an account",
     ],
-    alternatives: ["clipchamp", "veed", "capcut", "animoto"],
+    alternatives: ["promo-com", "placeit-video-maker", "clipfly", "visme", "powtoon", "clipchamp", "veed", "capcut", "animoto"],
     faqs: [
       {
         question: "What else can I use to caption a short product video?",
@@ -1357,7 +1435,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Paid tiers are relatively expensive compared to desktop one-time editors",
       "Requires uploading footage to the cloud before exporting",
     ],
-    alternatives: ["clipchamp", "descript", "canva", "flexclip"],
+    alternatives: ["submagic", "typito", "headliner", "captions-ai", "clipchamp", "descript", "canva", "flexclip"],
     faqs: [
       {
         question: "Can I use VEED Free for a long interview?",
@@ -1486,7 +1564,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Not built for intricate multi-layer VFX or pro color grading",
       "Relies on cloud sync and monthly transcription hour quotas",
     ],
-    alternatives: ["adobe-premiere", "veed", "davinci-resolve"],
+    alternatives: ["wisecut", "vrew", "gling", "pictory", "adobe-premiere", "veed", "davinci-resolve"],
     faqs: [
       {
         question: "Can I undo or restore words I delete in Descript?",
@@ -1610,7 +1688,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "AI Credits and Creative Assets add-ons can make true cost confusing",
       "Perpetual license only covers the current major version on one OS",
     ],
-    alternatives: ["premiere-elements", "davinci-resolve", "capcut", "clipchamp"],
+    alternatives: ["premiere-elements", "beecut", "davinci-resolve", "capcut", "clipchamp"],
     faqs: [
       {
         question: "Is Filmora a one-time purchase?",
@@ -1678,7 +1756,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     supports1080p: true,
     supports4k: true,
     watermark: "None",
-    watermarkConditions: "Never adds a watermark.",
+    watermarkConditions: "Kdenlive exports without a publisher logo. If timecode appears over a render, check the overlay settings on the render job.",
     accountRequired: "No",
     browserSupported: false,
     aiEditing: false,
@@ -1733,7 +1811,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Setting up local Whisper subtitles takes extra initial steps",
       "No built-in social templates or mobile companion app",
     ],
-    alternatives: ["lightworks", "shotcut", "davinci-resolve", "clipchamp"],
+    alternatives: ["flowblade", "cinelerra-gg", "olive-video-editor", "lightworks", "shotcut", "davinci-resolve", "clipchamp"],
     faqs: [
       {
         question: "Why did Kdenlive subtitle only part of my interview?",
@@ -1804,7 +1882,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     supports1080p: true,
     supports4k: true,
     watermark: "None",
-    watermarkConditions: "Never adds a watermark.",
+    watermarkConditions: "Shotcut adds no automatic brand to exported video. A text filter on the output track can affect every clip.",
     accountRequired: "No",
     browserSupported: false,
     aiEditing: false,
@@ -1859,7 +1937,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Fewer built-in animated titles and templates than CapCut or Canva",
       "Complex multi-track projects are smoother in Kdenlive or DaVinci Resolve",
     ],
-    alternatives: ["kdenlive", "clipchamp", "imovie", "handbrake"],
+    alternatives: ["pitivi", "kdenlive", "clipchamp", "imovie", "handbrake"],
     faqs: [
       {
         question: "Why does the Shotcut preview look softer than my source?",
@@ -2114,7 +2192,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Advanced AI tools and effects require Pro",
       "Mobile-only — no desktop or browser editor",
     ],
-    alternatives: ["funimate", "capcut", "vn-video-editor", "kinemaster"],
+    alternatives: ["vita-video-editor", "video-guru", "youcut", "funimate", "capcut", "vn-video-editor", "kinemaster"],
     faqs: [
       {
         question: "Which alternative connects editing with Reels insights?",
@@ -2235,7 +2313,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Steeper learning curve than template-driven mobile apps",
       "No built-in trending social templates or cloud AI caption suite",
     ],
-    alternatives: ["imovie", "final-cut-pro", "capcut"],
+    alternatives: ["imovie", "filmmaker-pro", "final-cut-pro", "capcut"],
     faqs: [
       {
         question: "Is LumaFusion free?",
@@ -2354,7 +2432,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Many assets and AI tools require Premium",
       "Mobile-only with no desktop companion editor",
     ],
-    alternatives: ["lumafusion", "vn-video-editor", "inshot", "capcut"],
+    alternatives: ["videoleap", "lumafusion", "vn-video-editor", "inshot", "capcut"],
     faqs: [
       {
         question: "Do I need KineMaster Premium to test a picture-in-picture edit?",
@@ -2478,7 +2556,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Precise keyframe adjustments can be fiddly on a small screen",
       "VN Pro and additional credits cost extra",
     ],
-    alternatives: ["splice", "capcut", "inshot", "kinemaster"],
+    alternatives: ["vivavideo", "vllo", "splice", "capcut", "inshot", "kinemaster"],
     faqs: [
       {
         question: "Do I need VN Pro to export without a watermark?",
@@ -2554,6 +2632,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     freePlanSummary:
       "Close the subscription offer with the X to edit without a trial. Saving a project with Pro features requires an active trial or subscription.",
     freeExportMax: "Not verified",
+    outputNote: "Try saving the shortest cut first. The save screen shows which settings require a subscription on your device.",
     supports1080p: null,
     supports4k: null,
     watermark: "Not verified",
@@ -2616,7 +2695,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Pro tools can trigger a subscription prompt when saving",
       "Fewer advanced color, keyframe, and multi-track tools than VN or LumaFusion",
     ],
-    alternatives: ["vn-video-editor", "inshot", "capcut"],
+    alternatives: ["videoshow", "vn-video-editor", "inshot", "capcut"],
     faqs: [
       {
         question: "Is Splice free to export without a watermark?",
@@ -2641,6 +2720,29 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
   },
 ];
 
+// These entries use editorial information cards rather than product screenshots.
+const INFO_CARD_EDITORS: SoftwareEditor[] = [
+  ...REPLAY_AND_TRANSCRIPT_EDITORS,
+  ...PUBLISHING_VIDEO_EDITORS,
+  ...DIALOGUE_AND_CLIP_EDITORS,
+  ...PHONE_TIMELINE_EDITORS,
+  ...DESKTOP_TIMELINE_EDITORS,
+  ...BROWSER_TIMELINE_EDITORS,
+  ...MOBILE_VIDEO_EDITORS,
+  ...TIMELINE_AND_MOBILE_EDITORS,
+  ...VIDEO_SHARING_TOOLS,
+  ...AI_VIDEO_WORKFLOWS,
+  ...ONLINE_VIDEO_MAKERS,
+  ...MOTION_AND_VFX,
+  ...ANIMATION_WORKFLOWS,
+  ...TIMELINE_TOOLS,
+  ...CONVERSION_TOOLS,
+  ...CAPTION_EDITORS,
+  ...DESKTOP_RECORDERS,
+];
+
+export const INFO_CARD_SLUGS: ReadonlySet<string> = new Set(INFO_CARD_EDITORS.map(editor => editor.slug));
+
 export const SOFTWARE_LIST: SoftwareEditor[] = [
   ...CORE_SOFTWARE_LIST,
   ...EXTRA_SOFTWARE_LIST,
@@ -2655,6 +2757,7 @@ export const SOFTWARE_LIST: SoftwareEditor[] = [
   ...MOTION_TOOLS,
   ...ANIMATION_AND_CAPTURE,
   ...REVIEWED_EDITORS,
+  ...INFO_CARD_EDITORS,
 ];
 
 export const SOFTWARE_BY_SLUG: Record<string, SoftwareEditor> =

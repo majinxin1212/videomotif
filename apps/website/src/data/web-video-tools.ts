@@ -247,6 +247,7 @@ export const WEB_VIDEO_TOOLS: SoftwareEditor[] = [
     hasFreePlan: true,
     freePlanSummary: "Video to GIF lists a 200 MB upload limit. Select Local processing before choosing a file to convert in the browser. If you leave the range blank, the converter uses the first five seconds.",
     freeExportMax: "Tool dependent",
+    outputNote: "For a small GIF, resize the picture before reducing the frame rate so that quick cursor movements remain legible.",
     supports1080p: null,
     supports4k: null,
     verificationNote: "Local GIF export checked",

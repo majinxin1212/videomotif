@@ -32,7 +32,7 @@ export interface SoftwareCategoryDefinition {
 export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
   {
     slug: "professional-video-editors",
-    updatedAt: "2026-12-29",
+    updatedAt: "2026-12-30",
     label: "Professional video tools",
     menuDescription: "Multi-track timeline, color & audio",
     seoTitle: "Best Professional Video Editing Software | VideoMotif",
@@ -67,7 +67,7 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
   },
   {
     slug: "ai-video-generators",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-30",
     choices: {
       heading: "What are you starting with?",
       options: [
@@ -128,7 +128,7 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
   },
   {
     slug: "screen-recorders",
-    updatedAt: "2026-12-29",
+    updatedAt: "2026-12-30",
     choices: {
       heading: "Which is the best screen recorder for Mac?",
       options: [
@@ -191,7 +191,7 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
   },
   {
     slug: "mobile-video-editors",
-    updatedAt: "2026-12-29",
+    updatedAt: "2026-12-30",
     choices: {
       heading: "Which is the best free video editing app for iPhone?",
       options: [
@@ -266,7 +266,7 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
   },
   {
     slug: "open-source-video-editors",
-    updatedAt: "2026-12-29",
+    updatedAt: "2026-12-30",
     label: "Open Source Video Tools",
     menuDescription: "Editing, capture and local processing",
     seoTitle: "Open Source Video Editors and Tools | VideoMotif",
@@ -300,7 +300,7 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
   },
   {
     slug: "mac-video-editors",
-    updatedAt: "2026-12-29",
+    updatedAt: "2026-12-30",
     choices: {
       heading: "Best free video editing software for Mac by project",
       options: [
@@ -375,7 +375,7 @@ export const SOFTWARE_CATEGORIES: SoftwareCategoryDefinition[] = [
   },
   {
     slug: "windows-video-editors",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-30",
     choices: {
       heading: "Best free video editing software for Windows 11 by PC",
       options: [

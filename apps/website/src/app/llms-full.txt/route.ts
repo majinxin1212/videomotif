@@ -1,4 +1,4 @@
-import { platformLabel, supportLabel, verificationLabel } from "@/data/editor-limits";
+import { freePlatformLabel, exportSources, resolutionSummary, platformLabel, supportLabel, verificationLabel } from "@/data/editor-limits";
 import { site } from "@/config/site";
 import { BEST_PICK_COLLECTIONS } from "@/data/collections";
 import { getBestStoreRating, formatRatingCount } from "@/data/market-ratings";
@@ -53,13 +53,18 @@ ${facts}`;
     const ratingLine = rating
       ? `${rating.rating.toFixed(1)}/5 (${formatRatingCount(rating.ratingCount)} ratings on ${rating.store === "app-store" ? "App Store" : "Google Play"})`
       : "No store rating recorded";
+    const notes = [
+      ed.detailIntro?.editingTip && `- Editing tip: ${ed.detailIntro.editingTip}`,
+      ed.aiQuota && ed.aiQuota !== "Not specified" && `- ${ed.aiEditing === true || ed.autoCaptions === true ? "AI and workflow notes" : "Workflow notes"}: ${ed.aiQuota}`,
+    ].filter(Boolean).join("\n");
     const sample = ed.sampleExport;
     const sampleText = sample
       ? [`Sample export (${sample.date}, ${sample.environment}): ${sample.workflow}. ${sample.result}`,
           ...sample.files.map(file => `[${file.label}](${canonicalUrl("/export-tests/" + file.name)})`),
         ].join("\n")
       : "";
-    const evidence = [...(ed.watermarkSources ?? []), ...(ed.outputSources ?? [])]
+    const resolutions = resolutionSummary(ed);
+    const evidence = exportSources(ed)
       .map(({ href, label }) => `  - [${label}](${href})`)
       .join("\n");
     const tiers = ed.pricingTiers
@@ -75,20 +80,19 @@ ${facts}`;
     return `### ${ed.name}
 Profile URL: ${canonicalUrl(`/software/${ed.slug}`)}
 Official URL: ${ed.officialUrl}
-Verification: ${verificationLabel(ed.testStatus)} (Checked: ${ed.checkedAt}, Source: ${ed.sourceUrl})${ed.verificationNote ? " " + ed.verificationNote : ""}
+Verification: ${verificationLabel(ed)} (Checked: ${ed.checkedAt}, Source: ${ed.sourceUrl})${ed.verificationNote ? " " + ed.verificationNote : ""}
 ${sampleText ? sampleText + "\n" : ""}Tagline: ${ed.tagline}
 Best For: ${ed.bestFor}
 Skip If: ${ed.notFor}
 Specs:
 - Platforms: ${ed.platforms.map(p => platformLabel(p, ed.appleSiliconOnly)).join(", ")}
 - Pricing Model: ${ed.pricingModel}
-- ${ed.limitedFreeAccess ? "Free access: Limited account" : `Permanent Free Plan: ${supportLabel(ed.hasFreePlan)}`} (${ed.freePlanSummary})
-- Free output: ${ed.freeExportMax}${ed.outputNote ? " — " + ed.outputNote : ""}
-- Across all plans and modes (1080p: ${supportLabel(ed.supports1080p)}, 4K: ${supportLabel(ed.supports4k)})
+- ${ed.limitedFreeAccess ? "Free access: Limited account" : `Permanent Free Plan: ${freePlatformLabel(ed) ?? supportLabel(ed.hasFreePlan)}`} (${ed.freePlanSummary})
+- Free output: ${ed.freeExportMax}${ed.outputNote ? " — " + ed.outputNote : ""}${resolutions ? `\n- Across all plans and modes (${resolutions})` : ""}
 - Watermark Status: ${ed.watermark} — ${ed.watermarkConditions}${evidence ? "\n- Output and watermark sources\n" + evidence : ""}
 - Account Required: ${ed.accountRequired}
 - Browser Version Available: ${ed.browserSupported ? "Yes" : "No"}
-- AI Editing & Auto Captions: AI=${supportLabel(ed.aiEditing)}, Auto-Captions=${supportLabel(ed.autoCaptions)} (${ed.aiQuota})
+- AI Editing & Auto Captions: AI=${supportLabel(ed.aiEditing)}, Auto-Captions=${supportLabel(ed.autoCaptions)}${notes ? "\n" + notes : ""}
 - Store Rating: ${ratingLine}
 Pricing Tiers:
 ${tiers}

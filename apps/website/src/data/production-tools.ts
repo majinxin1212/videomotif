@@ -317,7 +317,7 @@ export const PRODUCTION_TOOLS: SoftwareEditor[] = [
     ],
     pros: ["Stream copy avoids an extra encode.", "Commands can be reused across files.", "Media can stay on your computer."],
     cons: ["Builds differ in available encoders.", "Default stream selection can omit extra languages.", "Exact cuts may require encoding."],
-    alternatives: ["cloudconvert", "handbrake", "shutter-encoder", "losslesscut", "shotcut"],
+    alternatives: ["cloudconvert", "handbrake", "shutter-encoder", "losslesscut", "shotcut", "subtitle-edit"],
     faqs: [
       { question: "Why is ffmpeg not recognized on Windows or Mac?", answer: "Locate ffmpeg.exe or the macOS executable. Run it by full path first. If that works, add the containing directory to PATH and reopen the terminal. A source archive requires compilation.", link: { href: "https://ffmpeg.org/download.html", label: "Find compiled builds" } },
       { question: "Why did the second audio language disappear?", answer: "Automatic selection can choose only one audio stream. For a file with compatible tracks, add -map 0:v:0 -map 0:a before -c copy to include the first video and all audio tracks from input zero.", link: { href: ffDocs + "#Stream-selection", label: "Read stream selection rules" } },
@@ -378,7 +378,7 @@ export const PRODUCTION_TOOLS: SoftwareEditor[] = [
       "Play the result on a loop to catch changing edges. Save the preferred take and inspect the downloaded dimensions and branding.",
     ],
     pros: ["Daily credits suit occasional experiments.", "Basic permits two simultaneous jobs.", "Separate plan limits make resolution upgrades easy to compare."],
-    cons: ["Basic tops out at 540p generation.", "Unused daily credits expire.", "Annual subscription prices require an upfront payment."],
+    cons: ["Basic tops out at 540p generation.", "PixVerse daily credits do not roll over.", "Annual subscription prices require an upfront payment."],
     alternatives: ["seedance-2-0", "google-flow", "kling-ai", "runway"],
     faqs: [
       { question: "Can I save 30 free credits for two days and spend 60?", answer: "No. The daily balance refreshes at midnight UTC. Check your local time before starting a session near the reset.", link: { href: "https://docs.pixverse.ai/FAQ-Subscriptions-Billing-45723f6092f740bca8f0209878440ca1", label: "See PixVerse billing rules" } },

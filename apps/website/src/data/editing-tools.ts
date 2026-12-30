@@ -285,7 +285,7 @@ export const EDITING_TOOLS: SoftwareEditor[] = [
     ],
     pros: ["Ongoing learning edition", "Shared storage workflows", "Script and dialogue tools on Ultimate"],
     cons: ["First has project restrictions", "Edition-specific collaboration features", "Setup takes coordination across machines"],
-    alternatives: ["adobe-premiere", "davinci-resolve", "vegas-pro", "final-cut-pro"],
+    alternatives: ["edius", "adobe-premiere", "davinci-resolve", "vegas-pro", "final-cut-pro"],
     faqs: [
       { question: "Can First deliver an AAF to a sound editor?", answer: "Avid’s comparison lists AAF export for the paid editions and leaves First out. A reference movie lets the sound editor watch the cut, but it does not transfer individual audio edits. Confirm the delivery format and test a short sequence with the receiving system before committing to First.", link: { href: "https://www.avid.com/media-composer/comparison", label: "Compare Avid export formats" } },
       { question: "Can two editors exchange First bins?", answer: "For new First 2026.8 bins, Avid documents a handoff to Standard, Ultimate and Enterprise. Test a copy with linked media before assuming the reverse direction also works. For older First projects, reopen them in their original version.", link: { href: "https://kb.avid.com/pkb/articles/en_US/Knowledge/MC-First-2026-8-Project-and-Bin-Compatibility", label: "Avid’s First project compatibility guidance" } },

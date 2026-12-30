@@ -1,4 +1,4 @@
-import { canRenderFree4K } from "@/data/editor-limits";
+import { canRenderFree4K, hasCleanExport } from "@/data/editor-limits";
 import type { DirectoryEditor } from "@/data/software-summary";
 import type { Platform } from "@/data/software";
 import { compareDefaultDirectoryOrder } from "@/data/featured";
@@ -100,8 +100,9 @@ export function filterDirectory(
       if (!haystack.includes(q)) return false;
     }
     if (platform && !ed.platforms.includes(platform as Platform)) return false;
-    if (freeOnly && !ed.hasFreePlan) return false;
-    if (noWatermark && ed.watermark !== "None") return false;
+    if (freeOnly && (!ed.hasFreePlan || ed.freeExportMax === "Credit packs")) return false;
+    if (freeOnly && platform && ed.freePlatforms && !ed.freePlatforms.includes(platform as Platform)) return false;
+    if (noWatermark && !hasCleanExport(ed.watermark, platform)) return false;
     if (export4k && !canRenderFree4K(ed.freeExportMax, ed.supports4k) && !ed.supports4k) return false;
     if (export4k && freeOnly && !canRenderFree4K(ed.freeExportMax, ed.supports4k)) return false;
     if (noAccount && ed.accountRequired !== "No") return false;
@@ -117,13 +118,13 @@ export function filterCategory(
   editors: DirectoryEditor[],
   filters: DirectoryFilterState,
 ) {
-  const { activeCategory, export4k } = resolveDirectoryFilters(filters);
+  const { activeCategory, export4k, platform } = resolveDirectoryFilters(filters);
   const categoryObj =
     DIRECTORY_CATEGORIES.find((c) => c.id === activeCategory) ??
     DIRECTORY_CATEGORIES[0];
 
   return editors.filter((ed) => {
-    if (!categoryObj.match(ed)) return false;
+    if (!categoryObj.match(ed, platform)) return false;
     if (
       export4k &&
       activeCategory === "free-clean" &&

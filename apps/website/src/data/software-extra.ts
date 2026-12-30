@@ -38,7 +38,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
     supports1080p: true,
     supports4k: true,
     watermark: "None",
-    watermarkConditions: "Never adds a watermark.",
+    watermarkConditions: "OBS records the composed scene without an OBS logo. Hide a sponsor image in Sources if you need a clean recording.",
     accountRequired: "No",
     browserSupported: false,
     aiEditing: false,
@@ -88,7 +88,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
       "Initial audio routing and encoder settings have a learning curve",
       "No built-in cloud sharing links like Loom",
     ],
-    alternatives: ["restream", "loom", "camtasia", "screen-studio", "medal", "streamyard"],
+    alternatives: ["restream", "loom", "camtasia", "screen-studio", "medal", "streamyard", "streamlabs-desktop", "vokoscreenng", "bandicam"],
     requirements: {
       heading: "OBS Studio system requirements for recording",
       rows: [
@@ -259,7 +259,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
       "Not designed for multi-track timeline or creative B-roll editing",
       "Best AI features require the higher Business + AI tier",
     ],
-    alternatives: ["screencastify", "obs-studio", "screen-studio", "descript", "screenpal", "screenity", "google-vids"],
+    alternatives: ["vimeo-record", "zoom-clips", "zight", "screencastify", "obs-studio", "screen-studio", "descript", "screenpal", "screenity", "google-vids"],
     faqs: [
       {
         question: "Does archiving a Loom video free up a Starter slot?",
@@ -390,7 +390,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
       "Trial exports carry a prominent watermark",
       "Less suited for cinematic color grading or heavy VFX",
     ],
-    alternatives: ["snagit", "screen-studio", "obs-studio", "descript", "screenflow"],
+    alternatives: ["snagit", "luxea-free-video-editor", "screen-studio", "obs-studio", "descript", "screenflow"],
     faqs: [
       {
         question: "What if I only need to record one short tutorial?",
@@ -634,7 +634,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
       "Credit burn rate can climb quickly on high-resolution iterations",
       "Not a replacement for a full multi-track NLE like Resolve or Premiere",
     ],
-    alternatives: ["luma-ai", "invideo-ai", "heygen", "veed", "google-flow", "adobe-firefly"],
+    alternatives: ["krea-ai", "pika", "luma-ai", "invideo-ai", "heygen", "veed", "google-flow", "adobe-firefly"],
     faqs: [
       {
         question: "Why do Gen-4 Turbo estimates differ between Runway pages?",
@@ -758,7 +758,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
       "Works best on spoken/talking-head content rather than cinematic B-roll",
       "Credit-based minute limits require monitoring for high-volume channels",
     ],
-    alternatives: ["descript", "capcut", "veed", "streamladder"],
+    alternatives: ["vizard", "choppity", "descript", "capcut", "veed", "streamladder"],
     faqs: [
       {
         question: "What should I check before publishing a suggested highlight?",
@@ -886,7 +886,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
       "4K export requires the Team tier",
       "Not meant for editing real camera footage on a multi-track timeline",
     ],
-    alternatives: ["synthesia", "invideo-ai", "runway", "descript"],
+    alternatives: ["hedra", "synthesia", "invideo-ai", "runway", "descript"],
     faqs: [
       {
         question: "Does HeyGen remove the watermark on the Creator plan?",
@@ -1007,7 +1007,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
       "Less manual timeline control than CapCut, Clipchamp, or Resolve",
       "Generative AI scenes consume extra credits on higher workflows",
     ],
-    alternatives: ["runway", "heygen", "veed"],
+    alternatives: ["vadoo-ai", "runway", "heygen", "veed"],
     faqs: [
       {
         question: "Why check export settings before generating a full video?",
@@ -1218,7 +1218,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
     supports1080p: true,
     supports4k: true,
     watermark: "None",
-    watermarkConditions: "Never adds a watermark.",
+    watermarkConditions: "OpenShot does not insert a logo during export. Check the upper video tracks for transparent images if a graphic covers the edit.",
     accountRequired: "No",
     browserSupported: false,
     aiEditing: false,
@@ -1267,7 +1267,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
       "No built-in auto captions or AI editing tools",
       "Smaller effects and color grading toolset than Kdenlive or Resolve",
     ],
-    alternatives: ["vsdc", "shotcut", "kdenlive", "clipchamp"],
+    alternatives: ["videopad", "minitool-moviemaker", "vsdc", "shotcut", "kdenlive", "clipchamp"],
     requirements: {
       heading: "OpenShot system requirements",
       rows: [
@@ -1357,7 +1357,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
     supports1080p: true,
     supports4k: true,
     watermark: "None",
-    watermarkConditions: "Never adds a watermark.",
+    watermarkConditions: "Blender leaves its brand off rendered frames. The metadata stamp option can put the filename or frame number on the image.",
     accountRequired: "No",
     browserSupported: false,
     aiEditing: false,
@@ -1406,7 +1406,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
       "VSE lacks modern NLE conveniences like auto captions and magnetic timelines",
       "Render setup requires configuring FFmpeg container/codec settings",
     ],
-    alternatives: ["davinci-resolve", "kdenlive", "shotcut"],
+    alternatives: ["cinema-4d", "houdini", "natron", "davinci-resolve", "kdenlive", "shotcut"],
     faqs: [
       {
         question: "Do I need to learn 3D modeling to cut a video in Blender?",

@@ -5,7 +5,7 @@
  * Example: node apps/website/scripts/verify-gsc.mjs http://localhost:3015
  */
 
-const baseUrl = (process.argv[2] || "http://localhost:3000").replace(/\/$/, "");
+const baseUrl = (process.argv[2] || `http://127.0.0.1:${process.env.PORT || 6001}`).replace(/\/$/, "");
 
 let failed = 0;
 

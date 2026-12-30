@@ -27,8 +27,12 @@ async function loadListings<T extends { official_url: string }>(
   }
 }
 
+export function isListingSlug(slug: string) {
+  return typeof slug === "string" && slug.length <= 80 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug);
+}
+
 export const requirePublishedListings = cache(async (slug: string) => {
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || slug.length > 80) return [];
+  if (!isListingSlug(slug)) return [];
   return loadListings<Listing>(
     cardFields + ",published_at,description,pricing_url",
     slug,

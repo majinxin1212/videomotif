@@ -1,4 +1,4 @@
-import { freeExportBadge, platformLabel } from "@/data/editor-limits";
+import { freeAccessBadge, platformLabel } from "@/data/editor-limits";
 import type { SoftwareEditor } from "@/data/software";
 import Link from "next/link";
 import { getOutboundRel, getOutboundUrl } from "@/data/affiliates";
@@ -23,10 +23,7 @@ export function Alternatives({
     <section id="alternatives" className={`${frame} scroll-mt-32 pt-4`}>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2>Top {editor.name} Alternatives</h2>
-          <p className="text-ink-2">
-            Compare export limits and pricing across the closest replacements.
-          </p>
+          <h2>{editor.name} Alternatives and Related Tools</h2>
         </div>
         <Link
           href={
@@ -92,11 +89,13 @@ function Alternative({ editor }: { editor: SoftwareEditor }) {
             className={`${mono} text-right uppercase text-ink-muted`}
           >
             {editor.hasFreePlan
-              ? freeExportBadge(editor.freeExportMax, editor.limitedFreeAccess)
+              ? freeAccessBadge(editor)
               : editor.pricingModel}
           </span>
         </div>
-        <p className="line-clamp-2 text-ink-2">{editor.tagline}</p>
+        <p className="text-sm text-ink-2">
+          {editor.hasFreePlan && `${editor.pricingModel} · `}{editor.keyFeatures.slice(0, 2).map(feature => feature.title).join(" · ")}
+        </p>
         <div className={`${mono} flex flex-wrap gap-1.5 pt-1 text-ink-2`}>
           {tags.map((t) => (
             <span

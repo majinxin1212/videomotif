@@ -42,7 +42,10 @@ test("partial listing read returns retryable 503 without an incomplete sitemap, 
   t.mock.method(globalThis, "fetch", async (url) => {
     const u = new URL(url);
     assert.equal(u.host, "db.invalid");
-    if (!fail) return Response.json([row]);
+    if (!fail) return Response.json([
+      row, row, { ...row, slug: "convertio" }, { ...row, slug: "bad--slug" },
+      { ...row, slug: "a".repeat(81) },
+    ]);
     if (u.searchParams.get("offset") === "0")
       return Response.json(Array(500).fill(row));
     return new Response("unavailable", { status: 400 });
@@ -56,7 +59,9 @@ test("partial listing read returns retryable 503 without an incomplete sitemap, 
   const ok = await sitemap();
   assert.equal(ok.status, 200);
   const xml = await ok.text();
-  assert.match(xml, /software\/qa-recovered/);
+  assert.equal(xml.match(/software\/qa-recovered<\/loc>/g)?.length, 1);
+  assert.equal(xml.match(/software\/convertio<\/loc>/g)?.length, 1);
+  assert.doesNotMatch(xml, /bad--slug|a{81}/);
   assert.equal(xml.match(/\/pricing<\/loc>/g)?.length, 1);
   assert.doesNotMatch(xml, /\/advertise<\/loc>/);
 });

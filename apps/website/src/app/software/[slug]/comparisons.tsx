@@ -18,10 +18,6 @@ export function Comparisons({
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2>{editor.name} Head-to-Head Comparisons</h2>
-          <p className="text-ink-2">
-            Side-by-side export limits, watermark rules, and 3-year cost
-            verdicts.
-          </p>
         </div>
         <Link
           href={localePath("/compare")}

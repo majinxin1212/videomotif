@@ -1,4 +1,4 @@
-import { outputSummary, supportLabel, verificationLabel } from "@/data/editor-limits";
+import { freePlatformLabel, exportSources, resolutionSummary, outputSummary, supportLabel, verificationLabel } from "@/data/editor-limits";
 import Link from "next/link";
 import { localePath } from "@/lib/i18n";
 import type { SoftwareEditor } from "@/data/software";
@@ -61,44 +61,47 @@ export function Overview({ editor }: { editor: SoftwareEditor }) {
 }
 
 export function ExportLimits({ editor }: { editor: SoftwareEditor }) {
-  const resolutions = [
-    editor.supports1080p !== null && `1080p: ${supportLabel(editor.supports1080p)}`,
-    editor.supports4k !== null && `4K: ${supportLabel(editor.supports4k)}`,
-  ].filter(Boolean).join(" · ");
+  const resolutions = resolutionSummary(editor);
+  const sources = exportSources(editor);
   const features = [
     editor.aiEditing !== null && `AI editing: ${supportLabel(editor.aiEditing)}`,
     editor.autoCaptions !== null && `Auto captions: ${supportLabel(editor.autoCaptions)}`,
   ].filter(Boolean).join(" · ");
-  const limits: [string, string, string, SoftwareEditor["outputSources"]?, string?][] = [
+  const tip = editor.detailIntro?.editingTip;
+  const quota = editor.aiQuota === "Not specified" ? "" : editor.aiQuota;
+  const limits: [string, string, string, string?][] = [
     [
       "Free access",
       editor.hasFreePlan === null
         ? ""
         : editor.limitedFreeAccess
           ? "Limited free account"
-          : editor.hasFreePlan ? "Free tier available" : "No permanent free plan",
+          : editor.hasFreePlan ? freePlatformLabel(editor) ?? "Free tier available" : "No permanent free plan",
       editor.freePlanSummary,
     ],
     [
       "Watermarks",
       editor.watermark === "Not verified" ? "" : watermarkLabel(editor.watermark),
       editor.watermarkConditions,
-      editor.watermarkSources,
     ],
     [
       "Output limits",
       editor.freeExportMax === "Not verified" ? "" : outputSummary(editor.freeExportMax),
-      resolutions ? `Across all plans and modes · ${resolutions}` : editor.outputNote ? "" : "Check the available resolution in the export menu before committing to a project.",
-      editor.outputSources,
+      resolutions ? `Across all plans and modes · ${resolutions}` : "",
       editor.outputNote,
     ],
-    ["AI features & quota", features, editor.aiQuota],
+    [
+      editor.aiEditing || editor.autoCaptions ? "AI and workflow notes" : "Workflow notes",
+      features,
+      quota || tip || "",
+      quota ? tip : undefined,
+    ],
   ];
   return (
     <section id="export-limits" className={`${panel} scroll-mt-32`}>
       <h2>{editor.detailIntro?.exportHeading ?? "Free Plan, Watermark & Export Limits"}</h2>
       <div className={columns}>
-        {limits.map(([label, title, body, sources, note]) => (
+        {limits.map(([label, title, body, note]) => title || body || note ? (
           <div
             key={label}
             className="space-y-1.5 rounded-2xl border bg-subtle p-4"
@@ -107,21 +110,24 @@ export function ExportLimits({ editor }: { editor: SoftwareEditor }) {
             <h3>{title || label}</h3>
             {note && <p className="text-pretty text-ink-2">{note}</p>}
             {body && <p className={note ? "text-sm text-ink-muted" : "text-pretty text-ink-2"}>{body}</p>}
-            {sources?.length ? (
-              <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-2 text-sm">
-                {sources.map(({ href, label }) => (
-                  <li key={href}>
-                    <a href={href} target="_blank" rel="noopener noreferrer"
-                      className="text-link underline underline-offset-4 hover:text-ink">
-                      {label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
           </div>
-        ))}
+        ) : null)}
       </div>
+      {sources.length > 0 && (
+        <details className="mt-4 text-sm">
+          <summary className="cursor-pointer font-semibold">Watermark and output sources ({sources.length})</summary>
+          <ul className="mt-2 space-y-1">
+            {sources.map(({ href, label }) => (
+              <li key={href}>
+                <a href={href} target="_blank" rel="noopener noreferrer"
+                  className="text-link underline underline-offset-4 hover:text-ink">
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {editor.sampleExport && (
         <section className="mt-5 space-y-2 rounded-2xl border p-4" aria-label="Sample export">
           <div className={`${mono} text-ink-muted`}>Sample export · {editor.sampleExport.date} · {editor.sampleExport.environment}</div>
@@ -149,7 +155,7 @@ export function ExportLimits({ editor }: { editor: SoftwareEditor }) {
       <details className="mt-4 text-sm text-ink-muted">
         <summary className="cursor-pointer hover:text-link">How we checked these details</summary>
         <p className="mt-2">
-          {verificationLabel(editor.testStatus)}. {editor.verificationNote}{" "}
+          <span className="block">{verificationLabel(editor)}</span> {editor.verificationNote}{" "}
           <Link href={localePath("/how-we-pick")} className="underline underline-offset-4">
             Our research method
           </Link>

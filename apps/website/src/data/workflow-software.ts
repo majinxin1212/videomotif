@@ -68,7 +68,7 @@ export const WORKFLOW_SOFTWARE: SoftwareEditor[] = [
     ],
     pros: ["Local conversion without an account", "Quality and bitrate controls", "Batch processing"],
     cons: ["Constant quality cannot promise a file size", "Video is re-encoded", "No multitrack editing timeline"],
-    alternatives: ["ffmpeg", "losslesscut", "shotcut", "kdenlive", "shutter-encoder", "avidemux"],
+    alternatives: ["ffmpeg", "vidcoder", "losslesscut", "shotcut", "kdenlive", "shutter-encoder", "avidemux"],
     faqs: [
       {
         question: "How do I compress a five-minute video to under 100 MB?",
@@ -146,7 +146,7 @@ export const WORKFLOW_SOFTWARE: SoftwareEditor[] = [
     ],
     pros: ["Unbranded local PC files", "Manual capture fallback", "Bookmarks for long sessions"],
     cons: ["Event support varies by game", "Uploaded clips have separate branding rules", "Full sessions require local storage"],
-    alternatives: ["obs-studio", "streamladder", "capcut"],
+    alternatives: ["obs-studio", "outplayed", "eklipse", "streamladder", "capcut"],
     faqs: [
       { question: "Does Medal put a watermark on the original recording?", answer: "Medal says the file stored on your PC stays unmarked. Check the local file before downloading a posted version for a second edit.", link: { href: "https://support.medal.tv/support/solutions/articles/48000959998-watermarks-on-medal", label: "Medal’s author watermark rules" } },
       { question: "Why does auto clipping work in only one game?", answer: "Detection requires a supported game, enabled events and the Windows app. In full-session mode, look for bookmarks. Keep the manual hotkey available for unsupported events.", link: { href: "https://support.medal.tv/support/solutions/articles/48001167701-what-is-automatic-event-detection-auto-clipping-", label: "Configure event detection" } },
@@ -448,7 +448,7 @@ export const WORKFLOW_SOFTWARE: SoftwareEditor[] = [
     ],
     pros: ["Mobile single-clip editing", "Free 360 reframing tools", "Included with eligible camera subscriptions"],
     cons: ["Desktop Quik discontinued", "Some themes require payment", "Free export ceiling unconfirmed"],
-    alternatives: ["videoproc-vlogger", "imovie", "capcut", "shotcut", "insta360-studio", "gyroflow"],
+    alternatives: ["videoproc-vlogger", "actiondirector", "lightcut", "imovie", "capcut", "shotcut", "insta360-studio", "gyroflow"],
     faqs: [
       { question: "Does Quik’s Mac compatibility listing mean the desktop editor is back?", answer: "Apple lists macOS under compatibility. GoPro retired the dedicated Quik desktop app. If you need to stabilize footage on a computer, check GoPro Player and its HyperSmooth Pro licensing before planning a desktop workflow.", link: { href: "https://gopro.com/en/us/news/gopro-sunsetting-quik-desktop-app", label: "GoPro desktop options" } },
       { question: "Where can I get Quik for Android or iPad?", answer: "Use Google Play on Android or the App Store on iPad. The US listing requires iPadOS 26 or later for the current version.", link: { href: "https://apps.apple.com/us/app/gopro-quik/id561350520?platform=ipad", label: "Quik compatibility and downloads" } },

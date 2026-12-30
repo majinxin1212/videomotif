@@ -17,6 +17,7 @@ export type SoftwareCardData = Pick<
   | "webAppUrl"
   | "tagline"
   | "platforms"
+  | "freePlatforms"
   | "appleSiliconOnly"
   | "categories"
   | "hasFreePlan"
@@ -43,6 +44,7 @@ export function toSoftwareCardData(editor: SoftwareCardData): SoftwareCardData {
     webAppUrl: editor.webAppUrl,
     tagline: editor.tagline,
     platforms: editor.platforms,
+    freePlatforms: editor.freePlatforms,
     appleSiliconOnly: editor.appleSiliconOnly,
     categories: editor.categories,
     pricingModel: editor.pricingModel,
@@ -82,6 +84,7 @@ export function toComparisonEditor(editor: SoftwareEditor) {
     bestFor: editor.bestFor,
     notFor: editor.notFor,
     platforms: editor.platforms,
+    freePlatforms: editor.freePlatforms,
     appleSiliconOnly: editor.appleSiliconOnly,
     pricingModel: editor.pricingModel,
     hasFreePlan: editor.hasFreePlan,

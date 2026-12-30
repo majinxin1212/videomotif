@@ -205,10 +205,21 @@ export default function HowWePickPage() {
               <li className="flex items-start gap-2">
                 <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />
                 <span>
-                  <strong className="text-foreground">No logo in MP4 encoder.</strong>{" "}
-                  We inspected the linked source code for the MP4 export step. This
-                  does not verify a hosted build or other export formats. The general
-                  no-watermark filter excludes code-only findings.
+                  <strong className="text-foreground">No logo in reviewed path or MP4 encoder.</strong>{" "}
+                  We checked the linked code for a specific recording, conversion or
+                  export step. Other presets, plug-ins and builds can differ.
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />
+                <span>
+                  <strong className="text-foreground">Reported results.</strong>{" "}
+                  These come from published reviews or user reports. Check the
+                  edition and workflow in the detail page before relying on a
+                  resolution or branding claim. We exclude reported and code-only
+                  results from the no-watermark filter. If only one platform
+                  has a confirmed clean export, select that platform to include
+                  the editor in filtered results.
                 </span>
               </li>
               <li className="flex items-start gap-2">

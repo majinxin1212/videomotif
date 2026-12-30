@@ -1,4 +1,5 @@
-import { freeExportBadge, pricingLinksFor, canRenderFree4K } from "@/data/editor-limits";
+import { GET as fullCatalog } from "@/app/llms-full.txt/route";
+import { cardPriceLabel, exportSources, resolutionSummary, freeExportBadge, pricingLinksFor, canRenderFree4K } from "@/data/editor-limits";
 import { ANIMATION_AND_CAPTURE } from "@/data/animation-and-capture";
 import { MOTION_TOOLS } from "@/data/motion-tools";
 import { PRODUCTION_TOOLS } from "@/data/production-tools";
@@ -348,7 +349,7 @@ test("each sample watermark finding links to the original and output files", () 
   assert.ok(samples.length >= 3);
   for (const editor of samples) {
     assert.equal(editor.watermark, "None in sample");
-    assert.equal(editor.testStatus, "official-docs");
+    assert.equal(editor.testStatus, editor.slug === "smart-media-cutter" ? "mixed-sources" : "official-docs");
     assert.equal(toDirectoryEditor(editor).watermark, "None in sample");
     assert.ok(editor.sampleExport.files.length >= 2);
     for (const { name } of editor.sampleExport.files) {
@@ -417,5 +418,184 @@ test("annual plan cards show the charge before the monthly equivalent", () => {
     const paid = getSoftware(slug).pricingTiers.slice(1);
     assert.deepEqual(paid.map(t => t.price), prices);
     assert.ok(paid.every(t => t.billingCycle === "Billed annually"));
+  }
+});
+
+test("free quality labels preserve the workflow and source of an export limit", () => {
+  for (const [slug, expected] of [
+    ["videobolt", /540p.*preview|preview.*540p/i],
+    ["headliner", /1080p.*10 min/],
+    ["zoom-clips", /720p capture/],
+    ["videoshow", /480p reported on Android/],
+    ["video-guru", /4K reported/],
+    ["node-video", /4K reported/],
+    ["vixer", /4K reportedly paid/],
+    ["androvid", /4K reportedly paid/],
+    ["hedra", /720p generation reported/],
+    ["gling", /720p reported/],
+    ["vrew", /1080p reported/],
+    ["lightcut", /4K.*One-Tap.*reported/],
+    ["storyxpress", /No free HD capture/],
+    ["beecut", /No free HD export/],
+    ["vmaker", /720p.*regional/],
+  ]) {
+    const editor = getSoftware(slug);
+    assert.match(freeExportBadge(editor.freeExportMax), expected, slug);
+    assert.equal(canRenderFree4K(editor.freeExportMax, editor.supports4k), false, slug);
+  }
+  const timebolt = getSoftware("timebolt");
+  assert.equal(timebolt.testStatus, "hands-on");
+  assert.equal(timebolt.watermark, "Conditional");
+  assert.equal(freeExportBadge(timebolt.freeExportMax), "4K in one sample");
+  assert.equal(canRenderFree4K(timebolt.freeExportMax, timebolt.supports4k), false);
+  assert.match(timebolt.outputNote, /3840 × 2160 at 24 fps/);
+  for (const editor of SOFTWARE_LIST) {
+    if (!editor.freeExportMax.startsWith("Reported ")) continue;
+    assert.equal(editor.testStatus, "mixed-sources", editor.slug);
+    assert.ok(editor.outputSources?.length >= 2 && editor.outputNote, editor.slug);
+  }
+});
+
+test("tutorial settings and historical exports do not imply a current free 4K render", () => {
+  for (const editor of SOFTWARE_LIST) {
+    if (editor.freeExportMax === "Not verified" || editor.freeExportMax.startsWith("Reported ") || editor.freeExportMax === "HD (unspecified)") {
+      // A resolution-specific cost is not a promise of free output.
+      const title = editor.detailIntro.seoTitle;
+      const claim = /\bfree\b/i.test(title) ? title : title.replace(/\b(?:\d{3,4}p|[248]K) cost\b/gi, "");
+      assert.doesNotMatch(claim, /\b(\d{3,4}p|[248]K)\b/i, editor.slug);
+    }
+  }
+  const pad = getSoftware("videopad");
+  assert.equal(pad.freeExportMax, "Reported 4K");
+  for (const slug of ["videopad", "icecream-video-editor", "videoleap", "vidma-cut", "youcam-video", "outplayed", "vimeo-record"]) {
+    const editor = getSoftware(slug);
+    assert.equal(canRenderFree4K(editor.freeExportMax, editor.supports4k), false, slug);
+  }
+});
+
+test("a template size, project preset or HD claim does not guarantee a free pixel ceiling", () => {
+  const vidma = getSoftware("vidma-cut");
+  assert.equal(vidma.freeExportMax, "HD (unspecified)");
+  assert.equal(canRenderFree4K(vidma.freeExportMax, vidma.supports4k), false);
+  assert.equal(vidma.watermark, "Watermark reported");
+  assert.equal(pricingLinksFor(getSoftware("film-maker-pro-android"))[0].label, "Google Play");
+  const preview = getSoftware("placeit-video-maker");
+  assert.equal(freeExportBadge(preview.freeExportMax), "360p preview reported");
+  assert.match(preview.outputNote, /watermarked draft/);
+  assert.equal(canRenderFree4K(preview.freeExportMax, preview.supports4k), false);
+  for (const slug of ["video-star", "outplayed", "vlog-star", "filmmaker-pro", "videoleap"]) {
+    const editor = getSoftware(slug);
+    assert.equal(editor.freeExportMax, "Not verified", slug);
+    assert.notEqual(editor.testStatus, "hands-on", slug);
+  }
+  const filmmaker = getSoftware("filmmaker-pro");
+  assert.ok(filmmaker.platforms.includes("macOS") && filmmaker.appleSiliconOnly);
+  const youcam = getSoftware("youcam-video");
+  assert.ok(youcam.platforms.includes("Android"));
+  assert.equal(new URL(youcam.androidUrl).searchParams.get("id"), "com.youcam.videoeditor.reface.makeup");
+});
+
+test("recording, edited copies and third-party limits stay distinct", () => {
+  const record = getSoftware("vimeo-record");
+  assert.equal(freeExportBadge(record.freeExportMax), "Free 2K capture");
+  assert.match(record.outputNote, /editor tops out at 1080p/);
+  assert.equal(getSoftware("icecream-video-editor").freeExportMax, "Reported 4K");
+  const youcam = getSoftware("youcam-video");
+  assert.equal(freeExportBadge(youcam.freeExportMax), "720p reported for slideshows");
+  assert.equal(youcam.watermark, "Watermark reported on slideshows");
+  assert.equal(getSoftware("vlog-star").watermark, "Watermark reported");
+  assert.equal(getSoftware("outplayed").watermark, "Conditional");
+  const url = new URL(getSoftware("videoleap").androidUrl);
+  assert.equal(url.origin + url.pathname, "https://play.google.com/store/apps/details");
+  assert.equal(url.searchParams.get("id"), "com.lightricks.videoleap");
+});
+
+test("resolution labels omit unsupported assumptions and evidence URLs appear once", () => {
+  for (const slug of ["vidma-cut", "filmmaker-pro"]) {
+    assert.equal(resolutionSummary(getSoftware(slug)), "4K: Yes");
+  }
+  for (const editor of SOFTWARE_LIST) {
+    const original = [...(editor.outputSources ?? []), ...(editor.watermarkSources ?? [])];
+    const merged = exportSources(editor);
+    assert.deepEqual(merged.map(s => s.href), [...new Set(original.map(s => s.href))], editor.slug);
+    for (const { href, label } of original) {
+      assert.ok(merged.find(s => s.href === href)?.label.includes(label), editor.slug);
+    }
+  }
+});
+
+test("the text catalog renders each export evidence group as labeled Markdown links", async () => {
+  const catalog = await (await fullCatalog()).text();
+  assert.doesNotMatch(catalog, /\[object Object\]|\n\n- Watermark Status:/);
+  for (const editor of SOFTWARE_LIST) {
+    if (!editor.aiQuota || editor.aiQuota === "Not specified") continue;
+    const label = editor.aiEditing || editor.autoCaptions ? "AI and workflow notes" : "Workflow notes";
+    assert.ok(catalog.includes(`- ${label}: ${editor.aiQuota}`), editor.slug);
+  }
+  const groups = catalog.split("- Output and watermark sources\n").slice(1)
+    .map(section => section.split("\n- Account Required:")[0]);
+  const expected = SOFTWARE_LIST.map(exportSources).filter(sources => sources.length)
+    .map(sources => sources.map(({ href, label }) => `  - [${label}](${href})`).join("\n"));
+  assert.deepEqual(groups.sort(), expected.sort());
+});
+
+test("recording access and historical mobile reports retain their scope", () => {
+  assert.equal(getSoftware("outplayed").accountRequired, "Optional");
+  assert.equal(getSoftware("video-star").supports1080p, true);
+  assert.match(getSoftware("videoleap").outputNote, /iOS or Android/);
+  assert.match(getSoftware("vlog-star").outputNote, /5\.9\.2/);
+  assert.match(getSoftware("youcam-video").outputNote, /March 2024/);
+});
+
+test("rating badges retain platform restrictions and hide unknown prices", () => {
+  const card = toDirectoryEditor(getSoftware("stop-motion-studio"));
+  for (const compact of [true, false]) {
+    assert.equal(cardPriceLabel(card, compact), "Free on iOS / iPadOS / Android");
+    assert.equal(cardPriceLabel({...card, hasFreePlan: null, pricingModel: "Not verified"}, compact), "");
+  }
+  assert.equal(pricingLinksFor({pricingUrl: "https://apps.apple.com/in/app/video-star/id438596432"})[0].label, "App Store");
+});
+
+test("store regions and platform limits survive the card and comparison projections", () => {
+  const cut = getSoftware("youcut");
+  const store = pricingLinksFor(cut)[0];
+  assert.equal(new URL(store.href).pathname, "/us/app/id1620499741");
+  assert.equal(store.label, "US App Store");
+  assert.match(freeExportBadge(cut.freeExportMax), /on Android$/);
+  const stop = getSoftware("stop-motion-studio");
+  const free = COMPARE_ROWS.find(row => row.label === "Permanent free plan");
+  const expected = "Free on iOS / iPadOS / Android";
+  assert.equal(free.render(toComparisonEditor(stop)), expected);
+  assert.ok(getCardHashtags(toDirectoryEditor(stop)).visible.includes(expected));
+  assert.deepEqual(getSoftware("youcam-video").platforms, ["iOS", "Android"]);
+  assert.deepEqual(getSoftware("filmmaker-pro").platforms, ["iOS", "iPadOS", "macOS"]);
+});
+
+test("encoder settings have source links and do not imply a free 4K render", () => {
+  for (const slug of ["vidcoder", "xmedia-recode", "staxrip", "hybrid", "fastflix", "adobe-media-encoder"]) {
+    const editor = getSoftware(slug);
+    assert.ok(editor.outputNote && editor.outputSources.length >= 2, slug);
+    assert.equal(canRenderFree4K(editor.freeExportMax, editor.supports4k), false, slug);
+  }
+  for (const slug of ["fastflix", "pictory", "visme", "zoom-clips", "autodesk-maya"]) {
+    assert.doesNotMatch(getSoftware(slug).detailIntro.seoTitle, /HandBrake|InVideo|Canva|Loom|Blender/i);
+  }
+});
+
+test("movie resolution evidence stays separate from branding and confirmed free 4K", () => {
+  const sfm = getSoftware("source-filmmaker");
+  assert.equal(sfm.freeExportMax, "Reported 4K");
+  assert.equal(canRenderFree4K(sfm.freeExportMax, sfm.supports4k), false);
+  assert.match(sfm.outputNote, /-sfm_resolution 2160/);
+  assert.equal(sfm.supports4k, null);
+  assert.equal(sfm.supports1080p, null);
+  assert.equal(resolutionSummary(sfm), "");
+  const clip = getSoftware("clip-studio-paint");
+  assert.equal(clip.supports4k, null);
+  assert.equal(clip.freeExportMax, "Trial only");
+  assert.equal(clip.supports1080p, true);
+  for (const editor of [sfm, clip]) {
+    assert.equal(editor.watermark, "Not verified");
+    assert.notEqual(editor.testStatus, "hands-on");
   }
 });
