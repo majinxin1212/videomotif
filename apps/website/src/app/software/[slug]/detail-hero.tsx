@@ -48,7 +48,10 @@ export function DetailHero({ editor }: { editor: SoftwareEditor }) {
               )}
             </div>
             <h1 className="col-span-full text-balance sm:col-start-2">
-              {editor.name} Features, Pricing and Export Limits
+              {(editor.freeExportMax === "Subtitle file" || editor.freeExportMax === "Sync timeline")
+                && editor.detailIntro?.seoTitle
+                ? editor.detailIntro.seoTitle
+                : `${editor.name} Features, Pricing and Export Limits`}
             </h1>
             <p className="col-span-full max-w-2xl text-sm/[22px] text-pretty text-ink-2 sm:col-start-2">
               {editor.detailIntro?.summary ?? editor.tagline}

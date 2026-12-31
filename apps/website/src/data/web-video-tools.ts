@@ -86,6 +86,7 @@ export const WEB_VIDEO_TOOLS: SoftwareEditor[] = [
   {
     ...webProfile,
     slug: "adobe-firefly",
+    updatedAt: "2026-12-31",
     name: "Adobe Firefly",
     aliases: ["Firefly Video Generator", "Adobe Firefly Video Editor", "Firefly Generate Video"],
     monogram: "AF",
@@ -117,7 +118,7 @@ export const WEB_VIDEO_TOOLS: SoftwareEditor[] = [
       { href: "https://www.adobe.com/products/firefly/plans.html", label: "Firefly plan allowances" },
     ],
     verificationNote: "Video settings checked while signed out. No clip generated.",
-    outputNote: "Switching from Veo 3.1 Lite to Firefly Video gave us a five-second clip setting at 540p. We could also select 720p or 1080p. Clicking Generate at 1080p opened the Adobe sign-in dialog. The menu alone cannot establish a free account’s output ceiling.",
+    outputNote: "In an earlier check with Firefly Video, clicking Generate at 1080p opened the Adobe sign-in dialog. Adobe lists credit rates for several frame sizes, but a 1080p option in the selector does not establish what a free account can download. Check the cost for the full duration before generating.",
     supports1080p: true,
     supports4k: true,
     watermark: "None",

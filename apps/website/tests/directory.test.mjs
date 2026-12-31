@@ -77,7 +77,11 @@ test("software pages expose matching offers, URLs and answers", () => {
     assert.equal(new URL(app.url).pathname, "/software/" + item.slug);
     if (item.hasFreePlan) assert.equal(app.offers.price, "0");
     else if (app.offers)
-      assert.ok(item.pricingTiers[0].price.includes(app.offers.price));
+      assert.equal(
+        item.pricingTiers[0].price.replaceAll(",", "").replace(/^\$/, "").split("/")[0],
+        app.offers.price,
+        item.slug,
+      );
     assert.deepEqual(
       graph
         .find((x) => x["@type"] === "FAQPage")

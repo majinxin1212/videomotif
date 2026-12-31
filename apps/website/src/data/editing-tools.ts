@@ -219,6 +219,7 @@ export const EDITING_TOOLS: SoftwareEditor[] = [
   {
     ...reviewed,
     slug: "avid-media-composer",
+    updatedAt: "2026-12-31",
     testStatus: "mixed-sources",
     name: "Avid Media Composer",
     aliases: ["Media Composer First", "Media Composer Ultimate", "Avid MC"],
@@ -242,7 +243,7 @@ export const EDITING_TOOLS: SoftwareEditor[] = [
     categories: ["professional"],
     pricingModel: "Freemium",
     hasFreePlan: true,
-    freePlanSummary: "Avid lists First as an ongoing free edition. A rendered movie can be reviewed elsewhere, but it does not carry the editable bins, tracks and source links a collaborator needs.",
+    freePlanSummary: "Media Composer First is free. Version 2026.8 lifted project resolution and track limits. For delivery, check the QuickTime codec and frame size available in First before committing to a project format.",
     freeExportMax: "Not verified",
     outputSources: [
       { href: "https://www.avid.com/resource-center/whats-new-avid-media-composer-2026-8", label: "First 2026.8 changes" },

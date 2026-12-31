@@ -55,7 +55,7 @@ export const CAPTION_EDITORS: SoftwareEditor[] = [
       {question: "Does a client need my project?", answer: "For straightforward playback send the final video and the matching subtitle file with the same base name."},
     ],
     checkedAt: "2026-12-30",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     testStatus: "official-docs",
     outputNote: "SRT delivers text and timestamps. Save an additional styled format if placement matters.",
     outputSources: [
@@ -116,7 +116,7 @@ export const CAPTION_EDITORS: SoftwareEditor[] = [
       {question: "How do I avoid hiding a lower third?", answer: "Use a separate style for those lines and preview it while the name graphic is visible."},
     ],
     checkedAt: "2026-12-30",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     testStatus: "official-docs",
     outputNote: "Keep the ASS script and its reference canvas dimensions together. Scaling in the playback renderer affects placement.",
     outputSources: [
@@ -176,7 +176,7 @@ export const CAPTION_EDITORS: SoftwareEditor[] = [
       {question: "Will the website show captions automatically?", answer: "The player still needs a reference to the WebVTT track and the correct language label."},
     ],
     checkedAt: "2026-12-30",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     testStatus: "official-docs",
     outputNote: "A WebVTT file carries timestamps and text. Preview it with the actual web video to confirm line breaks.",
     outputSources: [
@@ -235,7 +235,7 @@ export const CAPTION_EDITORS: SoftwareEditor[] = [
       {question: "Where should a two-line cue break?", answer: "Keep a name or short phrase together, then check the actual width in the player."},
     ],
     checkedAt: "2026-12-30",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     testStatus: "official-docs",
     outputNote: "An SRT file preserves timing for playback. A plain transcript is better for copy review.",
     outputSources: [
@@ -295,7 +295,7 @@ export const CAPTION_EDITORS: SoftwareEditor[] = [
       {question: "Why did a caption move after a cut?", answer: "The original timestamps refer to the old sequence. Regenerate the affected span against the revised audio."},
     ],
     checkedAt: "2026-12-30",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     testStatus: "official-docs",
     outputNote: "A caption track stays editable until it is rendered into the picture. Keep a separate text copy for accessibility.",
     outputSources: [
@@ -355,7 +355,7 @@ export const CAPTION_EDITORS: SoftwareEditor[] = [
       {question: "Can I deliver a plain script?", answer: "Export plain text for reviewers and retain the cue file for the video team."},
     ],
     checkedAt: "2026-12-30",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     testStatus: "official-docs",
     outputNote: "Export one timed file per language and keep a plain script for editorial sign-off.",
     outputSources: [
@@ -416,7 +416,7 @@ export const CAPTION_EDITORS: SoftwareEditor[] = [
       {question: "How do I check an old subtitle conversion?", answer: "Compare cue count and first and last timestamps, then inspect non-English characters."},
     ],
     checkedAt: "2026-12-30",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     testStatus: "official-docs",
     outputNote: "When converting formats, check subtitle numbering, character encoding and the last timestamp.",
     outputSources: [
@@ -477,7 +477,7 @@ export const CAPTION_EDITORS: SoftwareEditor[] = [
       {question: "Can I fix a different movie cut?", answer: "Missing scenes require separate alignment around the cuts. One global correction may damage good sections."},
     ],
     checkedAt: "2026-12-30",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     testStatus: "official-docs",
     outputNote: "Keep the corrected file separate from the reference. A successful sync should change timings without dropping dialogue.",
     outputSources: [
@@ -537,7 +537,7 @@ export const CAPTION_EDITORS: SoftwareEditor[] = [
       {question: "Should I transcribe again for accessibility?", answer: "Review existing sound cues first. A fresh speech transcript can omit meaningful noises and speaker changes."},
     ],
     checkedAt: "2026-12-30",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     testStatus: "official-docs",
     outputNote: "Each selected service can yield a separate caption file. Check that the expected language and sound descriptions survived extraction.",
     outputSources: [

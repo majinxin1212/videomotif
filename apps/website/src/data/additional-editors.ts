@@ -177,9 +177,9 @@ export const ADDITIONAL_EDITORS: SoftwareEditor[] = [
     freePlanSummary: "Fotor offers credits at signup. An ongoing free video allowance and a separate free export ceiling are unconfirmed.",
     freeExportMax: "Not verified",
     supports1080p: true,
-    supports4k: false,
+    supports4k: null,
     watermark: "Not verified",
-    watermarkConditions: "Export a short sample with the exact assets you intend to use. Check the downloaded MP4 for branding.",
+    watermarkConditions: "Compare a cut made from your own footage with a copy that uses a premium asset. Check both MP4 downloads for branding. Signup credits alone do not establish a clean export entitlement.",
     accountRequired: "Yes",
     browserSupported: true,
     aiEditing: true,
@@ -187,22 +187,8 @@ export const ADDITIONAL_EDITORS: SoftwareEditor[] = [
     aiQuota: "Check the cost of generating new footage separately from editing clips you already own.",
     beginnerFriendly: true,
     pricingTiers: [
-      {
-        plan: "Starter credits",
-        price: "$0",
-        currency: "USD",
-        billingCycle: "Signup offer",
-        region: "Global",
-        notes: "Check the balance in the video editor before starting a long recording."
-      },
-      {
-        plan: "Pro+",
-        price: "$69.99/yr",
-        currency: "USD",
-        region: "USD offer",
-        billingCycle: "Promotional annual offer",
-        notes: "The offer lists 300 credits per month. Verify which credits apply to video editing and check renewal pricing. Generator allowances may exclude Agent tasks."
-      }
+      {plan: "Starter credits", price: "$0", currency: "USD", billingCycle: "Signup offer", notes: "Check your balance before generating new footage."},
+      {plan: "Pro+", price: "See current offer", billingCycle: "Subscription", notes: "Compare the renewal amount and credits usable for the video task you selected."},
     ],
     keyFeatures: [
       {
@@ -260,7 +246,7 @@ export const ADDITIONAL_EDITORS: SoftwareEditor[] = [
     ],
     sourceUrl: "https://www.fotor.com/ai-video-editor/",
     checkedAt: "2026-12-28",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-31",
     testStatus: "official-docs"
   },
   {
@@ -304,7 +290,7 @@ export const ADDITIONAL_EDITORS: SoftwareEditor[] = [
     supports1080p: null,
     supports4k: null,
     watermark: "Not verified",
-    watermarkConditions: "Lite and Pro list watermark-free outputs. Free export branding is unconfirmed. Check the selected model before using a clip for client work.",
+    watermarkConditions: "Lite and Pro include watermark removal. Before using free credits for a client shot, check whether the chosen model permits a download and whether removal is enabled for it. The free credit balance alone answers neither question.",
     accountRequired: "Not verified",
     browserSupported: true,
     aiEditing: true,
@@ -394,7 +380,7 @@ export const ADDITIONAL_EDITORS: SoftwareEditor[] = [
     ],
     sourceUrl: "https://pollo.ai/ai-video-editor",
     checkedAt: "2026-12-28",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-31",
     testStatus: "official-docs"
   },
   {
@@ -432,7 +418,7 @@ export const ADDITIONAL_EDITORS: SoftwareEditor[] = [
     ],
     pricingModel: "Paid",
     hasFreePlan: null,
-    freePlanSummary: "Topview says free credits and export options depend on the current plan and workspace. A permanent free allowance is unconfirmed.",
+    freePlanSummary: "The $180 offer covers 12 months without automatic renewal. It releases 100 credits each month. Do not budget the full year’s credits for a single launch. The offer establishes no ongoing free download allowance.",
     freeExportMax: "Not verified",
     outputNote: "Check the final export screen for avatar and resolution charges before producing more product variations.",
     supports1080p: null,
@@ -520,7 +506,7 @@ export const ADDITIONAL_EDITORS: SoftwareEditor[] = [
     ],
     sourceUrl: "https://www.topview.ai/ai-video-editor",
     checkedAt: "2026-12-28",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-31",
     testStatus: "official-docs"
   },
   {
@@ -1102,10 +1088,8 @@ export const ADDITIONAL_EDITORS: SoftwareEditor[] = [
       {
         plan: "Store build",
         price: "See store price",
-        currency: "Local currency",
         billingCycle: "Optional purchase",
-        region: "Global",
-        notes: "Store purchases support development and provide store-managed distribution."
+        notes: "Check your platform’s store for availability, price and currency. Store purchases support development."
       }
     ],
     keyFeatures: [
@@ -1169,7 +1153,7 @@ export const ADDITIONAL_EDITORS: SoftwareEditor[] = [
     ],
     sourceUrl: "https://github.com/mifi/lossless-cut",
     checkedAt: "2026-12-28",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-31",
     testStatus: "official-docs"
   }
 ];

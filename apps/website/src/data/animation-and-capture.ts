@@ -22,6 +22,7 @@ export const ANIMATION_AND_CAPTURE: SoftwareEditor[] = [
   {
     ...reviewed,
     slug: "funimate",
+    updatedAt: "2026-12-31",
     testStatus: "mixed-sources",
     appleSiliconOnly: true,
     name: "Funimate",
@@ -53,7 +54,7 @@ export const ANIMATION_AND_CAPTURE: SoftwareEditor[] = [
       { href: "https://www.funimate.com/subscription", label: "Funimate subscription features" },
       { href: "https://filmora.wondershare.com/video-editor-review/funimate-app.html", label: "Filmora’s review of common output sizes" },
     ],
-    outputNote: "Filmora describes 720p and 1080p as common outputs without specifying the plan. Funimate lists Pro effects and watermark removal without a resolution table for free accounts. Compare two short exports on the same phone, first with a plain cut and then with the selected effect. A purchase prompt on the second pass can be about the effect itself.",
+    outputNote: "Try saving the same short transition with and without a Pro effect. A prompt to unlock the effect can interrupt the save before you see the available sizes. The subscription page confirms watermark removal but gives no free pixel limit.",
     supports1080p: null,
     supports4k: null,
     watermark: "Always on free",
@@ -231,6 +232,7 @@ export const ANIMATION_AND_CAPTURE: SoftwareEditor[] = [
   {
     ...reviewed,
     slug: "luma-ai",
+    updatedAt: "2026-12-31",
     name: "Luma AI",
     aliases: ["Luma Labs", "Luma Agents", "Luma Dream Machine", "Dream Machine AI", "Luma Ray3.2", "Luma AI Video Generator"],
     monogram: "LA",
@@ -254,7 +256,7 @@ export const ANIMATION_AND_CAPTURE: SoftwareEditor[] = [
     categories: ["ai-generator", "online"],
     pricingModel: "Membership available",
     hasFreePlan: null,
-    freePlanSummary: "The current public plan table starts with Plus. Check your account for any introductory credits. Older Dream Machine Free and Lite descriptions do not establish a recurring Ray3.2 allowance.",
+    freePlanSummary: "The current plan comparison starts with Plus. If your account still offers Ray3.14 Draft Mode, check your balance and download rights there before planning a batch. Draft access alone does not confirm a recurring free plan.",
     freeExportMax: "Not verified",
     outputSources: [
       { href: "https://lumalabs.ai/learning-hub/ray3-faq", label: "Luma Ray3.14 modes and rates" },

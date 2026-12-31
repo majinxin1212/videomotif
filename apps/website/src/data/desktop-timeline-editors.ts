@@ -154,8 +154,8 @@ export const DESKTOP_TIMELINE_EDITORS: SoftwareEditor[] = [
     watermark: "Trial only",
     accountRequired: "Not verified",
     browserSupported: false,
-    supports1080p: null,
-    supports4k: null,
+    supports1080p: true,
+    supports4k: true,
     aiEditing: null,
     autoCaptions: null,
     beginnerFriendly: true,
@@ -167,7 +167,7 @@ export const DESKTOP_TIMELINE_EDITORS: SoftwareEditor[] = [
     freePlanSummary: "EaseUS allows editing in the trial edition and sells an activation license.",
     watermarkConditions: "The trial burns a watermark into exported footage. Activate and export again from the saved project to remove it.",
     aiQuota: "Not specified",
-    outputNote: "Keep the original media available for that second render. Reopening a flattened preview cannot recover the separate clips.",
+    outputNote: "EaseUS lists up to 4K export for paid licenses. Keep the project and its original media so you can render again after activation. Activating the editor cannot change an existing watermarked file.",
     pricingTiers: [
       {plan: "Monthly license", price: "$17.97", currency: "USD", billingCycle: "Monthly offer", priceUnit: "MON", notes: "EaseUS advertises a discounted first month with automatic renewal. Review the next charge before buying."},
     ],
@@ -191,7 +191,7 @@ export const DESKTOP_TIMELINE_EDITORS: SoftwareEditor[] = [
       {question: "What should travel with the project?", answer: "Copy the camera files, external sound and graphics with their folder arrangement intact."},
     ],
     checkedAt: "2026-12-30",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     testStatus: "official-docs",
     watermarkSources: [
       {href: "https://multimedia.easeus.com/video-editor/buy.html", label: "EaseUS Video Editor access terms"},

@@ -551,7 +551,7 @@ export const PHONE_TIMELINE_EDITORS: SoftwareEditor[] = [
     bestFor: "Commentary recorded against an existing local clip",
     notFor: "Multi-camera productions needing separate desktop timelines",
     description: "When a reaction covers the thing that caused it, viewers lose the joke. Find the most important visual event first and position the camera box on the opposite side. Leave the source audible until the reaction begins.",
-    freePlanSummary: "Vlog Star includes free intro and end screen templates on Android. Keep a copy of the reaction before adding an optional effect so you can remove it without rebuilding the picture-in-picture layout.",
+    freePlanSummary: "Try a short reaction clip before recording a full commentary. Compare the saved frame size with and without the facecam overlay. The Android listing does not specify a maximum for free saves.",
     watermarkConditions: "SetPhone reports ads and a watermark in the free Android editor. Malavida specifically describes VIP removal for template videos in version 5.9.2. A free intro can still carry a mark in the finished reaction.",
     aiQuota: "Not specified",
     outputNote: "SemDoesEverything’s 2022 reaction edit shows resolution, frame rate and an estimated size at 9:34. Android guides, including Download.it’s review of 5.9.2, list 480p, 720p and 1080p without identifying the VIP cutoff. On November 21, 2026, a Google Play reviewer who had bought Premium reported an export failure. If the render stalls, retry a short section at the same size and note the duration and resolution for support.",
@@ -577,7 +577,7 @@ export const PHONE_TIMELINE_EDITORS: SoftwareEditor[] = [
       {question: "When should I split the source?", answer: "Pause at a complete thought if commentary needs more room than the original gap."},
     ],
     checkedAt: "2026-12-30",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     testStatus: "mixed-sources",
     watermarkSources: [
       {href: "https://www.malavida.com/en/soft/vlog-star/android/", label: "Malavida on Android 5.9.2 template branding"},
@@ -622,7 +622,7 @@ export const PHONE_TIMELINE_EDITORS: SoftwareEditor[] = [
     freePlanSummary: "The iPhone and iPad app is free to install with optional purchases. On a Mac, the App Store lists macOS 14 or later and an Apple M1 chip or newer. Check the title and soundtrack purchases separately from the cost of removing the logo.",
     watermarkConditions: "Vecteezy and an App Store reviewer both report a watermark on free projects. Check the removal offer before committing to a series of interviews.",
     aiQuota: "Not specified",
-    outputNote: "A German reviewer rendered a 15-minute edit in about three minutes and showed the watermark. An iPhone user on APPLION also described saving to Camera Roll by continuing for free. Neither measured a free pixel ceiling. The developer linked export size to the largest source clip, while Avasam listed 4K as a paid feature in 2020. Check dimensions in Photos before judging a streaming copy.",
+    outputNote: "The iOS listing names 4K support on iPhone SE and later and iPad Pro. To check free delivery, start with a 4K clip on a supported device and compare the saved dimensions with the original. The listing gives no separate free export maximum.",
     pricingTiers: [
       {plan: "Free download", price: "$0", currency: "USD", billingCycle: "Optional purchases", notes: "The store describes multiple voiceovers and text overlays in the project."},
       {plan: "Premium Monthly", price: "$15.99", currency: "USD", billingCycle: "US iOS · monthly", priceUnit: "MON", notes: "For a short interview project, compare one month with the legacy watermark purchases in the store. A legacy item may be unavailable to new customers.", source: {href: "https://apps.apple.com/us/app/id1082956994", label: "Premium Monthly on the US App Store"}},
@@ -647,7 +647,7 @@ export const PHONE_TIMELINE_EDITORS: SoftwareEditor[] = [
       {question: "How can I test the mix quickly?", answer: "Listen once without looking at the images and flag any line that depends on reading a caption."},
     ],
     checkedAt: "2026-12-30",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     testStatus: "mixed-sources",
     watermarkSources: [
       {href: "https://www.vecteezy.com/blog/video/video-editing-apps", label: "Vecteezy review of Filmmaker Pro branding"},

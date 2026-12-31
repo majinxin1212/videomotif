@@ -32,8 +32,10 @@ export function SpecSheet({
   const unconfirmed = specs
     .filter(([, value]) => value === "Not verified")
     .map(([key]) => key.toLowerCase());
-  if (editor.supports1080p === null && editor.supports4k !== true) unconfirmed.push("1080p support");
-  if (editor.supports4k === null) unconfirmed.push("4K support");
+  if (editor.freeExportMax !== "Subtitle file" && editor.freeExportMax !== "Sync timeline") {
+    if (editor.supports1080p === null && editor.supports4k !== true) unconfirmed.push("1080p support");
+    if (editor.supports4k === null) unconfirmed.push(editor.freeExportMax === "Reported 4K" ? "official confirmation of reported 4K output" : "4K support");
+  }
   if (editor.aiEditing === null) unconfirmed.push("AI editing");
   if (editor.autoCaptions === null) unconfirmed.push("auto captions");
   return (

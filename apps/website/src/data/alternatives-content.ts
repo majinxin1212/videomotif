@@ -1,3 +1,4 @@
+import type { SoftwareFaq } from "./software";
 import type { ChoiceGuide } from "./choice-guide";
 export interface AlternativeScenarioPick {
   goal: string;
@@ -15,7 +16,7 @@ export interface AlternativeGuideContent {
   whyPeopleLeave: { title: string; detail: string }[];
   migrationNote: string;
   scenarioPicks: AlternativeScenarioPick[];
-  faqs: { question: string; answer: string }[];
+  faqs: SoftwareFaq[];
 }
 
 export const ALTERNATIVE_GUIDES: Record<string, AlternativeGuideContent> = {
@@ -514,6 +515,7 @@ export const ALTERNATIVE_GUIDES: Record<string, AlternativeGuideContent> = {
 
   veed: {
     slug: "veed",
+    updatedAt: "2026-12-31",
     seoTitle:
       "Best VEED Alternatives (Free, No Watermark) | VideoMotif",
     seoDescription:
@@ -538,7 +540,7 @@ export const ALTERNATIVE_GUIDES: Record<string, AlternativeGuideContent> = {
       },
     ],
     migrationNote:
-      "Download your raw clips and exported SRT subtitle files from VEED before canceling so you can drop both straight into Clipchamp, Kapwing, Descript, or a desktop editor without re-transcribing.",
+      "Keep your original clips. If you have Pro or Enterprise, download the SRT before your plan ends and test it in an editor that accepts timed captions. A video with captions burned in has no editable subtitle track.",
     scenarioPicks: [
       {
         goal: "Best free browser alternative with clean 1080p exports",
@@ -573,7 +575,8 @@ export const ALTERNATIVE_GUIDES: Record<string, AlternativeGuideContent> = {
       {
         question: "Can I keep my VEED subtitles when switching editors?",
         answer:
-          "Yes — export your captions as an .SRT file from VEED, then import that SRT file directly into Clipchamp, DaVinci Resolve, Premiere Pro, or YouTube Studio.",
+          "VEED allows subtitle file downloads on Pro and Enterprise. On either plan, save an SRT and check its timing against the original video. On Free or Creator, keep the original transcript or plan to regenerate the captions.",
+        link: { href: "https://support.veed.io/en/articles/11172739-how-to-add-subtitles-to-your-video-automatically", label: "VEED subtitle download requirements" },
       },
     ],
   },

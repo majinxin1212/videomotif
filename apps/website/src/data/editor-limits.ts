@@ -92,6 +92,7 @@ export function freeExportBadge(limit: FreeExportMax, limited = false): string {
     case "4K recording": return "Free 4K capture";
     case "2K recording": return "Free 2K capture";
     case "1080p recording": return "Free 1080p capture";
+    case "Sync timeline": return "Sync timeline";
     case "Subtitle file": return "Subtitle file";
     case "720p recording": return "Free 720p capture";
     case "1080p upload": return "Free 1080p upload";

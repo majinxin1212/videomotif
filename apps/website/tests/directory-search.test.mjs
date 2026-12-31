@@ -223,3 +223,11 @@ test("a free account requiring credit packs does not imply free generation", () 
   assert.ok(!results({ activeCategory: "free-clean" }).includes("ltx-studio"));
   assert.ok(results({ activeCategory: "free-clean" }).includes("krea-ai"));
 });
+
+test("Clipchamp qualifies for free clean exports on its current desktop platforms", () => {
+  const editor = SOFTWARE_LIST.find(item => item.slug === "clipchamp");
+  assert.deepEqual(editor.platforms, ["Web", "Windows"]);
+  assert.ok(!editor.categories.includes("mobile"));
+  assert.match(editor.watermarkConditions, /premium.*block free export/i);
+  assert.ok(results({ freeOnly: true, noWatermark: true }).includes(editor.slug));
+});

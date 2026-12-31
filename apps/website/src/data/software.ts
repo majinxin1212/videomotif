@@ -93,6 +93,7 @@ export type FreeExportMax =
   | "Reported 720p in tutorial"
   | "Reported 1080p"
   | "Subtitle file"
+  | "Sync timeline"
   | "Project dimensions"
   | "4K excluded"
   | "No Studio download"
@@ -126,7 +127,8 @@ export type AccountRequirement = "Not needed in sample" | "Not verified" | "No" 
 export interface PricingTier {
   plan: string;
   price: string;
-  currency: string;
+  /** Omit when the vendor does not publish a monetary price. */
+  currency?: string;
   billingCycle: string;
   /** Identifies a documented subscription even when free access is unknown. */
   paidOffer?: boolean;
@@ -405,7 +407,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "capcut",
-    updatedAt: "2026-12-29",
+    updatedAt: "2026-12-31",
     detailIntro: {
       summary:
         "You can export a standard CapCut project without a watermark using your own clips and free assets. Check the ending clip and any Pro effects before exporting.",
@@ -533,7 +535,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
         },
       },
       {
-        question: "Can I use CapCut offline on my laptop?",
+        question: "How can I test offline editing on a laptop?",
         answer:
           "The iPad instructions do not establish which desktop or web features work offline. In the desktop app, save a copy with local clips, disconnect briefly and reopen it. Try a short export with the effects you plan to use, then play the saved file. If you need a browser editor instead, check its sign-in and download steps before starting.",
         link: {
@@ -542,7 +544,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
         },
       },
       {
-        question: "Does CapCut work in a web browser?",
+        question: "Can I edit in a browser?",
         answer:
           "Yes. CapCut offers a browser editor and apps for Windows, macOS, iOS, iPadOS and Android.",
       },
@@ -738,7 +740,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "final-cut-pro",
-    updatedAt: "2026-12-29",
+    updatedAt: "2026-12-31",
     detailIntro: {
       summary:
         "Final Cut Pro costs $299.99 for a standalone Mac license in the US. Apple Creator Studio covers Mac and iPad for $12.99 a month or $129 a year.",
@@ -841,31 +843,26 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     alternatives: ["davinci-resolve", "imovie", "adobe-premiere"],
     faqs: [
       {
-        question: "How big is Final Cut Pro for Mac?",
+        question: "How much space do I need to install Final Cut Pro and edit on a Mac?",
         answer:
-          "The US Mac App Store lists the standalone app at 6.5 GB. Apple specifies 7.2 GB of available disk space for installation. App size can change with each release.",
+          "The US Mac App Store lists the standalone app at 6.5 GB. Apple specifies 7.2 GB of available disk space for installation. Allow extra space for footage, libraries, render files and exports. The size of those files depends on the project.",
         link: {
           href: "https://apps.apple.com/us/app/final-cut-pro/id424389933",
           label: "Check the current Mac App Store size",
         },
       },
       {
-        question: "How much storage does Final Cut Pro need on Mac?",
-        answer:
-          "Apple requires 7.2 GB of available disk space for the app. Budget additional space for your footage, library, render files and exports. The storage you need for a project depends on its media.",
-      },
-      {
-        question: "Can Final Cut Pro run on a Mac with 8 GB of RAM?",
+        question: "Is 8 GB of memory enough?",
         answer:
           "Yes, if the Mac meets the other requirements. Apple lists 8 GB of memory as the minimum and recommends 16 GB. Some features require Apple silicon.",
       },
       {
-        question: "What is the Final Cut Pro subscription price?",
+        question: "How much does Apple Creator Studio cost?",
         answer:
           "In the US, Apple Creator Studio costs $12.99 a month or $129 a year and includes Final Cut Pro for Mac and iPad. For Mac alone, the standalone app costs $299.99 once.",
       },
       {
-        question: "How do I get the Final Cut Pro student discount?",
+        question: "How do I get the student discount?",
         answer:
           "In the US, open Final Cut Pro, choose See All Plans and select the Apple Creator Studio education plan. Verify your college student or educator status each year. The discount applies to the subscription. The standalone Mac purchase is priced separately.",
         link: {
@@ -874,18 +871,18 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
         },
       },
       {
-        question: "Where can I buy Final Cut Pro for Mac without a subscription?",
+        question: "Where can I buy the Mac app outright?",
         answer:
           "Choose the standalone Final Cut Pro app in the Mac App Store. The US price is $299.99 for a one-time Mac purchase. Apple Creator Studio includes both Mac and iPad access and some exclusive features.",
         link: { href: "#pricing", label: "Compare the Mac purchase with Apple Creator Studio" },
       },
       {
-        question: "Does buying Final Cut Pro for Mac include the iPad version?",
+        question: "Does the Mac purchase include the iPad app?",
         answer:
           "No. The standalone Mac purchase only licenses the Mac app. To use both versions under one plan, choose Apple Creator Studio.",
       },
       {
-        question: "How do I compare a subscription with buying Final Cut Pro outright?",
+        question: "How do I compare a subscription with a one-time purchase?",
         answer:
           "Three years at the standard US annual rate cost $387. Buying Final Cut Pro for Mac once costs $299.99. Choose the subscription if you also need iPad access or other apps in the bundle.",
         link: {
@@ -894,7 +891,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
         },
       },
       {
-        question: "How long is the Final Cut Pro free trial?",
+        question: "How long is the subscription trial?",
         answer:
           "Apple offers a one-month free trial of Apple Creator Studio (which includes Final Cut Pro for Mac and iPad) with no export watermark.",
       },
@@ -1034,10 +1031,11 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "clipchamp",
-    updatedAt: "2026-12-29",
+    updatedAt: "2026-12-31",
     detailIntro: {
+      seoTitle: "Clipchamp Free Exports and Microsoft 365",
       summary:
-        "Free personal accounts can export at up to 1080p without a watermark. Use your own footage and free stock, then remove premium items if export asks for an upgrade.",
+        "Clipchamp exports up to 1080p without a watermark on a free personal account. Use your own clips and free stock, or upgrade for 4K.",
       link: {
         href: "/online-video-editors",
         label: "Compare browser editors for clean exports",
@@ -1059,8 +1057,8 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       "Beginners and Windows/browser users who want quick 1080p watermark-free exports without installing heavy desktop software.",
     notFor:
       "Creators who need free 4K exports, offline Linux/macOS native apps, or advanced color grading.",
-    platforms: ["Web", "Windows", "iOS"],
-    categories: ["mobile", "free", "beginners", "online"],
+    platforms: ["Web", "Windows"],
+    categories: ["free", "beginners", "online"],
     pricingModel: "Freemium",
     hasFreePlan: true,
     freePlanSummary:
@@ -1068,15 +1066,14 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     freeExportMax: "1080p",
     supports1080p: true,
     supports4k: true,
-    watermark: "Conditional",
-    watermarkConditions:
-      "No watermark on 1080p exports using your own media and free assets. If you see an upgrade prompt, replace premium assets and check that the export is set to 1080p or below.",
+    watermark: "None",
+    watermarkConditions: "Clipchamp adds no watermark. Premium stock or effects can block free export. Replace them with free assets and select 1080p or lower.",
     accountRequired: "Yes",
     browserSupported: true,
     aiEditing: true,
     autoCaptions: true,
     aiQuota:
-      "Auto captions and text-to-speech are available on the free personal plan; brand kits and 4K export require a paid plan or Microsoft 365.",
+      "Free personal accounts include auto captions and text-to-speech. Microsoft 365 Personal and Family include brand kits and 4K export.",
     beginnerFriendly: true,
     pricingTiers: [
       {
@@ -1089,13 +1086,17 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
           "Up to 1080p HD export with no watermark (using own/free assets), basic filters, screen recorder, and auto captions.",
       },
       {
-        plan: "Premium / Microsoft 365",
-        price: "Included with eligible Microsoft 365 plans or $11.99/mo standalone",
+        plan: "Microsoft 365 Personal or Family",
+        price: "Included in subscription",
         currency: "USD",
         billingCycle: "Monthly / Annual",
         region: "US",
         notes:
-          "Unlocks 4K UHD exports, premium stock audio/video, brand kits, and content backup.",
+          "Standard US Microsoft 365 rates are $9.99/month or $99.99/year for Personal and $12.99/month or $129.99/year for Family. Both include 4K exports, premium stock and brand kits. Introductory offers may differ.",
+        source: {
+          href: "https://www.microsoft.com/en-us/microsoft-365/buy/compare-all-microsoft-365-products",
+          label: "Microsoft 365 US subscription prices",
+        },
       },
     ],
     keyFeatures: [
@@ -1132,11 +1133,19 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     ],
     cons: [
       "Requires a Microsoft account to edit and export",
-      "Free tier caps exports at 1080p (4K requires Premium / Microsoft 365)",
+      "Free tier caps exports at 1080p (4K is included with Microsoft 365 Personal and Family)",
       "Best browser experience is limited to Chromium browsers (Chrome / Edge)",
     ],
     alternatives: ["canva", "vimeo-video-editor", "mastershot-studio", "flixier", "capcut", "shotcut", "google-vids"],
+    watermarkSources: [
+      { href: "https://support.microsoft.com/en-us/clipchamp/does-clipchamp-add-a-watermark-to-videos", label: "Microsoft on watermarks and premium assets" },
+    ],
     faqs: [
+      {
+        question: "Can I still edit on an iPhone?",
+        answer: "Microsoft ended support for the Clipchamp iOS app on June 9, 2026. Projects saved only in the iOS app may have been deleted. Look for an MP4 you previously exported. Start new projects on the desktop web app or Windows.",
+        link: { href: "https://support.microsoft.com/en-us/clipchamp/clipchamp-ios-app-deprecation", label: "Microsoft’s iOS retirement notice" },
+      },
       {
         question: "Does Clipchamp upload my original videos?",
         answer:
@@ -1169,12 +1178,12 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       {
         question: "Does Clipchamp add a watermark to free exports?",
         answer:
-          "No, as long as you use your own footage and free-labeled assets. Premium stock assets require a paid plan or Microsoft 365 subscription.",
+          "No, as long as you use your own footage and free-labeled assets. Replace premium stock with free assets or use a Microsoft 365 Personal or Family subscription.",
       },
       {
         question: "Can I export in 4K on Clipchamp's free plan?",
         answer:
-          "No. The free personal plan exports up to 1080p. 4K UHD export requires Clipchamp Premium or an eligible Microsoft 365 plan.",
+          "No. The free personal plan exports up to 1080p. Microsoft 365 Personal and Family include 4K UHD export.",
       },
       {
         question: "Does Clipchamp work on Mac?",
@@ -1183,7 +1192,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       },
     ],
     sourceUrl: "https://clipchamp.com/en/pricing/",
-    checkedAt: "2026-12-24",
+    checkedAt: "2026-12-31",
     testStatus: "official-docs",
   },
   {
@@ -1325,10 +1334,11 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "veed",
-    updatedAt: "2026-12-27",
+    updatedAt: "2026-12-31",
     detailIntro: {
+      seoTitle: "VEED Free Subtitle Minutes and Export Limits",
       summary:
-        "You can edit in a browser for free. Free exports carry a VEED watermark and are limited to 720p. Check your subtitle allowance before uploading a long recording.",
+        "VEED Free includes 10 minutes of automatic subtitles per month. Export watermarked videos at up to 720p or choose a paid plan to remove the logo.",
       link: {
         href: "/online-video-editors",
         label: "Find browser editors without a watermark",
@@ -1355,19 +1365,19 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     pricingModel: "Freemium",
     hasFreePlan: true,
     freePlanSummary:
-      "Free tier lets you test editing and subtitles in the browser, but exports at 720p with a VEED watermark and strict monthly caps.",
+      "Free videos can run up to 10 minutes each. The maximum export resolution is 720p and the video carries a VEED watermark.",
     freeExportMax: "720p",
     supports1080p: true,
     supports4k: true,
     watermark: "Always on free",
     watermarkConditions:
-      "All free-tier exports include a VEED watermark. Removing the watermark requires upgrading to Lite or higher.",
+      "All free-tier exports include a VEED watermark. Removing the watermark requires a paid plan such as Creator or Pro.",
     accountRequired: "Optional",
     browserSupported: true,
     aiEditing: true,
     autoCaptions: true,
     aiQuota:
-      "Free plan includes limited auto-subtitle minutes (typically 2 min/month) and capped export length; Lite and Pro expand subtitle hours and AI tools (Clean Audio, Eye Contact, Translations).",
+      "Translation uses AI credits. Downloading subtitle files requires Pro or Enterprise.",
     beginnerFriendly: true,
     pricingTiers: [
       {
@@ -1377,32 +1387,32 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
         billingCycle: "Free",
         region: "Global",
         notes:
-          "720p export with VEED watermark, limited upload size and subtitle minutes.",
+          "Up to 1 GB per upload and 2 GB of storage. The subtitle allowance resets monthly.",
       },
       {
-        plan: "Lite",
-        price: "$19/mo (annual) or $24/mo",
+        plan: "Creator",
+        price: "$12.50/mo",
         currency: "USD",
-        billingCycle: "Annual / Monthly",
+        billingCycle: "Per user, billed yearly",
         region: "US",
         notes:
-          "Removes watermark, unlocks 1080p export, and adds expanded auto-subtitle quotas.",
+          "The annual rate works out to $150 per user per year. Monthly billing costs $25 per user. Includes watermark-free 1080p exports and 5 GB of storage.",
       },
       {
         plan: "Pro",
-        price: "$49/mo (annual) or $55/mo",
+        price: "$22.50/mo",
         currency: "USD",
-        billingCycle: "Annual / Monthly",
+        billingCycle: "Per user, billed yearly",
         region: "US",
         notes:
-          "Adds 4K export, AI translations, Clean Audio, Eye Contact correction, and brand kits.",
+          "The annual rate works out to $270 per user per year. Monthly billing costs $45 per user. Includes 4K exports, subtitle file downloads and 50 GB of storage.",
       },
     ],
     keyFeatures: [
       {
-        title: "Fast browser auto-subtitles & translations",
+        title: "Browser auto-subtitles and translations",
         detail:
-          "Transcribe and style burned-in captions or export SRT/VTT files directly in the browser.",
+          "Generate captions and style them in the editor. Pro and Enterprise also let you download subtitle files.",
       },
       {
         title: "AI Clean Audio & Eye Contact",
@@ -1423,7 +1433,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     quickSteps: [
       "Upload your clip to VEED in the browser and pick your target aspect ratio.",
       "Open Subtitles → Auto Subtitle to generate captions, then trim pauses on the timeline.",
-      "Click Done → Export Video (upgrade to Lite or Pro to export in 1080p/4K without the VEED watermark).",
+      "Choose Done → Export Video. Creator supports 1080p without the VEED logo and Pro supports 4K.",
     ],
     pros: [
       "Very quick browser workflow for subtitling and social clips",
@@ -1443,23 +1453,28 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
           "Check the duration limit for a single export separately from your remaining subtitle minutes. Try a short excerpt first to see how captions and the watermark look together.",
       },
       {
-        question: "Can I export from VEED for free without a watermark?",
+        question: "Can I remove the watermark on the free plan?",
         answer:
-          "No. VEED's free plan adds a watermark and caps exports at 720p. Removing the watermark requires a paid Lite or Pro plan.",
+          "No. VEED's free plan adds a watermark and caps exports at 720p. Removing the watermark requires a paid plan such as Creator or Pro.",
       },
       {
-        question: "How many free auto-subtitle minutes does VEED give?",
+        question: "How many free auto-subtitle minutes do I get each month?",
         answer:
-          "VEED's free plan only includes a small test allowance of auto-subtitle minutes per month; check VEED's pricing page for current quota numbers.",
+          "VEED Free includes 10 minutes of automatic subtitles per month. Captioning a six-minute clip leaves four minutes of a fresh allowance. The separate 10-minute export limit applies to each video. Open See all features and look under Subtitles → Auto Subtitles for the current quota.",
+        link: { href: "https://www.veed.io/pricing", label: "Compare VEED subtitle allowances" },
       },
       {
-        question: "Does VEED work without installing software?",
+        question: "Can I edit in a browser without installing an app?",
         answer:
           "Yes. VEED runs completely in modern web browsers on Windows, macOS, and Chromebooks.",
       },
     ],
     sourceUrl: "https://www.veed.io/pricing",
-    checkedAt: "2026-12-24",
+    outputSources: [
+      { href: "https://www.veed.io/pricing", label: "VEED export and subtitle limits" },
+      { href: "https://support.veed.io/en/articles/11172739-how-to-add-subtitles-to-your-video-automatically", label: "VEED subtitle generation and file downloads" },
+    ],
+    checkedAt: "2026-12-31",
     testStatus: "official-docs",
   },
   {
@@ -1721,7 +1736,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "kdenlive",
-    updatedAt: "2026-12-29",
+    updatedAt: "2026-12-31",
     detailIntro: {
       seoTitle: "Kdenlive Review – Pricing, Proxies and 4K",
       summary:
@@ -1814,13 +1829,13 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     alternatives: ["flowblade", "cinelerra-gg", "olive-video-editor", "lightworks", "shotcut", "davinci-resolve", "clipchamp"],
     faqs: [
       {
-        question: "Why did Kdenlive subtitle only part of my interview?",
+        question: "Why did automatic subtitling stop partway through my interview?",
         answer:
           "Check the timeline zone and whether you selected a single clip. Set the in and out points with I and O, then open the subtitle track and run speech recognition for the intended range. For offline work, install Whisper or Vosk and its language model first. Test a short section before transcribing the whole interview.",
         link: { href: "https://docs.kdenlive.org/en/effects_and_filters/speech_to_text.html", label: "Kdenlive’s speech recognition controls" },
       },
       {
-        question: "Do Kdenlive proxies lower final video quality?",
+        question: "Do proxies affect final video quality?",
         answer:
           "Kdenlive normally replaces proxies with originals at render time. Reconnect the camera drive, render ten seconds with fine text and inspect the saved file at full size. If it looks soft, check both the project dimensions and the render settings.",
         link: { href: "https://docs.kdenlive.org/en/project_and_asset_management/project_settings/proxy_settings.html", label: "Read the proxy settings manual" },
@@ -1831,7 +1846,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
           "Yes. Kdenlive is free, open-source software under the GPL license. It never adds watermarks or restricts export resolution.",
       },
       {
-        question: "Can Kdenlive run on lower-end laptops?",
+        question: "Will it run on an older laptop?",
         answer:
           "Yes. It is lighter than DaVinci Resolve and includes automatic proxy clip generation to keep timeline playback responsive on older computers.",
       },
@@ -1966,10 +1981,10 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "powerdirector",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-31",
     detailIntro: {
       summary:
-        "PowerDirector Essential on desktop can export basic projects for free with a watermark. A project that uses a preview-only effect cannot be exported until you remove the effect or unlock it.",
+        "PowerDirector Essential adds a watermark to free desktop exports. Remove or unlock preview-only effects before saving your video.",
       link: {
         href: "/categories/windows-video-editors",
         label: "See free Windows editing options",
@@ -2461,7 +2476,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "vn-video-editor",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-31",
     detailIntro: {
       seoTitle: "VN Video Editor Review – Pricing and Watermarks",
       summary:
@@ -2482,7 +2497,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
     tagline:
       "Free, watermark-free multi-track mobile editor with keyframes, speed curves, and desktop-style color tools.",
     description:
-      "VN (VlogNow) delivers a surprisingly deep multi-track timeline on iOS and Android — keyframes, speed curves, color grading, audio denoise, and auto captions — with clean, watermark-free exports on its free tier. The US App Store lists VN Pro and credit packs as optional purchases.",
+      "VN (VlogNow) delivers a surprisingly deep multi-track timeline on iOS and Android — keyframes, speed curves, color grading, audio denoise, and auto captions — with clean, watermark-free exports on its free tier.",
     bestFor:
       "Creators who want a free, watermark-free mobile editor with precise timeline, keyframe, and color control close to a desktop NLE.",
     notFor:
@@ -2561,7 +2576,7 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
       {
         question: "Do I need VN Pro to export without a watermark?",
         answer:
-          "No. You can export a standard edit without a VN watermark for free. The US App Store lists VN Pro and credits separately, so check the price of any optional tools you select.",
+          "No. A standard edit using your own clips exports without a VN watermark for free. If a tool prompts you to pay, remove that effect and export the edit again.",
         link: {
           href: "https://apps.apple.com/us/app/vn-photo-video-editor/id1343581380",
           label: "See VN’s US in-app purchases",
@@ -2602,11 +2617,11 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "splice",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-31",
     detailIntro: {
       seoTitle: "Splice: Pricing, Watermark & Limits",
       summary:
-        "Splice is free to download on iPhone and iPad. You can skip the trial and edit for free. To save without subscribing, remove any Pro tools marked with a blue crown.",
+        "Edit in Splice on iPhone or iPad without starting a trial. To save for free, remove Pro tools marked with a blue crown.",
       link: { href: "/categories/mobile-video-editors", label: "Compare mobile video editors" },
       exportHeading: "Is the Splice app free?",
       pricingHeading: "Splice Video Editor pricing and trial terms",
@@ -2654,13 +2669,13 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
         notes: "Skip the trial and use tools without a blue crown.",
       },
       {
-        plan: "Splice Subscription",
-        price: "Varies by platform",
+        plan: "Splice Weekly With Free Trial",
+        price: "$9.99/wk",
         currency: "USD",
-        billingCycle: "Auto-renewing subscription",
-        region: "US / Global",
+        billingCycle: "Weekly after trial",
+        region: "US App Store",
         notes:
-          "Check the price, billing interval and trial end date in the app before subscribing.",
+          "One US iOS offer. Check the renewal amount, billing interval and trial end date shown on your device. Other offers and regions may differ.",
       },
     ],
     keyFeatures: [
@@ -2712,10 +2727,11 @@ export const CORE_SOFTWARE_LIST: SoftwareEditor[] = [
         question: "Do I have to start a free trial to use Splice?",
         answer:
           "No. Close the offer with the X. If you accept a trial on iPhone or iPad, cancel at least 24 hours before it ends to avoid automatic renewal.",
+        link: { href: "https://support.spliceapp.com/hc/en-gb/articles/4403684258961-Can-I-try-Splice-without-paying", label: "Splice trial and saving rules" },
       },
     ],
     sourceUrl: "https://support.spliceapp.com/hc/en-gb/articles/4411621741713-How-do-I-save-or-share-my-project",
-    checkedAt: "2026-12-28",
+    checkedAt: "2026-12-31",
     testStatus: "official-docs",
   },
 ];

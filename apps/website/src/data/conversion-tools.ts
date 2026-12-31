@@ -290,7 +290,7 @@ export const CONVERSION_TOOLS: SoftwareEditor[] = [
     notFor: "A guided first-time conversion wizard.",
     description: "Hybrid is Selur’s advanced front end for filtering, encoding and packaging video and audio. An interlaced sports recording can look sharp when paused yet show combing on fast pans. Judge several consecutive frames before choosing a deinterlacing method and checking the resulting duration.",
     freePlanSummary: "Local processing exposes codec and container choices. Filter availability varies by system, with AviSynth support specific to Windows here.",
-    watermarkConditions: "Selur tested logo placement through AviSynth. If a graphic stays in one corner, look for a logo filter in the preview. Stripes after resizing have another possible source. Selur traced one case to an unregistered SuperResolution plug-in. Repeating the encode with only the resizer changed can isolate it. Neither test establishes a default Hybrid watermark.",
+    watermarkConditions: "Selur demonstrates placing a logo with AviSynth. Inspect the source frame, then compare it with the same frame encoded with the script disabled. A logo introduced by a filter does not establish a default mark across Hybrid encoders.",
     aiQuota: "A processing queue executes selected stages. Check source field order manually before applying a shared preset.",
     outputNote: "A user shared MediaInfo for a 2 min 28 s Hybrid 2021.12.10.1 encode. It shows 720 × 480 progressive AVC at 59.94 fps with a 16:9 display ratio. The 1440 × 1080 tutorial and the 3840 × 2160 resize script describe processing settings. To verify delivery, open the finished file in MediaInfo and compare the stored width and height with the display ratio.",
     outputSources: [
@@ -321,7 +321,7 @@ export const CONVERSION_TOOLS: SoftwareEditor[] = [
       {question: "Can chapters survive a trim?", answer: "Review their timestamps against the shortened timeline. A valid chapter list can still point to the wrong scene."},
     ],
     checkedAt: "2026-12-30",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     testStatus: "mixed-sources",
     watermarkSources: [
       {href: "https://forum.selur.net/thread-89.html", label: "Selur’s logo placement test in AviSynth"},
@@ -671,6 +671,7 @@ export const CONVERSION_TOOLS: SoftwareEditor[] = [
     aiQuota: "Device presets cannot predict a messaging service’s second compression pass.",
     pricingTiers: [
       {plan: "Free", price: "$0", currency: "USD", billingCycle: "Free access", notes: "Check a small personal conversion."},
+      {plan: "PRO", price: "€29.95/yr", currency: "EUR", region: "Region unspecified", billingCycle: "Annual subscription", notes: "The Windows upgrade page also showed $29.95 per year. Check the currency and renewal total at checkout. PRO includes commercial use and watermark removal."},
     ],
     keyFeatures: [
       {title: "Compression", detail: "Check fine details such as slide text after reducing size."},
@@ -691,7 +692,7 @@ export const CONVERSION_TOOLS: SoftwareEditor[] = [
       {question: "What if the attachment still fails?", answer: "Leave extra space below the service limit or shorten the clip again before lowering resolution."},
     ],
     checkedAt: "2026-12-30",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     testStatus: "official-docs",
     outputNote: "Choose MP3 for audio alone or a movie format for picture and sound. Compare the compressed copy at the intended viewing size.",
     watermarkSources: [
@@ -726,7 +727,7 @@ export const CONVERSION_TOOLS: SoftwareEditor[] = [
     notFor: "A standalone, permanently free encoder.",
     description: "Adobe Media Encoder processes media and linked creative projects in a background delivery queue. A client may need both a small approval file and a large master. Give the outputs distinct suffixes and keep proxies in their own folder. A polished low-resolution proxy can easily be mistaken for the approved master.",
     freePlanSummary: "Adobe lists trial access. For ongoing exports, check the Media Encoder entitlement in your Creative Cloud subscription before setting up another workstation.",
-    watermarkConditions: "A Premiere editor put a watermark on proxies made from 4K originals and saw it throughout the timeline. For delivery, reconnect the originals and leave Use Proxies off. If the mark survives, compare Source and Output in Media Encoder and inspect Effects → Image Overlay. This proxy workflow leaves trial branding unconfirmed.",
+    watermarkConditions: "A logo burned into a proxy can appear throughout an edit. Compare the source with the proxy and check which media the export uses. An editor’s report of a marked proxy does not establish that Adobe adds branding to every encode.",
     aiQuota: "Watch folders respond to arriving media. They cannot detect unresolved review notes or offline source clips.",
     outputNote: "Adobe’s preset examples include 1920 × 1080 ProRes and 4096 × 2160 DNxHR. For a 3840 × 2160 delivery, compare the source and output tabs before queuing every sequence. Stretching a cinema frame to fit can distort faces.",
     outputSources: [
@@ -734,7 +735,12 @@ export const CONVERSION_TOOLS: SoftwareEditor[] = [
       {href: "https://helpx.adobe.com/content/dam/help/en/pdf/mediaencoder_reference.pdf", label: "Adobe Media Encoder — presets and overlay effects (PDF)"},
     ],
     pricingTiers: [
-      {plan: "Creative Cloud", price: "Check plan", currency: "USD", billingCycle: "Subscription", notes: "Check Media Encoder access with the host application."},
+      {
+        plan: "Creative Cloud Pro", price: "Suite: $69.99/mo", currency: "USD", region: "US",
+        billingCycle: "Annual plan, billed monthly",
+        notes: "The US individual rate covers the full suite. Check your current Adobe subscription for Media Encoder access before adding another plan.",
+        source: {href: "https://www.adobe.com/creativecloud/all-apps.html", label: "Adobe suite contents and terms"},
+      },
     ],
     keyFeatures: [
       {title: "Watch folders", detail: "Assign different destinations to review and archive presets."},
@@ -758,7 +764,7 @@ export const CONVERSION_TOOLS: SoftwareEditor[] = [
       {question: "Why does a folder encode repeat?", answer: "Keep processed outputs outside all watched input paths, including any folders watched by another preset."},
     ],
     checkedAt: "2026-12-30",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     testStatus: "mixed-sources",
     watermarkSources: [
       {href: "https://community.adobe.com/questions-729/remove-watermark-made-in-media-encoder-from-premiere-pro-2020-export-1372584", label: "Adobe Community — 4K project with marked proxies"},

@@ -608,7 +608,14 @@ export const ONLINE_VIDEO_MAKERS: SoftwareEditor[] = [
     watermarkConditions: "Trial movies carry the VideoScribe logo. The Lite pricing row separately mentions marks on premium images, so inspect those assets after upgrading.",
     aiQuota: "Trial AI script allowances are separate from video duration. Time the actual reading before planning the drawing sequence.",
     pricingTiers: [
-      {plan: "Lite", price: "Check price", currency: "USD", billingCycle: "Per license", notes: "Five monthly downloads, premium images may retain marks."},
+      {
+        plan: "Lite", price: "$150/yr", currency: "USD", region: "US", billingCycle: "Annual, per license",
+        notes: "Equivalent to $12.50 per month. Includes five downloads per month, with a five-minute limit per video. Premium images can carry watermarks.",
+      },
+      {
+        plan: "Core", price: "$255/yr", currency: "USD", region: "US", billingCycle: "Annual, per license",
+        notes: "Equivalent to $21.25 per month. Allows 30 downloads per month and up to ten minutes per video.",
+      },
     ],
     keyFeatures: [
       {title: "Drawing order", detail: "Reveal the diagram outline before the labels that depend on it."},
@@ -630,7 +637,7 @@ export const ONLINE_VIDEO_MAKERS: SoftwareEditor[] = [
       {question: "Can a six-minute lesson fit Lite?", answer: "The listed cap is five minutes. Split the lesson at a concept boundary or compare longer tiers."},
     ],
     checkedAt: "2026-12-30",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     testStatus: "official-docs",
     outputSources: [
       {label: "VideoScribe Full HD plan comparison", href: "https://www.videoscribe.co/pricing/"},
@@ -656,7 +663,7 @@ export const ONLINE_VIDEO_MAKERS: SoftwareEditor[] = [
     watermark: "No watermark on paid plans",
     accountRequired: "Yes",
     browserSupported: false,
-    supports1080p: null,
+    supports1080p: true,
     supports4k: null,
     aiEditing: null,
     autoCaptions: null,
@@ -670,7 +677,12 @@ export const ONLINE_VIDEO_MAKERS: SoftwareEditor[] = [
     watermarkConditions: "Voomly says it adds no logos to exported files. WooFresh reports this for both subscriptions. Neither source addresses the 14-day bundle trial separately. If branding appears, compare the local file with the hosted player and inspect the artwork on the canvas.",
     aiQuota: "Custom paths follow the points you place on an uploaded image. Budget extra time for complex outlines.",
     pricingTiers: [
-      {plan: "Bundle", price: "Check offer", currency: "USD", billingCycle: "Subscription", notes: "Verify the included Standard applications and renewal amount."},
+      {
+        plan: "Doodly promotional offer", price: "$67 special offer", currency: "USD",
+        billingCycle: "One-time promotion",
+        notes: "This price applies to the linked sales page. The Voomly Cloud trial has separate terms. Check which product and renewal schedule appear at checkout.",
+        source: {href: "https://click.doodly.com/doodly-sales-dk-page", label: "Doodly offer terms"},
+      },
     ],
     keyFeatures: [
       {title: "Smart Draw", detail: "Place points along an imported diagram in the intended reading order."},
@@ -692,9 +704,9 @@ export const ONLINE_VIDEO_MAKERS: SoftwareEditor[] = [
       {question: "Is cloud storage a video export allowance?", answer: "No. Storage describes space for hosted assets. Confirm editor output rights independently."},
     ],
     checkedAt: "2026-12-30",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     testStatus: "mixed-sources",
-    outputNote: "Preview a finished movie at the destination size. Thin diagram strokes and small annotations are the first details to check.",
+    outputNote: "Doodly lists MP4 export presets from 480p through 1080p and custom sizes. Review thin lines on the smallest target screen before choosing the final size.",
     watermarkSources: [
       {href: "https://support.voomly.com/en/articles/12735833-doodly-exporting-your-doodly-videos", label: "Doodly export guide"},
       {href: "https://woofresh.com/doodly-review/", label: "WooFresh plan comparison"},

@@ -408,7 +408,7 @@ export const WORKFLOW_SOFTWARE: SoftwareEditor[] = [
     categories: ["mobile", "beginners"],
     pricingModel: "Freemium",
     hasFreePlan: true,
-    freePlanSummary: "Free single-clip tools include trim, frame grabs, speed changes, rotation, cropping and 360 reframing. GoPro lists ten free themes for camera owners.",
+    freePlanSummary: "Start with one clip from the Quik media grid. Compare the save options there with a multi-clip edit before adding music. Copying the original does not test the resolution or branding of a newly rendered movie.",
     freeExportMax: "Not verified",
     outputNote: "Saving an unchanged original preserves its source quality. GoPro lists cloud processing for high-resolution exports such as 8K on Apple devices. That option is separate from saving a local edit. To check your phone, trim a 4K clip, wait for Export Quality, then check the dimensions, bitrate and codec before saving. The release notes give no free local export ceiling.",
     outputSources: [
@@ -458,7 +458,7 @@ export const WORKFLOW_SOFTWARE: SoftwareEditor[] = [
     ],
     sourceUrl: quikPlans,
     checkedAt: "2026-12-29",
-    updatedAt: "2026-12-29",
+    updatedAt: "2026-12-31",
     testStatus: "mixed-sources",
   },
 ];

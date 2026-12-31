@@ -170,6 +170,7 @@ export const MOTION_TOOLS: SoftwareEditor[] = [
   {
     ...reviewed,
     slug: "grok-imagine",
+    updatedAt: "2026-12-31",
     name: "Grok Imagine",
     aliases: ["Grok Imagine AI", "Grok Video Generator", "Grok Imagine Video 1.5", "Grok Imagine Video 1.5 Lite"],
     monogram: "GI",
@@ -208,7 +209,7 @@ export const MOTION_TOOLS: SoftwareEditor[] = [
     browserSupported: true,
     aiEditing: true,
     autoCaptions: null,
-    aiQuota: "Paid app usage can draw from a shared weekly budget across features. The API charges by model, inputs, resolution and duration. Check both balances separately.",
+    aiQuota: "For the Grok Imagine Video 1.5 Lite API, a five-second 720p generation with one input image costs $0.16 at $0.03 per second plus $0.01 for the image. App allowances are separate from API billing.",
     beginnerFriendly: true,
     pricingTiers: [
       { plan: "Grok app", price: "Account dependent", currency: "USD", billingCycle: "Plan allowance", notes: "Check available usage and the reset time in Settings. Do not convert a subscription into a fixed daily clip count.", source: { href: grokUsage, label: "Read the weekly usage rules" } },
@@ -303,6 +304,7 @@ export const MOTION_TOOLS: SoftwareEditor[] = [
   {
     ...reviewed,
     slug: "flipaclip",
+    updatedAt: "2026-12-31",
     appleSiliconOnly: true,
     name: "FlipaClip",
     aliases: ["Flipa Clip", "FlipaClip Plus", "FlipaClip Draw 2D Animation"],
@@ -333,7 +335,7 @@ export const MOTION_TOOLS: SoftwareEditor[] = [
       { href: "https://support.flipaclip.com/article/37-flipaclip-plus-explained", label: "FlipaClip Plus canvas sizes" },
       { href: "https://support.flipaclip.com/article/62-saving-animations-as-a-movie", label: "FlipaClip movie formats" },
     ],
-    outputNote: "Plus allows custom canvases up to 1920 × 1920. That square is a canvas setting for subscribers. It does not establish the largest free MP4. Choose a free preset and check the saved movie dimensions before drawing the remaining frames.",
+    outputNote: "Use Output Size in Make Movie to check the dimensions of the saved animation. The custom canvas limit on Plus describes the drawing surface. It does not establish the largest movie a free user can save.",
     supports1080p: null,
     supports4k: null,
     watermark: "Always on free",

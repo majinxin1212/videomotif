@@ -157,10 +157,11 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "loom",
-    updatedAt: "2026-12-29",
+    updatedAt: "2026-12-31",
     detailIntro: {
+      seoTitle: "Loom Starter Recording and Download Limits",
       summary:
-        "Loom Starter allows five minutes per screen recording and 25 videos per person. Archived videos count toward the cap. Screenshots are unlimited.",
+        "Loom Starter records up to 720p for five minutes per screen recording. Share a link for free. Downloading your own MP4 requires a paid plan.",
       link: {
         href: "/compare/loom-vs-obs-studio",
         label: "Compare Loom links with OBS recordings",
@@ -188,12 +189,17 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
     hasFreePlan: true,
     freePlanSummary:
       "Starter includes 25 videos per person and screen recordings up to five minutes at 720p. Screenshots do not use video slots.",
-    freeExportMax: "720p",
+    freeExportMax: "720p recording",
+    outputNote: "Starter records up to 720p. Share the hosted video by link. Starter creators cannot download their recordings as MP4 files.",
+    outputSources: [
+      { href: "https://support.atlassian.com/loom/docs/manage-your-video-recording-quality/", label: "Loom recording quality" },
+      { href: "https://support.atlassian.com/loom/docs/download-your-loom-video", label: "Loom download permissions" },
+    ],
     supports1080p: true,
     supports4k: true,
     watermark: "Conditional",
     watermarkConditions:
-      "Starter free plan adds Loom branding on share pages and disables MP4 downloads; Business plans remove branding and unlock 4K MP4 downloads.",
+      "Starter share pages display Loom branding. Business adds branding controls and video downloads. Download quality depends on the original recording.",
     accountRequired: "Yes",
     browserSupported: true,
     aiEditing: true,
@@ -212,19 +218,19 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
       },
       {
         plan: "Business",
-        price: "$15",
+        price: "$18",
         currency: "USD",
-        billingCycle: "Per user / month billed annually ($18 monthly)",
+        billingCycle: "Per user, billed monthly",
         region: "US",
-        notes: "Unlimited videos and length, up to 4K capture, MP4 downloads, custom branding.",
+        notes: "For one user, annual billing costs $180 ($15/month equivalent). Includes up to 4K recording, MP4 downloads and custom branding. Annual team prices depend on seat tiers.",
       },
       {
         plan: "Business + AI",
-        price: "$20",
+        price: "$24",
         currency: "USD",
-        billingCycle: "Per user / month billed annually ($24 monthly)",
+        billingCycle: "Per user, billed monthly",
         region: "US",
-        notes: "Adds Loom AI filler-word & silence removal, auto-chapters, and video-to-doc workflows.",
+        notes: "For one user, annual billing costs $240 ($20/month equivalent). Adds AI editing, chapters and video-to-document tools. Check the team size selector for multi-user rates.",
       },
     ],
     keyFeatures: [
@@ -262,7 +268,7 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
     alternatives: ["vimeo-record", "zoom-clips", "zight", "screencastify", "obs-studio", "screen-studio", "descript", "screenpal", "screenity", "google-vids"],
     faqs: [
       {
-        question: "Does archiving a Loom video free up a Starter slot?",
+        question: "Does archiving a recording free up a Starter slot?",
         answer:
           "No. Archived recordings still count toward the Starter limit. Review the items in your library before starting another recording.",
       },
@@ -272,26 +278,27 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
           "Loom Starter allows up to 25 videos per person. Screen recordings can last up to five minutes each. Taking screenshots does not reduce the number of videos you can store.",
       },
       {
-        question: "Does Loom add a watermark to downloaded videos?",
+        question: "Can I download my own recording as an MP4 on Starter?",
         answer:
-          "No, downloaded MP4 recordings do not carry a giant center watermark, though hosted share pages display Loom branding on Starter.",
+          "No. Starter creators can share a link. If you need an offline copy, use a plan with download access or record locally from the start.",
+        link: { href: "https://support.atlassian.com/loom/docs/download-your-loom-video", label: "Loom download permissions" },
       },
       {
-        question: "What is the best free Loom alternative with no 5-minute limit?",
+        question: "Which free recorder lets me go beyond five minutes?",
         answer:
           "OBS Studio has zero time limits for local 4K recording. For cloud-based editing and recording, Clipchamp and Descript are strong alternatives.",
       },
     ],
     sourceUrl: "https://support.atlassian.com/loom/docs/loom-starter-free-video-and-screenshot-storage-limit-explained/",
-    checkedAt: "2026-12-28",
+    checkedAt: "2026-12-31",
     testStatus: "official-docs",
   },
   {
     slug: "camtasia",
-    updatedAt: "2026-12-29",
+    updatedAt: "2026-12-31",
     detailIntro: {
       summary:
-        "Compare the full annual charge with the number of tutorials you plan to make. Essentials covers screen recording and editing. Create adds tools for scripts and narration.",
+        "Compare Camtasia plans for tutorials. Essentials covers screen recording and editing. Create adds scripting and narration tools.",
       link: {
         href: "/categories/screen-recorders",
         label: "Compare screen recorders by workflow",
@@ -420,8 +427,13 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "screen-studio",
-    updatedAt: "2026-12-29",
+    updatedAt: "2026-12-31",
     name: "Screen Studio",
+    detailIntro: {
+      seoTitle: "Screen Studio for Mac: Pricing and 4K Capture",
+      summary: "Compare monthly and annual recording costs for Mac tutorials, then check how cursor zoom and 4K capture affect small interface text.",
+      link: {href: "/software/loom#export-limits", label: "Compare Loom recording limits"},
+    },
     aliases: ["ScreenStudio"],
     monogram: "SS",
     accentColor: "#7c3aed",
@@ -441,12 +453,11 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
     hasFreePlan: false,
     freePlanSummary:
       "Subscription-only macOS app (legacy one-time license discontinued for new buyers).",
-    freeExportMax: "Trial only",
+    freeExportMax: "No free plan",
     supports1080p: true,
     supports4k: true,
     watermark: "Not verified",
-    watermarkConditions:
-      "Paid exports are clean. Confirm trial export access and branding before relying on a preview for delivery.",
+    watermarkConditions: "Screen Studio lists paid recording up to 4K at 60 fps. Its plan comparison gives no explicit branding guarantee. Check a saved sample before delivering a branded tutorial.",
     accountRequired: "Optional",
     browserSupported: false,
     aiEditing: true,
@@ -905,10 +916,10 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "invideo-ai",
-    updatedAt: "2026-12-27",
+    updatedAt: "2026-12-31",
     detailIntro: {
       summary:
-        "You can edit your own footage manually and export without a watermark in InVideo Editor. InVideo AI uses credits for agent work and generated media. Check the export terms for your selected workflow.",
+        "InVideo Editor lets you export your own manual edits without a watermark. InVideo AI uses credits for agent tasks and generated media.",
       link: {
         href: "/compare/runway-vs-invideo-ai",
         label: "Compare InVideo AI with Runway",
@@ -1323,10 +1334,10 @@ export const EXTRA_SOFTWARE_LIST: SoftwareEditor[] = [
   },
   {
     slug: "blender",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-31",
     detailIntro: {
       summary:
-        "Blender’s Video Sequence Editor (VSE) lets you cut footage, sync sound and combine video with rendered animation. For a quick trim, a simpler timeline may be faster.",
+        "Use Blender’s Video Sequence Editor (VSE) to cut footage, sync audio and combine live video with rendered animation on one timeline.",
       link: {
         href: "/categories/open-source-video-editors",
         label: "Compare open-source video editors",

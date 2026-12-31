@@ -37,7 +37,7 @@ export function Pricing({ editor }: { editor: SoftwareEditor }) {
             </div>
             <p className="text-2xl font-bold tracking-tight">{t.price}</p>
             <p className={`${mono} text-ink-muted`}>
-              {t.billingCycle} · {t.currency}
+              {[t.billingCycle, t.currency].filter(Boolean).join(" · ")}
             </p>
             <p className="pt-1 text-ink-2">{t.notes}</p>
             {t.source && (

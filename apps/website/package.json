@@ -6,6 +6,7 @@
     "build": "next build && node scripts/home-critical-css.mjs",
     "start": "next start",
     "lint": "eslint src",
+    "test:rendered": "node --import ./tests/resolve-src.mjs --test tests/rendered-software.mjs",
     "test:journey": "node --import ./tests/resolve-src.mjs tests/journey.mjs",
     "test": "node --import ./tests/resolve-src.mjs --test tests/*.test.mjs",
     "typecheck": "next typegen && tsc --noEmit"

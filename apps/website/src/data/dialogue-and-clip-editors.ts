@@ -436,7 +436,7 @@ export const DIALOGUE_AND_CLIP_EDITORS: SoftwareEditor[] = [
     notFor: "A single mixed audio track with no reliable speaker separation",
     description: "A guest laughs into a microphone while the host finishes the question. A switch to the guest might capture the reaction or hide the most important part of the question. Use the automated pass to establish coverage and keep a wide shot ready for overlapping voices.",
     freePlanSummary: "AutoPod advertises a 30-day trial on monthly billing and a $29 monthly subscription. Budget separately for the host editor, particularly if your Resolve version requires Studio.",
-    watermarkConditions: "4K Shooters describes the logo and end page as extra media you select. Olufemii leaves both off when creating a vertical sequence. Check the sequence in Premiere first, then compare it with the encoded clip. A graphic that appears only after encoding warrants a look at the preset. Neither walkthrough confirms automatic trial branding.",
+    watermarkConditions: "Social Clip Creator can add a watermark and end page at your request. Leave both off and inspect the resulting sequence in the host editor. AutoPod does not specify a separate trial branding rule for the finished movie.",
     aiQuota: "Not specified",
     outputNote: "Social Clip Creator offers 1920 × 1080, 1080 × 1350 and 1080 × 1920 layouts. One podcast editor working from 4K footage reported losing room to reframe in a 1920 × 1080 sequence. Compare a tight crop with the original camera angle before sending all the clips to the encoder.",
     pricingTiers: [
@@ -463,9 +463,10 @@ export const DIALOGUE_AND_CLIP_EDITORS: SoftwareEditor[] = [
       {question: "When is a wide shot better than a close-up?", answer: "Keep both speakers visible if one reacts while the other completes a point."},
     ],
     checkedAt: "2026-12-30",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     testStatus: "mixed-sources",
     watermarkSources: [
+      {href: "https://www.autopod.fm/", label: "AutoPod Social Clip Creator branding options"},
       {href: "https://www.4kshooters.net/2023/05/23/how-to-automatically-edit-video-podcasts-in-premiere-pro-blazing-fast/", label: "4K Shooters — Social Clip Creator media and reframing"},
       {href: "https://jonnyelwyn.co.uk/film-and-video-editing/the-best-ai-video-editing-tools/", label: "Jonny Elwyn — AutoPod reframing and social clip branding"},
       {href: "https://autopodcastai.com/editing-tasks-autopod-can-automate/", label: "AutoPodcastAI — Social Clip Creator and batch export controls"},
@@ -573,7 +574,7 @@ export const DIALOGUE_AND_CLIP_EDITORS: SoftwareEditor[] = [
     bestFor: "One-off browser montages that combine stills and video",
     notFor: "Projects needing repeated clean versions across several tools at no cost",
     description: "Twelve photos at three seconds each occupy 36 seconds before transitions. Add a six-second introduction and the sequence reaches 42 seconds. Fit the ending to a musical phrase by changing the still duration before trimming a meaningful final shot.",
-    freePlanSummary: "Free saves include a mark. Single Premium covers a specific save, while Unlimited Premium targets repeated projects.",
+    freePlanSummary: "Free saves include branding. Single Premium covers one save from one tool. If you need to trim and then resize, check the cost of both steps before paying for the first save.",
     watermarkConditions: "Fastreel identifies Free as watermarked and lists clean output under its premium choices.",
     aiQuota: "Not specified",
     outputNote: "Fastreel documents 480p with a watermark for a free outro. FixThePhoto reports the same size for the free plan. In a montage, check the last frame at 480p before adding small social handles or sponsor credits.",
@@ -599,7 +600,7 @@ export const DIALOGUE_AND_CLIP_EDITORS: SoftwareEditor[] = [
       {question: "How can I give a group photo more attention?", answer: "Reserve a longer final view by trimming the introduction or removing a near-duplicate."},
     ],
     checkedAt: "2026-12-30",
-    updatedAt: "2026-12-30",
+    updatedAt: "2026-12-31",
     testStatus: "mixed-sources",
     watermarkSources: [
       {href: "https://www.fastreel.com/pricing.html", label: "Fastreel access terms"},

@@ -37,27 +37,26 @@ export const AI_VIDEO_EDITORS: SoftwareEditor[] = [
     ],
     pricingModel: "Membership available",
     hasFreePlan: null,
-    freePlanSummary: "An ongoing free plan and starter credits are unconfirmed. Check the selected model in the workspace before budgeting for a free render.",
+    freePlanSummary: "The seven-day Gold offer is a paid trial with automatic renewal. It does not establish a recurring free allowance. Check your workspace for any account credits before rendering.",
     freeExportMax: "Not verified",
-    outputNote: "Compare the selected model, duration and resolution in the generation panel with the cost shown for the job.",
-    supports1080p: null,
-    supports4k: null,
+    outputNote: "Gold lists 1080p and 4K generation in China. Model choices can change the available sizes. Compare the generated clip dimensions with the downloaded file before offering a 4K master.",
+    supports1080p: true,
+    supports4k: true,
     watermark: "Not verified",
-    watermarkConditions: "Check the downloaded file for branding. The preview alone cannot confirm watermark removal for your account.",
+    watermarkConditions: "The Chinese Gold plan lists brand watermark removal. A free account’s download rules remain unconfirmed. Check the saved clip using the same model and membership you plan to use for delivery.",
     accountRequired: "Not verified",
     browserSupported: true,
     aiEditing: true,
     autoCaptions: null,
     aiQuota: "Read the generation estimate for your selected model, length and number of outputs.",
     beginnerFriendly: false,
+    pricingLinkLabel: "Kling regional membership terms",
     pricingTiers: [
       {
-        plan: "Membership",
-        price: "See workspace",
-        currency: "Local currency",
-        billingCycle: "Check renewal terms",
-        notes: "Open the membership panel for the renewal price in your region. Check Motion Control access separately."
-      }
+        plan: "Gold membership", price: "¥58/mo", currency: "CNY", region: "China",
+        billingCycle: "Monthly renewal",
+        notes: "The Chinese storefront lists 660 credits per month. Its new-user offer starts at ¥5.99 for seven days with 200 expiring credits, then ¥46 for the first month and ¥58 per month thereafter. Other regions may differ.",
+      },
     ],
     keyFeatures: [
       {
@@ -119,7 +118,7 @@ export const AI_VIDEO_EDITORS: SoftwareEditor[] = [
     ],
     sourceUrl: "https://klingai.com/app/",
     checkedAt: "2026-12-29",
-    updatedAt: "2026-12-29",
+    updatedAt: "2026-12-31",
     testStatus: "official-docs"
   },
   {
@@ -171,6 +170,7 @@ export const AI_VIDEO_EDITORS: SoftwareEditor[] = [
     autoCaptions: null,
     aiQuota: "Hailuo 2.3 examples range from 25 to 50 credits. H3 has its own estimate.",
     beginnerFriendly: true,
+    outputNote: "Hailuo 2.3 lists 50 credits for six seconds at 1080p. Check whether your account offers that combination before generating. A model price does not guarantee a free 1080p download.",
     pricingTiers: [
       {
         plan: "Free",
@@ -182,9 +182,8 @@ export const AI_VIDEO_EDITORS: SoftwareEditor[] = [
       {
         plan: "Subscription",
         price: "See checkout",
-        currency: "Local currency",
         billingCycle: "Monthly or annual",
-        notes: "Paid plans include priority and watermark removal. The July 14, 2025 terms list Standard at $14.99 per month with 1,000 credits. Check today’s renewal amount before subscribing.",
+        notes: "Paid plans include priority and watermark removal. The July 14, 2025 terms list Standard at $14.99 per month with 1,000 credits. Confirm the currency, tax and renewal amount at checkout.",
         source: { href: "https://hailuoai.video/doc/payment-policy.html", label: "See dated plan and download terms" }
       }
     ],
@@ -252,7 +251,7 @@ export const AI_VIDEO_EDITORS: SoftwareEditor[] = [
     ],
     sourceUrl: "https://hailuoai.video/tools/hailuo-2-3-model",
     checkedAt: "2026-12-29",
-    updatedAt: "2026-12-29",
+    updatedAt: "2026-12-31",
     testStatus: "official-docs"
   },
   {
@@ -294,7 +293,7 @@ export const AI_VIDEO_EDITORS: SoftwareEditor[] = [
     limitedFreeAccess: true,
     freePlanSummary: "Free includes 10 references a month. The Q4 example lists 540p at two credits per second. Login bonuses can vary. A recurring free generation allowance is unconfirmed.",
     freeExportMax: "Not verified",
-    outputNote: "The Q4 credit example prices a generation at 540p. Other models can quote different sizes for the same reference image.",
+    outputNote: "At the listed Q4 rate of two credits per second at 540p, a five-second shot uses ten credits. Check the selected model again after changing resolution. This calculation covers generation only and gives no free download ceiling.",
     supports1080p: null,
     supports4k: null,
     watermark: "Always on free",
@@ -385,7 +384,7 @@ export const AI_VIDEO_EDITORS: SoftwareEditor[] = [
     ],
     sourceUrl: "https://www.vidu.com/pricing",
     checkedAt: "2026-12-29",
-    updatedAt: "2026-12-29",
+    updatedAt: "2026-12-31",
     testStatus: "official-docs"
   },
   {
@@ -436,6 +435,7 @@ export const AI_VIDEO_EDITORS: SoftwareEditor[] = [
     autoCaptions: null,
     aiQuota: "Starter lists 270 monthly credits. Model and duration affect the number of videos.",
     beginnerFriendly: false,
+    outputNote: "Set the model and duration before comparing plans. A 1080p example from Cinema Studio does not establish the size of a free download. Check the finished shot for both dimensions and visible branding.",
     pricingTiers: [
       {
         plan: "Free",
@@ -518,7 +518,7 @@ export const AI_VIDEO_EDITORS: SoftwareEditor[] = [
     ],
     sourceUrl: "https://higgsfield.ai/blog/cinema-studio-4-0-complete-guide",
     checkedAt: "2026-12-29",
-    updatedAt: "2026-12-29",
+    updatedAt: "2026-12-31",
     testStatus: "official-docs"
   },
   {
@@ -559,7 +559,7 @@ export const AI_VIDEO_EDITORS: SoftwareEditor[] = [
     limitedFreeAccess: true,
     freePlanSummary: "Check the balance on Home. Recurring free credits and free downloads are unconfirmed. Clean exports require an active subscription.",
     freeExportMax: "Not verified",
-    outputNote: "Look for a downloadable movie in the finished project. Access to a preview does not establish which file sizes your credits cover.",
+    outputNote: "Check for a download button on the finished movie before purchasing more generation credits. A remaining credit balance after a subscription ends does not preserve watermark removal. The maximum size of a free download is unconfirmed.",
     supports1080p: null,
     supports4k: null,
     watermark: "Conditional",
@@ -649,7 +649,7 @@ export const AI_VIDEO_EDITORS: SoftwareEditor[] = [
     ],
     sourceUrl: "https://pexo.ai/guide/intro",
     checkedAt: "2026-12-29",
-    updatedAt: "2026-12-29",
+    updatedAt: "2026-12-31",
     testStatus: "official-docs"
   }
 ];

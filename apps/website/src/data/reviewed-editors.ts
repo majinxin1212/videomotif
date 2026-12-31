@@ -177,7 +177,7 @@ export const REVIEWED_EDITORS: SoftwareEditor[] = [
     supports1080p: true,
     supports4k: true,
     watermark: "Not verified",
-    watermarkConditions: "The US product page does not specify trial branding or a maximum trial export length. Render a short sample before relying on it.",
+    watermarkConditions: "For a trial project, export a plain title over your own footage. Add the intended plug-in and repeat. If the mark appears only on the second version, check the plug-in license. MAGIX does not specify branding for the base trial.",
     accountRequired: "Not verified",
     browserSupported: false,
     aiEditing: true,
@@ -263,7 +263,7 @@ export const REVIEWED_EDITORS: SoftwareEditor[] = [
     ],
     sourceUrl: "https://www.magix.com/us/video-editor/video-deluxe/specifications/",
     checkedAt: "2026-12-28",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-31",
     testStatus: "official-docs"
   },
   {
@@ -307,7 +307,7 @@ export const REVIEWED_EDITORS: SoftwareEditor[] = [
     supports1080p: true,
     supports4k: true,
     watermark: "Not verified",
-    watermarkConditions: "Corel describes format restrictions without confirming a trial watermark policy. Check an exported sample using your camera codec.",
+    watermarkConditions: "The 30-day trial omits some premium effects and restricts formats according to Windows support. Render a plain cut in the intended format before adding third-party effects. Corel does not specify whether the trial itself marks that file.",
     accountRequired: "Not verified",
     browserSupported: false,
     aiEditing: null,
@@ -393,7 +393,7 @@ export const REVIEWED_EDITORS: SoftwareEditor[] = [
     ],
     sourceUrl: "https://www.videostudiopro.com/en/free-trials/",
     checkedAt: "2026-12-28",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-31",
     testStatus: "official-docs"
   },
   {
@@ -437,7 +437,7 @@ export const REVIEWED_EDITORS: SoftwareEditor[] = [
     supports1080p: true,
     supports4k: true,
     watermark: "Not verified",
-    watermarkConditions: "Pinnacle lists trial format restrictions but does not confirm watermark behavior. Test the required format before committing to a deadline.",
+    watermarkConditions: "The 15-day trial uses Ultimate with a reduced set of formats that depends on your operating system. Test the target format without add-ons first. Pinnacle does not specify whether that trial file carries a logo.",
     accountRequired: "Yes",
     browserSupported: false,
     aiEditing: null,
@@ -523,7 +523,7 @@ export const REVIEWED_EDITORS: SoftwareEditor[] = [
     ],
     sourceUrl: "https://www.pinnaclesys.com/en/free-trials/",
     checkedAt: "2026-12-28",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-31",
     testStatus: "official-docs"
   },
   {
@@ -566,13 +566,16 @@ export const REVIEWED_EDITORS: SoftwareEditor[] = [
     supports1080p: true,
     supports4k: true,
     watermark: "Not verified",
-    watermarkConditions: "A free preview does not produce a file. Confirm branding for your selected paid export mode before a client delivery.",
+    watermarkConditions: "The desktop trial stops at preview. There is no free enhanced file to inspect for a watermark. For delivery, check a licensed render using the same enhancement model as the final job.",
     accountRequired: "Not verified",
     browserSupported: false,
     aiEditing: true,
     autoCaptions: null,
     aiQuota: "Cloud processing and selected AI exports use credits. Check the balance separately from the desktop license.",
     beginnerFriendly: true,
+    watermarkSources: [
+      {href: "https://community.hitpaw.com/t/is-hitpaw-vikpea-video-enhancer-ai-free/34", label: "HitPaw on preview and export access"},
+    ],
     pricingTiers: [
       {
         plan: "Monthly",
@@ -652,7 +655,7 @@ export const REVIEWED_EDITORS: SoftwareEditor[] = [
     ],
     sourceUrl: "https://www.hitpaw.com/purchase/buy-hitpaw-vikpea.html",
     checkedAt: "2026-12-28",
-    updatedAt: "2026-12-28",
+    updatedAt: "2026-12-31",
     testStatus: "official-docs"
   },
   {

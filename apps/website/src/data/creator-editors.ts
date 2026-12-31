@@ -204,7 +204,7 @@ export const CREATOR_EDITORS: SoftwareEditor[] = [
       { href: "https://support.alightmotion.com/hc/en-us/articles/10537513451793-Performance-Guide", label: "Alight Motion resolution guidance" },
       { href: "https://support.alightmotion.com/hc/en-us/articles/10537514944785-I-can-t-export-my-project-What-should-I-do", label: "Export troubleshooting" },
     ],
-    outputNote: "Alight Motion warns that projects above 1080p can strain even powerful devices. Its performance advice gives no fixed ceiling for the free plan. If an MP4 fails, export from the project list at a lower frame rate before reducing the pixel dimensions.",
+    outputNote: "Alight Motion warns that projects above 1080p can strain even powerful devices. Render the section with the most layers first. If it fails, try the same section at 1080p before changing effects. The performance guide gives no separate free export ceiling.",
     supports1080p: null,
     supports4k: null,
     watermark: "Always on free",
@@ -301,11 +301,11 @@ export const CREATOR_EDITORS: SoftwareEditor[] = [
         }
       },
       {
-        question: "Is Alight Motion free on iPhone and Android?",
+        question: "Can I edit for free on both iPhone and Android?",
         answer: "Basic editing is free with branded video output. Check the subscription offer on the device you plan to use."
       },
       {
-        question: "Can I use Alight Motion on a Mac?",
+        question: "Can I run the app on a Mac?",
         answer: "The developer lists Macs with Apple silicon alongside iPhone, iPad and Android. Check compatibility before moving a project.",
         link: {
           href: "https://alightmotion.com/",
@@ -321,7 +321,7 @@ export const CREATOR_EDITORS: SoftwareEditor[] = [
         }
       },
       {
-        question: "Can Alight Motion handle a 4K animation?",
+        question: "Why can a 4K animation fail to export?",
         answer: "The performance guide warns that projects above 1080p can strain a phone. Try a few seconds with all layers visible at the delivery resolution. The guide does not establish a free 4K export allowance.",
         link: {
           href: "https://support.alightmotion.com/hc/en-us/articles/10537513451793-Performance-Guide",
@@ -331,7 +331,7 @@ export const CREATOR_EDITORS: SoftwareEditor[] = [
     ],
     sourceUrl: "https://support.alightmotion.com/hc/en-us/articles/10537454334993-How-can-I-remove-the-Alight-Motion-watermark",
     checkedAt: "2026-12-29",
-    updatedAt: "2026-12-29",
+    updatedAt: "2026-12-31",
     testStatus: "official-docs",
     androidUrl: "https://play.google.com/store/apps/details?id=com.alightcreative.motion&hl=en_US"
   },
@@ -859,6 +859,7 @@ export const CREATOR_EDITORS: SoftwareEditor[] = [
     autoCaptions: true,
     aiQuota: "AI editing and caption languages can vary by region.",
     beginnerFriendly: true,
+    outputNote: "Save a copy to your phone and inspect the opening and closing frames before uploading to YouTube. The Android listing advertises up to 4K at 60 fps. A local copy lets you check branding before upload processing.",
     pricingTiers: [
       {
         plan: "Mobile app",
@@ -952,7 +953,7 @@ export const CREATOR_EDITORS: SoftwareEditor[] = [
     ],
     sourceUrl: "https://play.google.com/store/apps/details?id=com.google.android.apps.youtube.producer&hl=en_US",
     checkedAt: "2026-12-29",
-    updatedAt: "2026-12-29",
+    updatedAt: "2026-12-31",
     testStatus: "mixed-sources",
     androidUrl: "https://play.google.com/store/apps/details?id=com.google.android.apps.youtube.producer&hl=en_US"
   }

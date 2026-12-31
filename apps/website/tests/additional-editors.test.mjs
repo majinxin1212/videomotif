@@ -540,7 +540,7 @@ test("the text catalog renders each export evidence group as labeled Markdown li
 });
 
 test("recording access and historical mobile reports retain their scope", () => {
-  assert.equal(getSoftware("outplayed").accountRequired, "Optional");
+  assert.equal(getSoftware("outplayed").accountRequired, "Yes");
   assert.equal(getSoftware("video-star").supports1080p, true);
   assert.match(getSoftware("videoleap").outputNote, /iOS or Android/);
   assert.match(getSoftware("vlog-star").outputNote, /5\.9\.2/);
@@ -597,5 +597,31 @@ test("movie resolution evidence stays separate from branding and confirmed free 
   for (const editor of [sfm, clip]) {
     assert.equal(editor.watermark, "Not verified");
     assert.notEqual(editor.testStatus, "hands-on");
+  }
+});
+
+test("annual 3D offers use the base product and Hedra credits never become an offer", () => {
+  const offer = slug => softwareStructuredData(getSoftware(slug))["@graph"]
+    .find(node => node["@type"] === "SoftwareApplication").offers;
+  for (const [slug, price] of [["autodesk-3ds-max", "2010"], ["cinema-4d", "839"]]) {
+    const entry = offer(slug);
+    assert.equal(entry.price, price);
+    assert.equal(entry.priceCurrency, "USD");
+    assert.equal(entry.priceSpecification.unitCode, "ANN");
+    assert.equal(entry.priceSpecification.price, price);
+  }
+  assert.equal(offer("hedra"), undefined);
+  const hedra = getSoftware("hedra");
+  assert.equal(hedra.pricingTiers[0].currency, undefined);
+  assert.equal(hedra.pricingTiers[1].currency, "USD");
+  assert.equal(hedra.faqs.find(f => f.question.includes("automated batch")).link.href, hedra.pricingUrl);
+});
+
+test("Clipchamp premium features consistently refer to Microsoft 365 personal plans", () => {
+  const editor = getSoftware("clipchamp");
+  assert.equal(editor.pricingTiers[1].plan, "Microsoft 365 Personal or Family");
+  assert.doesNotMatch(JSON.stringify(editor), /Clipchamp Premium|paid plan or Microsoft 365/i);
+  for (const text of [editor.aiQuota, ...editor.faqs.filter(f => /add a watermark|export in 4K/i.test(f.question)).map(f => f.answer)]) {
+    assert.match(text, /Microsoft 365 Personal (and|or) Family/);
   }
 });

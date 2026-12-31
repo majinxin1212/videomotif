@@ -277,3 +277,85 @@ test("shared copy distinguishes compatible devices from preinstallation", () => 
   assert.equal(splice.supports1080p, null);
   assert.equal(splice.supports4k, null);
 });
+
+test("recording quality and subtitle minutes stay distinct from file export limits", () => {
+  const loom = getSoftware("loom");
+  assert.equal(loom.freeExportMax, "720p recording");
+  assert.match(loom.outputNote, /cannot download/);
+  const veed = getSoftware("veed");
+  const quota = veed.faqs.find(f => f.question.includes("auto-subtitle minutes"));
+  assert.match(quota.answer, /10 minutes of automatic subtitles per month/);
+  assert.match(quota.answer, /each video/);
+  assert.equal(quota.link.href, veed.pricingUrl);
+});
+
+test("Clipchamp and Splice use complete search descriptions", () => {
+  for (const slug of ["clipchamp", "splice"]) {
+    const { seoTitle, summary } = getSoftware(slug).detailIntro;
+    assert.ok(seoTitle && summary.length <= 158, slug);
+    assert.match(summary, /[a-z0-9]\.$/i);
+  }
+});
+
+test("VEED migration distinguishes downloadable captions from burned-in text", () => {
+  const faq = ALTERNATIVE_GUIDES.veed.faqs.find(f => f.answer.includes("SRT"));
+  assert.match(faq.answer, /Pro and Enterprise/);
+  assert.equal(new URL(faq.link.href).hostname, "support.veed.io");
+});
+
+test("non-video deliverables and suite rates stay out of movie and standalone offers", () => {
+  const subtitles = SOFTWARE_LIST.filter(e => e.freeExportMax === "Subtitle file");
+  assert.ok(subtitles.length >= 9);
+  assert.equal(getSoftware("syncaila").freeExportMax, "Sync timeline");
+  assert.equal(getSoftware("edius").pricingTiers[0].currency, "EUR");
+  assert.equal(getSoftware("kling-ai").pricingTiers[0].currency, "CNY");
+  assert.match(getSoftware("adobe-media-encoder").pricingTiers[0].price, /Suite/);
+});
+
+test("reviewed FAQs use context and summaries fit the metadata budget", () => {
+  for (const slug of ["veed", "loom", "videoleap", "cinema-4d"]) {
+    const editor = getSoftware(slug);
+    const branded = editor.faqs.filter(faq => faq.question.includes(editor.name));
+    assert.ok(branded.length < editor.faqs.length / 2, slug);
+  }
+  for (const editor of SOFTWARE_LIST) {
+    const summary = editor.detailIntro?.summary;
+    if (summary) assert.ok(summary.length <= 158, editor.slug);
+  }
+});
+
+test("store quotes keep currency separate from sales territory", () => {
+  for (const editor of SOFTWARE_LIST) {
+    for (const tier of editor.pricingTiers) {
+      if (tier.currency !== undefined) assert.match(tier.currency, /^[A-Z]{3}$/, editor.slug);
+    }
+  }
+  for (const slug of ["videobolt", "edius", "icecream-video-converter"]) {
+    const quotes = getSoftware(slug).pricingTiers.filter(t => t.price.startsWith("€"));
+    assert.equal(quotes.length, slug === "videobolt" ? 2 : 1);
+    for (const quote of quotes) {
+      assert.equal(quote.currency, "EUR");
+      assert.equal(quote.region, "Region unspecified");
+    }
+  }
+  for (const slug of ["losslesscut", "hailuo-ai"]) {
+    assert.equal(getSoftware(slug).pricingTiers.at(-1).currency, undefined);
+  }
+});
+
+test("Clipchamp export rules cite Microsoft and migration advice respects VEED plans", () => {
+  const editor = getSoftware("clipchamp");
+  assert.ok(editor.watermarkSources.some(s => s.href === "https://support.microsoft.com/en-us/clipchamp/does-clipchamp-add-a-watermark-to-videos"));
+  assert.ok(editor.faqs.some(f => f.link?.href === "https://support.microsoft.com/en-us/clipchamp/clipchamp-ios-app-deprecation"));
+  for (const guide of [...Object.values(ALTERNATIVE_GUIDES), ...COMPARISON_PAIRS]) {
+    const sentences = JSON.stringify(guide).split(/[".!?]/);
+    for (const sentence of sentences) {
+      if (/VEED/.test(sentence) && /download.*(SRT|subtitle file)/i.test(sentence)) {
+        assert.match(sentence, /Pro (or|and) Enterprise/, guide.slug);
+      }
+      if (/Clipchamp/.test(sentence)) {
+        assert.doesNotMatch(sentence, /Clipchamp (?:on|for|supports) (?:iOS|iPhone)/i, guide.slug);
+      }
+    }
+  }
+});
